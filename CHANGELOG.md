@@ -1,3 +1,18 @@
+# Pioneer's — 1.0.7-beta (en cours)
+
+## Faune
+
+- **Les animaux sauvages du mod sont retirés** (gibier, prédateurs, savane, jungle, mer) avec leurs viandes, leurs plats, le piège à rat, les nichoirs et les trophées. Restent : les chiens et les chats, la chasse, la faune vivante sur les animaux de Minecraft, les poissons, les crustacés et le corbeau.
+- **Chasse** : les troupeaux sont des moutons, vaches, cochons, chèvres, lapins, chevaux et lamas selon le biome ; le savoir-faire Chasse compte le gibier de Minecraft.
+- **Chat** : il chasse la vermine (poissons d'argent, endermites).
+- **Requin gris de pêche** : un poisson comme les autres (œuf, aquarium, 4 filets à la planche).
+- **Huile de lampe** : 4 poissons au pressoir donnent 250 mB d'huile de poisson.
+- **Mondes existants** : les viandes et plats retirés deviennent leur équivalent de Minecraft ; nichoirs, pièges et trophées posés disparaissent.
+
+## Saisons
+
+- **Saisons de 30 jours** par défaut (réglage du serveur de 1 à 120 jours). Un monde existant garde sa saison et son avancée.
+
 # Pioneer's — 1.0.6.1-beta — Hotfix
 
 - **Acier rouge à la main** : plaque (2 lingots), tige (1 lingot) et engrenage (6 lingots, marteau et lime) à l'établi de composants, toujours moins rentables qu'en machine.

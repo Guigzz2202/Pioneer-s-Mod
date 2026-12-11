@@ -54,7 +54,7 @@ Le paquet racine reste `fr.pioneers` (modid `pioneers`).
 | `tech` | Tech, Composants | Âge mécanique, cinétique, bronze et vapeur, forge, industrie, chimie, énergie, nucléaire, fusion, calcul et informatique, matériaux |
 | `logistics` | Logistique | Câble logistique et buffers, entrepôt, air comprimé et hypertubes, rail, marine, caravanes, robotique |
 | `space` | Espace | Programme spatial, recherche, bases, géantes gazeuses, simulateur, stabilisateur, absorbeur, machines scientifiques |
-| `world` | Mondes | Saisons, intempéries, faune, gibier, chiens et chats, chasse, nature, géologie, ruines |
+| `world` | Mondes | Saisons, intempéries, faune (espèces vanilla), chiens et chats, chasse, nature, géologie, ruines |
 | `farm` | Tech (ferme et cuisine), Core (nourriture) | Ferme, cuisine, élevage, serre, aquarium, pêche |
 | `society` | Équipement (Carnet, clans) | Clans, économie, réputation, documents et courrier, villages, Carnet (RP) |
 | `building` | Construction | Mobilier, poutres, paniers, cordes à linge, sacs, éclairage |
