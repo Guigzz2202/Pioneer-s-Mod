@@ -303,11 +303,17 @@ public final class PatchP105Lot10Tests {
     public static void p105_10_coup_de_feu_fait_fuir(GameTestHelper h) {
         Gt.Scope s = Gt.begin(h);
         ServerPlayer p = s.player("huntg", "Lucien", new BlockPos(3, 1, 10));
-        net.minecraft.world.entity.animal.horse.Horse d = add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(16, 1, 10));
-        Gt.check(d.getNavigation().isDone(), "cheval calme");
-        int n = Firearms.scare(s.level, p, p.position());
-        Gt.check(n >= 1 && !d.getNavigation().isDone(), "coup de feu : le cheval a 13 blocs prend la fuite");
-        s.done();
+        //Panda : gibier du socle de faune que les races ne remplacent pas (un cheval vanilla devient un cheval de race)
+        net.minecraft.world.entity.animal.Panda d = add(s, net.minecraft.world.entity.EntityType.PANDA, new BlockPos(16, 1, 10));
+        //une bete qui vient d'apparaitre n'est pas encore au sol : sa navigation refuse tout chemin (GroundPathNavigation.canUpdatePath)
+        h.startSequence()
+              .thenWaitUntil(() -> Gt.check(d.onGround(), "panda pose au sol"))
+              .thenExecute(() -> {
+                  d.getNavigation().stop();
+                  int n = Firearms.scare(s.level, p, p.position());
+                  Gt.check(n >= 1 && !d.getNavigation().isDone(), "coup de feu : le panda a 13 blocs prend la fuite (" + n + " bete(s))");
+              })
+              .thenExecute(s::done);
     }
 
     // ------------------------------------------------------------------ 8. porte-fusil : 3 armes gardees

@@ -140,15 +140,36 @@ public final class Firearms {
             if (e instanceof Animal a && !(a instanceof TamableAnimal t && t.isTame()) && !a.isLeashed() && !a.hasCustomName()) {
                 FaunaSpecies s = FaunaRegistry.of(a);
                 if (s != null && s.group == FaunaGroup.GAME) {
-                    PathfinderMob pm = a;
-                    Vec3 to = DefaultRandomPos.getPosAway(pm, 16, 7, from);
-                    if (to != null) {
-                        pm.getNavigation().moveTo(to.x, to.y, to.z, 1.6);
+                    if (flee(a, from)) {
                         n++;
                     }
                 }
             }
         }
         return n;
+    }
+
+    /**
+     * 1.0.7 : la bete fuit le tir : un point au hasard loin du tireur (plusieurs essais), sinon tout droit a l'oppose ; vrai si un
+     * chemin est pris (le tirage seul echouait parfois sur un terrain etroit : la bete restait plantee).
+     */
+    static boolean flee(PathfinderMob pm, Vec3 from) {
+        for (int i = 0; i < 4; i++) {
+            Vec3 to = DefaultRandomPos.getPosAway(pm, 16, 7, from);
+            if (to != null && pm.getNavigation().moveTo(to.x, to.y, to.z, 1.6)) {
+                return true;
+            }
+        }
+        Vec3 away = pm.position().subtract(from).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1.0E-4) {
+            away = new Vec3(1, 0, 0);
+        }
+        for (double d = 12; d >= 3; d -= 3) {
+            Vec3 to = pm.position().add(away.normalize().scale(d));
+            if (pm.getNavigation().moveTo(to.x, to.y, to.z, 1.6)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
