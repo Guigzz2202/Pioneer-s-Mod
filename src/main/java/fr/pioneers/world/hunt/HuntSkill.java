@@ -5,19 +5,8 @@ import fr.pioneers.core.profile.PioneerApi;
 import fr.pioneers.world.fauna.FaunaGroup;
 import fr.pioneers.world.fauna.FaunaRegistry;
 import fr.pioneers.world.fauna.FaunaSpecies;
+import fr.pioneers.farm.animal.breed.BreedAnimal;
 import fr.pioneers.world.pet.PiPets;
-import fr.pioneers.world.wild.Bear;
-import fr.pioneers.world.wild.Bison;
-import fr.pioneers.world.wild.Boar;
-import fr.pioneers.world.wild.Deer;
-import fr.pioneers.world.wild.Elephant;
-import fr.pioneers.world.wild.PiWild8;
-import fr.pioneers.world.wild.Rhino;
-import fr.pioneers.world.wild.Shark;
-import fr.pioneers.world.wild.Whale;
-import fr.pioneers.world.wild.Wild9Rules;
-import fr.pioneers.world.wild.WildAnimal;
-import fr.pioneers.world.wild.WildRules;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -41,12 +30,11 @@ import org.jetbrains.annotations.Nullable;
  *   <li>XP : gibier sauvage abattu ({@code hunting.kill}, x 2 de loin a {@link HuntRules#FAR_SHOT} blocs, x 2 pour une bete dangereuse),
  *   troupeau trouve ({@code hunting.herd}, {@link HerdEvents}), DEPECAGE = chaque peau ou cuir tire du butin d'une bete abattue
  *   ({@code hunting.skin}) ; la Regle de la Main, la fatigue et les plafonds s'appliquent comme a tout gain ({@link PioneerApi#gain}) ;</li>
- *   <li>effets (progressifs, valeurs au niveau 10) : {@code hunting.yield} +30 % de viande et de cuir sur le gibier, {@code hunting.trophy}
- *   +100 % de chance de trophee (5 % -> 10 %), {@code hunting.reload} -25 % de rechargement des armes a feu, {@code hunting.spread} -30 % de
+ *   <li>effets (progressifs, valeurs au niveau 10) : {@code hunting.yield} +30 % de viande et de cuir sur le gibier, {@code hunting.reload} -25 % de rechargement des armes a feu, {@code hunting.spread} -30 % de
  *   dispersion, {@code hunting.scent} +50 % de flair du chien ({@code HuntEvents.scentBonus}).</li>
  * </ul>
- * Gibier = betes sauvages du mod ({@link WildAnimal}), sauf les nuisibles (rats : {@code pioneers:cat_prey}), le singe
- * ({@code pioneers:not_game}), les petits, les betes apprivoisees ou nommees.
+ * Gibier (1.0.7, faune sauvage du mod retiree) : bete des groupes GIBIER ou PREDATEURS du socle de faune, adulte, sans maitre, ni nommee,
+ * ni en laisse, ni nuisible ({@code pioneers:cat_prey}) ; une bete d'elevage ({@link BreedAnimal}) seulement si elle est d'un troupeau.
  */
 @Mod.EventBusSubscriber(modid = Pioneers.MODID)
 public final class HuntSkill {
@@ -57,9 +45,6 @@ public final class HuntSkill {
     public static final TagKey<Item> RAW_MEAT = TagKey.create(Registries.ITEM, Pioneers.rl("food/raw_meat"));
     public static final TagKey<Item> LEATHER = TagKey.create(Registries.ITEM, new net.minecraft.resources.ResourceLocation("forge", "leather"));
 
-    /** GameTests : chance de trophee forcee (null = la vraie). */
-    public static volatile Double forcedTrophy;
-
     // ------------------------------------------------------------------ effets
 
     /** Bonus de flair du maitre (crochet du chien). */
@@ -69,10 +54,6 @@ public final class HuntSkill {
 
     public static double yieldBonus(Player p) {
         return Math.max(0, PioneerApi.modifier(p, "hunting.yield"));
-    }
-
-    public static double trophyBonus(Player p) {
-        return Math.max(0, PioneerApi.modifier(p, "hunting.trophy"));
     }
 
     /** Bonus de rechargement (negatif : plus rapide). */
@@ -87,20 +68,23 @@ public final class HuntSkill {
 
     // ------------------------------------------------------------------ gibier
 
-    /** Gibier au sens de la competence : bete sauvage du mod adulte, ni nuisible, ni singe, ni apprivoisee, ni nommee. */
+    /** Gibier au sens de la competence (voir la classe). */
     public static boolean game(LivingEntity e) {
-        return e instanceof WildAnimal w && !w.isBaby() && !w.hasCustomName() && !e.getType().is(PiPets.CAT_PREY)
-               && !e.getType().is(PiWild8.NOT_GAME);
+        if (e.isBaby() || e.hasCustomName() || e.getType().is(PiPets.CAT_PREY)
+            || e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame() || e instanceof net.minecraft.world.entity.Mob m && m.isLeashed()) {
+            return false;
+        }
+        FaunaSpecies s = FaunaRegistry.of(e);
+        if (s == null || s.group != FaunaGroup.GAME && s.group != FaunaGroup.PREDATOR) {
+            return false;
+        }
+        return !(e instanceof BreedAnimal) || e.getPersistentData().contains(fr.pioneers.world.fauna.FaunaCounter.HERD_TAG);
     }
 
-    /** Bete dangereuse : predateur, ou bete qui charge ou defend (sanglier, bison, ours, rhinoceros, elephant, cachalot, orque). */
+    /** Bete dangereuse : predateur du socle de faune (loup, renard, ours polaire, ocelot). */
     public static boolean dangerous(LivingEntity e) {
         FaunaSpecies s = FaunaRegistry.of(e);
-        if (s != null && s.group == FaunaGroup.PREDATOR) {
-            return true;
-        }
-        return e instanceof Boar || e instanceof Bison || e instanceof Bear || e instanceof Rhino || e instanceof Elephant
-               || e instanceof Whale w && (w.kind == Wild9Rules.SPERM_WHALE || w.kind == Wild9Rules.ORCA);
+        return s != null && s.group == FaunaGroup.PREDATOR;
     }
 
     @Nullable
@@ -125,7 +109,7 @@ public final class HuntSkill {
         PioneerApi.gain(p, "hunting.kill", factor, null);
     }
 
-    /** Butin du gibier : viande et cuir avec le bonus de la competence, XP de depecage, trophee. */
+    /** Butin du gibier : viande et cuir avec le bonus de la competence, XP de depecage. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void drops(LivingDropsEvent event) {
         LivingEntity v = event.getEntity();
@@ -153,28 +137,5 @@ public final class HuntSkill {
         if (hides > 0) {
             PioneerApi.gain(p, "hunting.skin", hides, null);
         }
-        Item trophy = trophyOf(v);
-        double chance = forcedTrophy != null ? forcedTrophy : HuntRules.trophyChance(trophyBonus(p));
-        if (trophy != null && v.getRandom().nextDouble() < chance) {
-            event.getDrops().add(new ItemEntity(v.level(), v.getX(), v.getY() + 0.5, v.getZ(), new ItemStack(trophy)));
-        }
-    }
-
-    /**
-     * Trophee d'une bete : cerf MALE portant ses bois (pas la biche, ni un cerf qui les a perdus), ours adulte, requin (blanc, tigre, marteau,
-     * gris ; le requin-baleine, trop grand, n'en donne pas). Null sinon.
-     */
-    @Nullable
-    public static Item trophyOf(LivingEntity v) {
-        if (v instanceof Deer d && d.sex() == WildRules.MALE && d.antlers() > 0.5F) {
-            return PiHunt.DEER_TROPHY.get().asItem();
-        }
-        if (v instanceof Bear) {
-            return PiHunt.BEAR_TROPHY.get().asItem();
-        }
-        if (v instanceof Shark s && s.kind != Wild9Rules.WHALE_SHARK) {
-            return PiHunt.SHARK_TROPHY.get().asItem();
-        }
-        return null;
     }
 }

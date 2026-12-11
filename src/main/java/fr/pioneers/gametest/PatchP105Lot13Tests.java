@@ -14,8 +14,6 @@ import fr.pioneers.society.clan.territory.TerritoryRules;
 import fr.pioneers.core.vanilla.PiVanillaMaterials;
 import fr.pioneers.society.economy.EconomyApi;
 import fr.pioneers.tech.bronze.PiBronze;
-import fr.pioneers.world.wild.Boar;
-import fr.pioneers.world.wild.PiWild;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -34,8 +32,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Patch 1.0.5-beta, lot 13 (retours de jeu 1 : bugs et faune, GameTests) : le SANGLIER affame fouille et detruit une culture en plein champ,
- * jamais une culture close de clotures ni une culture en claim ; DEGATS dans la cuve d'un haut fourneau allume (et pas eteint) ; ACIER en
+ * Patch 1.0.5-beta, lot 13 (retours de jeu 1 : bugs et faune, GameTests ; 1.0.7 : tests du sanglier retires avec la faune sauvage) : DEGATS dans la cuve d'un haut fourneau allume (et pas eteint) ; ACIER en
  * 800 ticks de travail (rien avant) ; PRIX des chunkloads (n-ieme = min(500, arrondi(50 + 108 ln n)), paye a la pose) et CLAIMS au prix fixe
  * de 100 qui ne chargent plus le chunk.
  */
@@ -44,83 +41,6 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public final class PatchP105Lot13Tests {
 
     private PatchP105Lot13Tests() {
-    }
-
-    // ------------------------------------------------------------------ 1. sanglier et cultures
-
-    /** Champ de ble mur sur terre labouree en {@code crop}, sanglier affame a 5 blocs a l'ouest. */
-    static Boar field(Gt.Scope s, BlockPos crop) {
-        GameTestHelper h = s.h;
-        h.setBlock(crop.below(), Blocks.FARMLAND);
-        h.setBlock(crop, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
-        Boar b = PatchP105Lot10Tests.add(s, PiWild.BOAR.get(), crop.west(5));
-        b.setPersistenceRequired();
-        b.makeHungry();
-        return b;
-    }
-
-    /** Diagnostic : position du sanglier, chemin vers la culture, but de fouille. */
-    static String diag(GameTestHelper h, Boar b, BlockPos crop) {
-        net.minecraft.world.level.pathfinder.Path path = b.getNavigation().createPath(h.absolutePos(crop), 1);
-        return " (sanglier en " + b.blockPosition() + ", culture en " + h.absolutePos(crop) + ", chemin " + (path == null ? "aucun"
-              : path.getNodeCount() + " noeuds, atteint " + path.canReach()) + ", but " + (b.rootGoal() != null && b.rootGoal().isRunning() ? "actif" : "arrete")
-              + ", vivant " + b.isAlive() + ", sante " + b.getHealth() + ")";
-    }
-
-    static boolean wheat(GameTestHelper h, BlockPos crop) {
-        return h.getBlockState(crop).is(Blocks.WHEAT);
-    }
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_13_boar_open", timeoutTicks = 600)
-    public static void p105_13_sanglier_champ_ouvert(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        BlockPos crop = new BlockPos(12, 2, 10);   // 1.0.6 : sur le sol du gabarit (y = 1), plus dans un trou du sol
-        Boar b = field(s, crop);
-        Gt.check(Boar.crop(h.getBlockState(crop)), "le ble est une culture");
-        Gt.check(!Boar.enclosed(s.level, h.absolutePos(crop), h.absolutePos(crop.west(5))), "champ ouvert vu comme clos");
-        Gt.check(b.rootable(h.absolutePos(crop), h.absolutePos(crop.west(5))), "un sanglier affame doit pouvoir fouiller un champ ouvert");
-        h.succeedWhen(() -> {
-            Gt.check(!wheat(h, crop), "le sanglier affame n'a pas encore detruit le ble du champ ouvert" + diag(h, b, crop));
-            s.done();
-        });
-    }
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_13_boar_fenced", timeoutTicks = 500)
-    public static void p105_13_sanglier_champ_clos(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        BlockPos crop = new BlockPos(12, 2, 10);   // 1.0.6 : sur le sol du gabarit (y = 1), plus dans un trou du sol
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
-                    h.setBlock(crop.offset(dx, 0, dz), Blocks.OAK_FENCE);
-                }
-            }
-        }
-        Boar b = field(s, crop);
-        Gt.check(Boar.enclosed(s.level, h.absolutePos(crop), h.absolutePos(crop.west(5))), "champ cloture vu comme ouvert");
-        Gt.check(!b.rootable(h.absolutePos(crop), h.absolutePos(crop.west(5))), "un champ cloture est a l'abri");
-        h.runAfterDelay(400, () -> {
-            Gt.check(wheat(h, crop), "le sanglier a detruit le ble d'un champ cloture");
-            Gt.check(h.getBlockState(crop.offset(2, 0, 0)).is(Blocks.OAK_FENCE), "cloture abimee");
-            s.done();
-        });
-    }
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_13_boar_claim", timeoutTicks = 500)
-    public static void p105_13_sanglier_champ_en_claim(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        ServerPlayer p = s.player("gt13boar", "Fermiere", new BlockPos(2, 1, 2));
-        Clan c = s.clan("GtSang" + ClanTests.sfx(h), p);
-        BlockPos crop = new BlockPos(12, 2, 10);   // 1.0.6 : sur le sol du gabarit (y = 1), plus dans un trou du sol
-        s.claim(c, h.absolutePos(crop));
-        Boar b = field(s, crop);
-        Gt.check(!b.rootable(h.absolutePos(crop), h.absolutePos(crop.west(5))), "une culture en claim est a l'abri");
-        h.runAfterDelay(400, () -> {
-            //1.0.6 : diagnostic (echec de la CI du 17/11, run 44130056403, introuvable en local) : bloc, sol, claim, sanglier
-            Gt.check(wheat(h, crop), "le sanglier a detruit le ble d'un claim (bloc " + h.getBlockState(crop) + ", sol " + h.getBlockState(crop.below())
-                  + ", claim " + fr.pioneers.world.wild.PiWild7.claimed(s.level, h.absolutePos(crop)) + ")" + diag(h, b, crop));
-            s.done();
-        });
     }
 
     // ------------------------------------------------------------------ 2. degats dans un four allume ; acier en 800 ticks

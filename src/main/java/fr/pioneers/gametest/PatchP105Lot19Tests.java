@@ -4,7 +4,6 @@ import fr.pioneers.core.profile.KnownPlayers;
 import fr.pioneers.tech.forge.HeatGlow;
 import fr.pioneers.society.paperwork.PaperBinKind;
 import fr.pioneers.world.ruins.LoreIndex;
-import fr.pioneers.world.wild.Boar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -51,19 +50,6 @@ public final class PatchP105Lot19Tests {
         KnownPlayers.Known k = new KnownPlayers.Known(b.getUUID(), "gtpkb", "Mireille", 1);
         Gt.equal("Mireille", KnownPlayers.shownPioneer(k, true), "membre du clan qui voit les identites : le nom est donne");
         Gt.equal("", KnownPlayers.shownPioneer(k, false), "sinon : rien");
-        s.done();
-    }
-
-    /** Une case dans un troncon jamais charge compte comme une cloture, et le troncon reste non charge. */
-    @GameTest(template = Gt.SMALL, batch = "pioneers_p105_19_boar", timeoutTicks = 20)
-    public static void p105_19_sanglier_troncon_non_charge(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        ServerLevel level = h.getLevel();
-        BlockPos far = new BlockPos(28_000_000, 64, 28_000_000);
-        Gt.check(!level.hasChunk(far.getX() >> 4, far.getZ() >> 4), "troncon lointain non charge au depart");
-        Gt.check(Boar.blocks(level, far), "case non chargee = cloture (champ epargne)");
-        Gt.check(!level.hasChunk(far.getX() >> 4, far.getZ() >> 4), "la recherche n'a pas charge le troncon");
-        Gt.check(!Boar.blocks(level, h.absolutePos(new BlockPos(1, 2, 1))), "case d'air chargee : franchissable");
         s.done();
     }
 

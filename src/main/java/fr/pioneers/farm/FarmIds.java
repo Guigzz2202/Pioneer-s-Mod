@@ -59,8 +59,7 @@ public final class FarmIds {
           "aged_cheese_wheel", "dried_fish_fillet", "cured_salmon", "cured_bacon", "mayonnaise", "tomato_slices", "ketchup", "pesto",
           "vinaigrette", "bechamel", "vegetable_broth", "chicken_broth", "fish_stock", "breadcrumbs", "croutons", "grated_cheese",
           "whipped_cream", "custard", "caramel", "tortilla", "salsa", "soy_sauce", "curry_paste", "herb_butter", "tapenade",
-          "berry_coulis", "sauerkraut", "hot_sauce", "cranberry_sauce", "champagne_tirage", "sparkling_cider_tirage", "dried_game_meat",
-          "lamp_oil"
+          "berry_coulis", "sauerkraut", "hot_sauce", "cranberry_sauce", "champagne_tirage", "sparkling_cider_tirage", "lamp_oil"
     );
 
     /** Preparations crues. */
@@ -80,7 +79,7 @@ public final class FarmIds {
           "raw_stuffed_fish", "raw_tropical_fish_grill", "raw_creole_fritters", "raw_lobster_thermidor", "raw_crab_cakes",
           "raw_shrimp_tempura", "raw_croque_monsieur", "raw_royal_omelette", "raw_stuffed_mushrooms", "raw_mushroom_pie", "raw_baguette",
           "raw_brioche", "raw_chocolate_croissant", "raw_raisin_swirl", "madeleine_batter", "brownie_batter", "raw_pound_cake",
-          "raw_kouign_amann", "raw_pretzel", "raw_apple_turnover", "raw_game_skewers", "raw_stuffed_turkey", "raw_panini"
+          "raw_kouign_amann", "raw_pretzel", "raw_apple_turnover", "raw_panini"
     );
 
     /** Plats. */
@@ -122,10 +121,9 @@ public final class FarmIds {
           "shrimp_cocktail", "crayfish_etouffee", "king_crab_legs", "garlic_shrimp", "shrimp_tempura", "crab_salad", "crayfish_boil",
           "lobster_roll", "burger_deluxe", "croque_monsieur", "fish_burger", "chicken_with_mushrooms", "royal_omelette",
           "stuffed_mushrooms", "mushroom_pie", "sauteed_mushrooms", "baguette", "brioche", "chocolate_croissant", "raisin_swirl",
-          "madeleines", "brownies", "pound_cake", "kouign_amann", "pretzel", "apple_turnover", "smoked_game_meat", "game_stew",
-          "game_skewers", "stuffed_turkey", "pigeon_with_peas", "skate_with_butter", "game_pate", "cheese_sandwich", "tuna_sandwich",
-          "club_sandwich", "egg_sandwich", "salmon_sandwich", "veggie_sandwich", "chicken_sandwich", "pate_sandwich", "panini",
-          "barley_sugar", "butter_caramels", "fruit_jellies", "marshmallows", "nougat", "lollipop", "sour_drops", "chocolate_truffles"
+          "madeleines", "brownies", "pound_cake", "kouign_amann", "pretzel", "apple_turnover", "cheese_sandwich", "tuna_sandwich",
+          "club_sandwich", "egg_sandwich", "salmon_sandwich", "veggie_sandwich", "chicken_sandwich", "panini", "barley_sugar",
+          "butter_caramels", "fruit_jellies", "marshmallows", "nougat", "lollipop", "sour_drops", "chocolate_truffles"
     );
 
     /** Boissons. */
@@ -186,7 +184,7 @@ public final class FarmIds {
           "boer_goat_spawn_egg", "angora_goat_spawn_egg", "poitevine_goat_spawn_egg"
     );
 
-    /** 1.0.3-beta lot 8 : oeufs d'apparition des poissons (ordre des especes ; 1.0.5-beta lot 28 : sans les especes de peche seulement). */
+    /** 1.0.3-beta lot 8 : oeufs d'apparition des poissons (ordre des especes ; 1.0.7 : requin gris compris, faune sauvage retiree). */
     public static final List<String> FISH_EGGS = List.of(
           "fish_brook_trout_spawn_egg", "fish_arctic_char_spawn_egg", "fish_grayling_spawn_egg", "fish_pike_spawn_egg",
           "fish_salmon_spawn_egg", "fish_sturgeon_spawn_egg", "fish_burbot_spawn_egg", "fish_carp_spawn_egg", "fish_perch_spawn_egg",
@@ -199,6 +197,7 @@ public final class FarmIds {
           "fish_turbot_spawn_egg", "fish_red_mullet_spawn_egg", "fish_conger_spawn_egg", "fish_monkfish_spawn_egg", "fish_tuna_spawn_egg",
           "fish_swordfish_spawn_egg", "fish_mahi_mahi_spawn_egg", "fish_barracuda_spawn_egg", "fish_grouper_spawn_egg",
           "fish_clownfish_spawn_egg", "fish_pufferfish_spawn_egg", "fish_lionfish_spawn_egg", "fish_tropical_fish_spawn_egg",
-          "fish_anglerfish_spawn_egg", "fish_lanternfish_spawn_egg", "fish_oarfish_spawn_egg", "fish_coelacanth_spawn_egg"
+          "fish_anglerfish_spawn_egg", "fish_lanternfish_spawn_egg", "fish_oarfish_spawn_egg", "fish_coelacanth_spawn_egg",
+          "fish_gray_reef_shark_spawn_egg"
     );
 }

@@ -25,10 +25,6 @@ import fr.pioneers.world.pet.PetHomeBlock;
 import fr.pioneers.world.pet.PetMode;
 import fr.pioneers.world.pet.PetRegistry;
 import fr.pioneers.world.pet.PiPets;
-import fr.pioneers.world.wild.Bear;
-import fr.pioneers.world.wild.Deer;
-import fr.pioneers.world.wild.PiWild;
-import fr.pioneers.world.wild.PiWild7;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -132,7 +128,7 @@ public final class PatchP105Lot10Tests {
             s.onCleanup(() -> ClaimIndex.set(dim, chunk, null));
         }
         UUID who = UUID.randomUUID();
-        Gt.check(HerdEvents.spawnAt(level, who, c.getX(), c.getZ(), "pioneers:deer", HuntSettings.DEFAULT, noViewer(), 0) == null,
+        Gt.check(HerdEvents.spawnAt(level, who, c.getX(), c.getZ(), "minecraft:horse", HuntSettings.DEFAULT, noViewer(), 0) == null,
               "dans un claim : aucun troupeau");
         if (mine) {
             ClaimIndex.set(dim, chunk, null);
@@ -145,8 +141,8 @@ public final class PatchP105Lot10Tests {
     }
 
     private static void herdOutsideClaim(Gt.Scope s, ServerLevel level, UUID who, BlockPos c, long zone, int before) {
-        HerdData.Herd herd = HerdEvents.spawnAt(level, who, c.getX(), c.getZ(), "pioneers:deer", HuntSettings.DEFAULT, noViewer(), 0);
-        Gt.check(herd != null && !herd.members.isEmpty(), "hors claim : un troupeau de cerfs apparait (sol " + level.getBlockState(top(level, c).below())
+        HerdData.Herd herd = HerdEvents.spawnAt(level, who, c.getX(), c.getZ(), "minecraft:horse", HuntSettings.DEFAULT, noViewer(), 0);
+        Gt.check(herd != null && !herd.members.isEmpty(), "hors claim : un troupeau de chevaux apparait (sol " + level.getBlockState(top(level, c).below())
               + ", lumiere " + level.getRawBrightness(top(level, c), 0) + ", heure " + level.getDayTime() % 24000 + ")");
         forget(s, herd);
         List<Entity> beasts = new ArrayList<>();
@@ -181,7 +177,7 @@ public final class PatchP105Lot10Tests {
         Gt.equal(PetMode.AUTONOMOUS, dog.mode(), "chien lie a sa niche : autonome");
         Gt.check(!HuntEvents.highlighted(dog, p), "sans troupeau : Chasse n'est pas mis en avant");
         BlockPos c = h.absolutePos(new BlockPos(26, 1, 26));
-        HerdData.Herd herd = HerdEvents.spawnAt(s.level, p.getUUID(), c.getX(), c.getZ(), "pioneers:deer", HuntSettings.DEFAULT, noViewer(), 0);
+        HerdData.Herd herd = HerdEvents.spawnAt(s.level, p.getUUID(), c.getX(), c.getZ(), "minecraft:horse", HuntSettings.DEFAULT, noViewer(), 0);
         Gt.check(herd != null, "troupeau pose");
         forget(s, herd);
         Gt.check(HuntEvents.highlighted(dog, p), "troupeau a portee : bouton Chasse mis en avant");
@@ -212,13 +208,13 @@ public final class PatchP105Lot10Tests {
         Gt.check(!p.getInventory().contains(new ItemStack(PiHunt.LEAD_BALL.get())) && !p.getInventory().contains(new ItemStack(Items.GUNPOWDER)),
               "balle et poudre consommees");
         Gt.equal(HuntRules.MUSKET_RELOAD, MusketItem.reloadTicks(null), "chargement de 3 s");
-        Deer d = add(s, PiWild.DEER.get(), new BlockPos(14, 1, 10));
+        net.minecraft.world.entity.animal.horse.Horse d = add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(14, 1, 10));
         d.setNoAi(true);
         float hp = d.getHealth();
         Vec3 eye = p.getEyePosition();
         Vec3 dir = d.position().add(0, d.getBbHeight() * 0.5, 0).subtract(eye).normalize();
         Firearms.Shot shot = Firearms.ray(s.level, p, eye, dir, HuntRules.MUSKET_DAMAGE, HuntRules.MUSKET_RANGE);
-        Gt.check(shot.hit() == d && d.getHealth() < hp, "le coup touche le cerf");
+        Gt.check(shot.hit() == d && d.getHealth() < hp, "le coup touche le cheval");
         s.done();
     }
 
@@ -275,7 +271,7 @@ public final class PatchP105Lot10Tests {
     public static void p105_10_harpon_accroche_et_revient(GameTestHelper h) {
         Gt.Scope s = Gt.begin(h);
         ServerPlayer p = s.player("huntf", "Achab", new BlockPos(3, 1, 10));
-        Deer d = add(s, PiWild.DEER.get(), new BlockPos(9, 1, 10));
+        net.minecraft.world.entity.animal.horse.Horse d = add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(9, 1, 10));
         d.setNoAi(true);
         d.setHealth(d.getMaxHealth());
         d.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
@@ -288,11 +284,11 @@ public final class PatchP105Lot10Tests {
         HarpoonEntity hp = HarpoonItem.launch(s.level, p);
         stack.getOrCreateTag().putUUID(HarpoonItem.THROWN, hp.getUUID());
         s.onCleanup(hp::discard);
-        Gt.check(HarpoonEntity.marine(PiWild7.BEAR.get().create(s.level)) == false && HuntRules.harpoonDamage(true) > HuntRules.harpoonDamage(false),
+        Gt.check(HarpoonEntity.marine(net.minecraft.world.entity.EntityType.POLAR_BEAR.create(s.level)) == false && HuntRules.harpoonDamage(true) > HuntRules.harpoonDamage(false),
               "regle : degats x 2,5 contre la faune marine seulement");
         h.startSequence()
-              .thenWaitUntil(() -> Gt.check(hp.attached() == d, "le harpon s'accroche au cerf"))
-              .thenExecute(() -> Gt.check(d.getHealth() < 200, "le cerf est blesse"))
+              .thenWaitUntil(() -> Gt.check(hp.attached() == d, "le harpon s'accroche au cheval"))
+              .thenExecute(() -> Gt.check(d.getHealth() < 200, "le cheval est blesse"))
               .thenExecute(() -> p.getItemInHand(InteractionHand.MAIN_HAND).use(s.level, p, InteractionHand.MAIN_HAND))
               .thenWaitUntil(() -> Gt.check(hp.isRemoved() && HarpoonItem.thrown(p.getItemInHand(InteractionHand.MAIN_HAND)) == null,
                     "corde ramenee : le harpon revient dans la main"))
@@ -305,10 +301,10 @@ public final class PatchP105Lot10Tests {
     public static void p105_10_coup_de_feu_fait_fuir(GameTestHelper h) {
         Gt.Scope s = Gt.begin(h);
         ServerPlayer p = s.player("huntg", "Lucien", new BlockPos(3, 1, 10));
-        Deer d = add(s, PiWild.DEER.get(), new BlockPos(16, 1, 10));
-        Gt.check(!d.alarmed(), "cerf calme");
+        net.minecraft.world.entity.animal.horse.Horse d = add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(16, 1, 10));
+        Gt.check(d.getNavigation().isDone(), "cheval calme");
         int n = Firearms.scare(s.level, p, p.position());
-        Gt.check(n >= 1 && d.alarmed(), "coup de feu : le cerf a 13 blocs prend la fuite");
+        Gt.check(n >= 1 && !d.getNavigation().isDone(), "coup de feu : le cheval a 13 blocs prend la fuite");
         s.done();
     }
 
@@ -338,26 +334,6 @@ public final class PatchP105Lot10Tests {
         s.done();
     }
 
-    // ------------------------------------------------------------------ 9. trophee au butin
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_10_trophy", timeoutTicks = 60)
-    public static void p105_10_trophee_au_butin(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        s.onCleanup(() -> HuntSkill.forcedTrophy = null);
-        HuntSkill.forcedTrophy = 1.0;
-        Gt.check(Math.abs(HuntRules.trophyChance(0) - 0.05) < 1e-9 && Math.abs(HuntRules.trophyChance(1.0) - 0.10) < 1e-9, "regle : 5 % -> 10 %");
-        ServerPlayer p = s.player("hunth", "Artemis", new BlockPos(3, 1, 10));
-        Bear b = add(s, PiWild7.BEAR.get(), new BlockPos(9, 1, 10));
-        b.setNoAi(true);
-        b.hurt(s.level.damageSources().playerAttack(p), 10_000F);
-        AABB box = new AABB(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(19, 6, 19)));
-        h.startSequence()
-              .thenWaitUntil(() -> Gt.check(s.level.getEntitiesOfClass(ItemEntity.class, box, i -> i.getItem().is(PiHunt.BEAR_TROPHY.get().asItem()))
-                    .size() == 1, "l'ours abattu laisse son tapis (trophee)"))
-              .thenExecute(() -> s.level.getEntitiesOfClass(ItemEntity.class, box, i -> true).forEach(Entity::discard))
-              .thenExecute(s::done);
-    }
-
     // ------------------------------------------------------------------ 10. XP de Chasse
 
     @GameTest(template = Gt.BORDER, batch = "pioneers_p105_10_xp", timeoutTicks = 60)
@@ -365,9 +341,9 @@ public final class PatchP105Lot10Tests {
         Gt.Scope s = Gt.begin(h);
         ServerPlayer p = s.player("hunti", "Orion", new BlockPos(3, 1, 10));
         double before = PioneerCap.get(p).xp("hunting");
-        Deer d = add(s, PiWild.DEER.get(), new BlockPos(9, 1, 10));
+        net.minecraft.world.entity.animal.horse.Horse d = add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(9, 1, 10));
         d.setNoAi(true);
-        Gt.check(HuntSkill.game(d) && !HuntSkill.dangerous(d), "le cerf est un gibier, pas une bete dangereuse");
+        Gt.check(HuntSkill.game(d) && !HuntSkill.dangerous(d), "le cheval sauvage est un gibier, pas une bete dangereuse");
         Gt.check(HuntRules.killXp(1, 30, false) == 2 && HuntRules.killXp(1, 5, true) == 2 && HuntRules.killXp(1, 30, true) == 4,
               "regle : x 2 de loin, x 2 bete dangereuse");
         d.hurt(s.level.damageSources().playerAttack(p), 10_000F);

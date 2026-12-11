@@ -224,21 +224,11 @@ public final class LiveRelease {
     }
 
     /**
-     * Poisson vivant d'une espece (relache, aquarium casse) ; 1.0.5-beta (lot 25) : une espece de peche seulement (requin gris) redevient la
-     * VRAIE bete du monde ({@code pioneers:gray_reef_shark}, lot 9), qui ne disparait pas au loin ; les autres : l'entite de l'espece.
+     * Poisson vivant d'une espece (relache, aquarium casse) : l'entite de l'espece (1.0.7 : le requin gris de peche reste un poisson, la
+     * faune sauvage du mod est retiree).
      */
     @Nullable
     public static Mob liveFish(Level level, int species, float size) {
-        if (FishSpawns.catchOnly(GeneratedFish.SPECIES[species])) {
-            Mob shark = fr.pioneers.world.wild.PiWild9.GRAY_REEF_SHARK.get().create(level);
-            if (shark instanceof fr.pioneers.world.wild.WildAnimal w) {
-                w.setSex(level.random.nextBoolean() ? fr.pioneers.world.wild.WildRules.MALE : fr.pioneers.world.wild.WildRules.FEMALE);
-            }
-            if (shark != null) {
-                shark.setPersistenceRequired();
-            }
-            return shark;
-        }
         PiFish f = PiFishing.speciesType(species).create(level);
         if (f == null) {
             return null;

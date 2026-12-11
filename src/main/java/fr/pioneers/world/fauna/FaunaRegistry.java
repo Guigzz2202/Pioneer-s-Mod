@@ -126,14 +126,6 @@ public final class FaunaRegistry {
         add(FaunaSpecies.of("minecraft:salmon", FaunaGroup.FISH).persistOnly());
         add(FaunaSpecies.of("minecraft:tropical_fish", FaunaGroup.FISH).persistOnly());
         add(FaunaSpecies.of("minecraft:pufferfish", FaunaGroup.FISH).persistOnly());
-        //1.0.5-beta (lot 6) : le gibier des forets et des plaines (sanglier, cerf, dindon, lievre, bison), une ligne par espece
-        fr.pioneers.world.wild.WildFauna.register();
-        //1.0.5-beta (lot 7) : predateurs et petite faune (loup, ours, pic-vert, rat, pigeon, serpent), une ligne par espece
-        fr.pioneers.world.wild.WildFauna7.register();
-        //1.0.5-beta (lot 8) : savane et jungle (girafe, lion, rhinoceros, elephant, singe, tigre), une ligne par espece
-        fr.pioneers.world.wild.WildFauna8.register();
-        //1.0.5-beta (lot 9) : mer et cotes (baleines, requins, raie manta, phoque, otarie, mouette, manchot, pingouin), une ligne par espece
-        fr.pioneers.world.wild.WildFauna9.register();
     }
 
     /** Corbeau : sur un bloc solide, a ciel ouvert, hors de l'eau. */

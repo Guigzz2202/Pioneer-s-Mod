@@ -349,15 +349,13 @@ public final class PetCore {
                && !prey.getType().is(PiPets.CAT_PREY);
     }
 
-    /** Gibier pour le chien de chasse : groupe GIBIER du socle de faune (les especes des lots 6+ y entrent seules), pas une bete d'elevage. */
+    /** Gibier pour le chien de chasse : groupe GIBIER du socle de faune, ni nuisible ({@code pioneers:cat_prey}), ni nommee, ni apprivoisee. */
     public static boolean game(LivingEntity e) {
         if (!e.isAlive() || e instanceof Pet || e.hasCustomName() || e instanceof Mob m && m.isLeashed()
             || e instanceof TamableAnimal t && t.isTame() || e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h && h.isTamed()) {
             return false;
         }
         FaunaSpecies s = FaunaRegistry.of(e);
-        //1.0.5-beta (lot 7) : le rat (groupe GIBIER du socle pour le budget) est un nuisible, pas un gibier
-        //1.0.5-beta (lot 8) : le singe (gibier du socle pour le budget, tag pioneers:not_game) n'est pas un gibier non plus
-        return s != null && s.group == FaunaGroup.GAME && !e.getType().is(PiPets.CAT_PREY) && !e.getType().is(fr.pioneers.world.wild.PiWild8.NOT_GAME);
+        return s != null && s.group == FaunaGroup.GAME && !e.getType().is(PiPets.CAT_PREY);
     }
 }

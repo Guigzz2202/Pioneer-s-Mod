@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Blocs de la ferme animee charges, par dimension (tenus par leurs tuiles a la charge et au retrait) : epouvantails (corbeaux, pietinement),
- * pondoirs (ponte des poules) ; 1.0.5-beta (lot 7) : ruches (ours), pondoirs a oiseaux. Evite de balayer le monde.
+ * pondoirs (ponte des poules). Evite de balayer le monde.
  */
 public final class DeviceSites {
 
@@ -21,9 +21,7 @@ public final class DeviceSites {
     }
 
     public enum Kind {
-        SCARECROW, NEST,
-        /** 1.0.5-beta (lot 7) : ruches du mod (l'ours les cherche), pondoirs a oiseaux. */
-        APIARY, BIRD_HOUSE
+        SCARECROW, NEST
     }
 
     private static final Map<Kind, Map<ResourceKey<Level>, Set<BlockPos>>> SITES = new EnumMap<>(Kind.class);

@@ -3,7 +3,6 @@ package fr.pioneers.world.hunt;
 import fr.pioneers.world.fauna.FaunaGroup;
 import fr.pioneers.world.fauna.FaunaRegistry;
 import fr.pioneers.world.fauna.FaunaSpecies;
-import fr.pioneers.world.wild.MarineAnimal;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -101,9 +100,9 @@ public class HarpoonEntity extends AbstractArrow {
         return SoundEvents.TRIDENT_HIT_GROUND;
     }
 
-    /** Faune marine : bete de la mer du mod, animal aquatique, groupe MARIN ou POISSON du socle de faune. */
+    /** Faune marine : animal aquatique, groupe MARIN ou POISSON du socle de faune. */
     public static boolean marine(Entity e) {
-        if (e instanceof MarineAnimal || e instanceof WaterAnimal) {
+        if (e instanceof WaterAnimal) {
             return true;
         }
         FaunaSpecies s = FaunaRegistry.of(e);

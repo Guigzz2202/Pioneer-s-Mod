@@ -1,7 +1,6 @@
 package fr.pioneers.world.hunt.client;
 
 import fr.pioneers.Pioneers;
-import fr.pioneers.world.wild.client.TrophyRenderer;
 import fr.pioneers.world.hunt.HarpoonItem;
 import fr.pioneers.world.hunt.MusketItem;
 import fr.pioneers.world.hunt.PiHunt;
@@ -18,7 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
- * 1.0.5-beta (lot 10) : client de la chasse : rendus (porte-fusil garni {@link GunRackRenderer}, trophees {@link TrophyRenderer}, harpon et
+ * 1.0.5-beta (lot 10) : client de la chasse : rendus (porte-fusil garni {@link GunRackRenderer}, harpon et
  * sa corde {@link HarpoonRenderer}) et proprietes d'objet des armes (images du modele) :
  * <ul>
  *   <li>mousquet : {@code pioneers:loaded} (0 / 1), {@code pioneers:reload} (avancement du chargement 0..1 : baguette, canon releve) ;</li>
@@ -35,7 +34,6 @@ public final class HuntClient {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(PiHunt.GUN_RACK_TILE.get(), GunRackRenderer::new);
-        event.registerBlockEntityRenderer(PiHunt.TROPHY_TILE.get(), TrophyRenderer::new);
         event.registerEntityRenderer(PiHunt.HARPOON_ENTITY.get(), HarpoonRenderer::new);
     }
 

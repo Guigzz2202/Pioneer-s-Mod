@@ -126,7 +126,7 @@ public final class PioneerApi {
      * cuir, trophee x 2, -30 % de dispersion, +50 % de flair) ; 25 % pour tous les autres effets. Meme table que {@code SPEC_CEILINGS} de
      * T:rp/pioneer_data.py.
      */
-    public static final Map<String, Double> CEILINGS = Map.of("hunting.yield", 0.30, "hunting.trophy", 1.0, "hunting.reload", 0.25,
+    public static final Map<String, Double> CEILINGS = Map.of("hunting.yield", 0.30, "hunting.reload", 0.25,
           "hunting.spread", 0.30, "hunting.scent", 0.50);
 
     public static double ceiling(String key) {

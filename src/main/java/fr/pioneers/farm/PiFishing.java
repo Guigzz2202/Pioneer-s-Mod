@@ -86,17 +86,14 @@ public final class PiFishing {
      * {@link fr.pioneers.farm.animal.breed.BreedConversion}.
      */
     public static final List<RegistryObject<EntityType<PiFish>>> SPECIES_TYPES = new java.util.ArrayList<>();
-    /** Oeufs des especes, dans leur ordre ; 1.0.5-beta (lot 28) : aucun pour une espece de peche seulement ({@link #EGGLESS}). */
+    /** Oeufs des especes, dans leur ordre. */
     public static final List<RegistryObject<Item>> SPECIES_EGGS = new java.util.ArrayList<>();
     /**
-     * 1.0.5-beta (lot 28, retour 36 de Guillaume : « le requin gris a deux oeufs d'apparition ») : une espece de peche seulement
-     * ({@code FishSpawns.catchOnly} : le requin gris) n'a plus d'oeuf de POISSON ; son oeuf est celui du vrai requin
-     * ({@code pioneers:gray_reef_shark_spawn_egg}) ; l'ancien {@code pioneers:fish_gray_reef_shark_spawn_egg} des mondes existants y est
-     * remappe ({@code PiRemaps.P105_LOT28_ITEMS}). L'entite {@code pioneers:fish_gray_reef_shark} reste enregistree (un poisson de cette
-     * espece qui entre dans un monde devient le vrai requin : {@code BreedConversion}).
+     * 1.0.5-beta (lot 28) : une espece sans oeuf de poisson. 1.0.7 (faune sauvage retiree, plus de « vrai » requin gris) : toutes les
+     * especes ont de nouveau leur oeuf ({@code pioneers:fish_gray_reef_shark_spawn_egg} compris).
      */
     public static boolean eggless(FishDef d) {
-        return fr.pioneers.farm.fish.FishSpawns.catchOnly(d);
+        return false;
     }
     private static java.util.Map<EntityType<?>, Integer> speciesByType;
 

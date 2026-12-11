@@ -79,7 +79,7 @@ public final class HuntRules {
     public static final int SPRING = 0, SUMMER = 1, AUTUMN = 2, WINTER = 3;
 
     /**
-     * Une sorte de troupeau : espece (id sans espace de noms), biomes (ids vanilla ou {@code #tag}), poids par saison (printemps, ete, automne,
+     * Une sorte de troupeau : espece (id complet), biomes (ids vanilla ou {@code #tag}), poids par saison (printemps, ete, automne,
      * hiver ; 0 = jamais).
      */
     public record HerdKind(String species, String[] biomes, double[] seasons) {
@@ -95,21 +95,23 @@ public final class HuntRules {
     }
 
     /**
-     * Table des troupeaux (spec §6.1 + savane et taiga, choix faits seul) : cerfs en foret (et en taiga), bisons en plaine (et sur le
-     * plateau de savane), sangliers en foret sombre (et en taiga), dindons en prairie (sauf l'hiver), lievres l'hiver (plaines, prairies,
-     * forets, taigas, neige), girafes et elephants en savane.
+     * Table des troupeaux (1.0.7, faune sauvage du mod retiree : especes vanilla du groupe GIBIER) : moutons sauvages en foret (et en taiga),
+     * vaches et chevaux en plaine, cochons sauvages en foret sombre (et en taiga), chevres en prairie et en montagne (sauf l'hiver), lapins
+     * l'hiver (plaines, prairies, forets, taigas, neige), chevaux et lamas en savane.
      */
     public static final HerdKind[] KINDS = {
-        new HerdKind("deer", new String[]{"minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest",
-                                          "#minecraft:is_taiga"}, new double[]{1, 1, 1.2, 0.8}),
-        new HerdKind("bison", new String[]{"minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna_plateau"}, new double[]{1, 1, 1, 0.8}),
-        new HerdKind("boar", new String[]{"minecraft:dark_forest", "#minecraft:is_taiga"}, new double[]{1, 1, 1.2, 0.8}),
-        new HerdKind("turkey", new String[]{"minecraft:meadow"}, new double[]{1.2, 1, 1, 0}),
-        new HerdKind("hare", new String[]{"minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:snowy_plains",
-                                          "minecraft:snowy_taiga", "minecraft:forest", "minecraft:birch_forest", "#minecraft:is_taiga"},
+        new HerdKind("minecraft:sheep", new String[]{"minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
+                                                     "minecraft:old_growth_birch_forest", "#minecraft:is_taiga"}, new double[]{1, 1, 1.2, 0.8}),
+        new HerdKind("minecraft:cow", new String[]{"minecraft:plains", "minecraft:sunflower_plains"}, new double[]{1, 1, 1, 0.8}),
+        new HerdKind("minecraft:pig", new String[]{"minecraft:dark_forest", "#minecraft:is_taiga"}, new double[]{1, 1, 1.2, 0.8}),
+        new HerdKind("minecraft:goat", new String[]{"minecraft:meadow", "minecraft:grove", "minecraft:snowy_slopes"}, new double[]{1.2, 1, 1, 0}),
+        new HerdKind("minecraft:rabbit", new String[]{"minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:snowy_plains",
+                                                      "minecraft:snowy_taiga", "minecraft:forest", "minecraft:birch_forest", "#minecraft:is_taiga"},
               new double[]{0, 0, 0, 3}),
-        new HerdKind("giraffe", new String[]{"minecraft:savanna", "minecraft:savanna_plateau"}, new double[]{1, 1, 1, 1}),
-        new HerdKind("elephant", new String[]{"minecraft:savanna"}, new double[]{0.6, 0.6, 0.6, 0.6}),
+        new HerdKind("minecraft:horse", new String[]{"minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna", "minecraft:savanna_plateau"},
+              new double[]{0.8, 0.8, 0.8, 0.6}),
+        new HerdKind("minecraft:llama", new String[]{"minecraft:savanna_plateau", "minecraft:windswept_savanna", "minecraft:windswept_hills"},
+              new double[]{0.8, 0.8, 0.8, 0.6}),
     };
 
     /** Index des sortes possibles ici a cette saison (poids > 0). */
@@ -178,18 +180,11 @@ public final class HuntRules {
     // ------------------------------------------------------------------ competence Chasse (§6.2)
 
     /** Valeurs au niveau 10 (donnees de T:rp/pioneer_data.py ; garde-fous propres a la Chasse, decision 10 de la spec). */
-    public static final double YIELD_10 = 0.30, TROPHY_10 = 1.0, RELOAD_10 = -0.25, SPREAD_10 = -0.30, SCENT_10 = 0.50;
-    /** Chance de trophee de base (5 %). */
-    public static final double TROPHY_CHANCE = 0.05;
+    public static final double YIELD_10 = 0.30, RELOAD_10 = -0.25, SPREAD_10 = -0.30, SCENT_10 = 0.50;
 
     /** Effet au niveau {@code level} d'une valeur donnee au niveau 10 (progressif, lineaire). */
     public static double atLevel(double value10, int level) {
         return value10 * Math.max(0, Math.min(10, level)) / 10.0;
-    }
-
-    /** Chance de trophee : 5 % x (1 + bonus), bonus +100 % au niveau 10 -> 10 %. */
-    public static double trophyChance(double bonus) {
-        return TROPHY_CHANCE * (1 + Math.max(0, bonus));
     }
 
     /** Viande ou cuir avec le bonus : n x (1 + bonus), la partie decimale tiree au sort ({@code roll} dans [0, 1)). */

@@ -84,7 +84,8 @@ public final class PatchP105Lot29Tests {
         Gt.check(level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c && c.isEmpty(), "coffre pose");
         ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chest)).setItem(0, new net.minecraft.world.item.ItemStack(
               net.minecraft.world.item.Items.BREAD));
-        java.util.function.Predicate<BlockState> lit = fr.pioneers.world.wild.GrayWolf::fire;
+        java.util.function.Predicate<BlockState> lit = st -> st.is(net.minecraft.world.level.block.Blocks.FIRE) || st.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock
+              && st.getValue(net.minecraft.world.level.block.CampfireBlock.LIT);
         java.util.function.Predicate<net.minecraft.world.level.block.entity.BlockEntity> full =
               t -> t instanceof net.minecraft.world.Container ct && !ct.isEmpty();
         net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(29);

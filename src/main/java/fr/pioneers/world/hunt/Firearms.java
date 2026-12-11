@@ -6,8 +6,6 @@ import fr.pioneers.society.clan.territory.Protection;
 import fr.pioneers.world.fauna.FaunaGroup;
 import fr.pioneers.world.fauna.FaunaRegistry;
 import fr.pioneers.world.fauna.FaunaSpecies;
-import fr.pioneers.world.wild.WildAnimal;
-import fr.pioneers.world.wild.WildRules;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -134,17 +132,12 @@ public final class Firearms {
         }
     }
 
-    /** Bruit d'un coup de feu : le gibier (betes sauvages, betes du groupe GIBIER) fuit dans un rayon de 32 blocs. */
+    /** Bruit d'un coup de feu : le gibier (betes du groupe GIBIER du socle de faune) fuit dans un rayon de 32 blocs. */
     public static int scare(ServerLevel level, @Nullable Entity shooter, Vec3 from) {
         int r = HuntRules.SCARE_RADIUS, n = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(r, 16, r),
               e -> e.isAlive() && e.position().distanceToSqr(from) < r * r)) {
-            if (e instanceof WildAnimal w) {
-                if (w.species().flee() > 0) {
-                    w.alarm(from, WildRules.ALARM_TICKS * 2, false);
-                    n++;
-                }
-            } else if (e instanceof Animal a && !(a instanceof TamableAnimal t && t.isTame()) && !a.isLeashed() && !a.hasCustomName()) {
+            if (e instanceof Animal a && !(a instanceof TamableAnimal t && t.isTame()) && !a.isLeashed() && !a.hasCustomName()) {
                 FaunaSpecies s = FaunaRegistry.of(a);
                 if (s != null && s.group == FaunaGroup.GAME) {
                     PathfinderMob pm = a;

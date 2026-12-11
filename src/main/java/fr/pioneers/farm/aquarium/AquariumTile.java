@@ -233,13 +233,6 @@ public class AquariumTile extends BlockEntity {
                     c.setPersistenceRequired();
                     server.addFreshEntity(c);
                 }
-            } else if (fr.pioneers.farm.fish.FishSpawns.catchOnly(GeneratedFish.SPECIES[Mth.clamp(d.species(), 0, GeneratedFish.SPECIES.length - 1)])) {
-                //1.0.5-beta (lot 25) : le requin gris redevient la vraie bete
-                net.minecraft.world.entity.Mob shark = fr.pioneers.farm.fish.LiveRelease.liveFish(server, d.species(), d.size());
-                if (shark != null) {
-                    shark.moveTo(worldPosition.getX() + 0.5, worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5, server.random.nextFloat() * 360F, 0F);
-                    server.addFreshEntity(shark);
-                }
             } else {
                 PiFish f = PiFishing.speciesType(d.species()).create(server);
                 if (f != null) {

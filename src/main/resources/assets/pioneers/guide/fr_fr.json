@@ -8912,7 +8912,7 @@
       "pioneers:gasoline_bucket",
       "pioneers:high_octane_gasoline_bucket"
      ],
-     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lÉthanol§r (3 voies) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Paille des sillons : mélange → distillation sélective.\n• §lVoie§r (MKI, 2 étapes) — par Fermenteur compact MKI, depuis Pousse de poirier : sylviculture → fermentation.\n§lFioul§r (7 voies ; 3 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 2 étapes) — par Craqueur industriel, depuis Graisse de baleine : pressage d’huile → vapocraquage.\n§lEssence§r (3 voies) :\n• §lVoie§r (MKI, 3 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange.\n• §lVoie§r (MKI, 2 étapes) — par Craqueur industriel, depuis Pétrole brut lourd : distillation sélective → craquage catalytique.\n§lSupercarburant§r (1 voie) :\n• §lVoie§r (MKI, 4 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange → mélange.",
+     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lÉthanol§r (3 voies) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Paille des sillons : mélange → distillation sélective.\n• §lVoie§r (MKI, 2 étapes) — par Fermenteur compact MKI, depuis Pousse de poirier : sylviculture → fermentation.\n§lFioul§r (7 voies ; 3 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Craqueur industriel, depuis Huile de poisson : vapocraquage.\n§lEssence§r (3 voies) :\n• §lVoie§r (MKI, 3 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange.\n• §lVoie§r (MKI, 2 étapes) — par Craqueur industriel, depuis Pétrole brut lourd : distillation sélective → craquage catalytique.\n§lSupercarburant§r (1 voie) :\n• §lVoie§r (MKI, 4 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange → mélange.",
      "flow": [
       [
        {
@@ -9973,7 +9973,7 @@
       "pioneers:basic_extractor",
       "pioneers:industrial_extractor"
      ],
-     "text": "L’§lextracteur§r sépare une matière de son support par l’eau chaude, la vapeur, un solvant ou le CO₂ supercritique, et reprend la §6lixiviation§r de l’ancienne cuve (acides et cyanure sur les minerais concassés : solutions de métaux pour la cellule d’électrolyse), l’§lextraction par solvant§r de l’ancien extracteur à solvant (uranium, nickel, cobalt, terres rares, platinoïdes) et le §lpressage d’huile§r de l’ancienne presse (graines, poissons, algues → huile et tourteau ; jus de la cuisine). Deux entrées et deux sorties d’objets, deux réservoirs de fluide de chaque sens, un de gaz.\n§6Procédés§r\n• §lExtraction§r (recettes propres) : 47 recettes\n• §lLixiviation§r (ex-cuve de lixiviation) : 30 recettes\n• §lExtraction par solvant§r (ex-extracteur à solvant) : 9 recettes\n• §lPressage d’huile§r (ex-presse à huile) : 25 recettes\n§6Mêmes entrées§r : tourteau et naphta. La recette propre de la machine (sinon la plus complète) passe d’abord ; pour l’autre, verrouillez-la dans l’onglet §lRecettes§r.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge.",
+     "text": "L’§lextracteur§r sépare une matière de son support par l’eau chaude, la vapeur, un solvant ou le CO₂ supercritique, et reprend la §6lixiviation§r de l’ancienne cuve (acides et cyanure sur les minerais concassés : solutions de métaux pour la cellule d’électrolyse), l’§lextraction par solvant§r de l’ancien extracteur à solvant (uranium, nickel, cobalt, terres rares, platinoïdes) et le §lpressage d’huile§r de l’ancienne presse (graines, poissons, algues → huile et tourteau ; jus de la cuisine). Deux entrées et deux sorties d’objets, deux réservoirs de fluide de chaque sens, un de gaz.\n§6Procédés§r\n• §lExtraction§r (recettes propres) : 47 recettes\n• §lLixiviation§r (ex-cuve de lixiviation) : 30 recettes\n• §lExtraction par solvant§r (ex-extracteur à solvant) : 9 recettes\n• §lPressage d’huile§r (ex-presse à huile) : 24 recettes\n§6Mêmes entrées§r : tourteau et naphta. La recette propre de la machine (sinon la plus complète) passe d’abord ; pour l’autre, verrouillez-la dans l’onglet §lRecettes§r.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge.",
      "flow": [
       [
        {
@@ -10808,7 +10808,7 @@
       "pioneers:basic_joinery",
       "pioneers:industrial_joinery"
      ],
-     "text": "La §lMenuiserie§r §6travaille le bois et le papier§r : elle fait les copies automatisées de l’§létabli du charpentier§r et de l’§létabli du luthier§r (meubles, portes, clôtures, charpente, coffres, instruments de musique) et le bois des postes de la ferme (nichoirs, paniers, niches, ruches). Six entrées d’objets.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge."
+     "text": "La §lMenuiserie§r §6travaille le bois et le papier§r : elle fait les copies automatisées de l’§létabli du charpentier§r et de l’§létabli du luthier§r (meubles, portes, clôtures, charpente, coffres, instruments de musique) et le bois des postes de la ferme (paniers, niches, ruches). Six entrées d’objets.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge."
     },
     {
      "section": "Machines génériques",
@@ -13852,12 +13852,10 @@
      "items": [
       "pioneers:calendar",
       "pioneers:greenhouse_regulator",
-      "pioneers:deer_antler",
-      "pioneers:whale_blubber",
       "pioneers:lead_ball",
-      "pioneers:game_stew"
+      "pioneers:lamp_oil"
      ],
-     "text": "Depuis la 1.0.5, le monde §6vit§r : il change avec les saisons, ses animaux restent, se reproduisent et se chassent. Ce chapitre réunit tout, dans l'ordre où on le découvre en jouant :\n• §lLes saisons§r : un calendrier de 4 saisons de 10 jours ; le climat, les couleurs et le temps changent ; ce que l'on peut semer aussi.\n• §lLa serre§r : une pièce fermée de vitres de serre et son régulateur ; climat idéal en toute saison.\n• §lLa faune§r : les animaux ne disparaissent plus ; chaque zone de 128 blocs se repeuple loin des joueurs.\n• §lChiens et chats§r : races, maître par l'étiquette, niche et panier, modes, touche Rappel (§lG§r).\n• §lLe gibier§r, §lles prédateurs et la petite faune§r, §lla savane et la jungle§r, §lla mer et les côtes§r : 32 espèces sauvages, chacune avec ses habitudes.\n• §lLa chasse§r : troupeaux, chien pisteur, savoir-faire Chasse, mousquet, revolver, harpon, trophées.\n• §lLa cuisine du gibier§r : fumaisons, plats, huile de lampe.\n• §lRéglages du serveur§r : ce que l'administrateur peut régler.\nLes renvois ci-dessous mènent à la première page de chaque partie.",
+     "text": "Depuis la 1.0.5, le monde §6vit§r : il change avec les saisons, ses animaux restent, se reproduisent et se chassent. Ce chapitre réunit tout, dans l'ordre où on le découvre en jouant :\n• §lLes saisons§r : un calendrier de 4 saisons de 30 jours ; le climat, les couleurs et le temps changent ; ce que l'on peut semer aussi.\n• §lLa serre§r : une pièce fermée de vitres de serre et son régulateur ; climat idéal en toute saison.\n• §lLa faune§r : les animaux ne disparaissent plus ; chaque zone de 128 blocs se repeuple loin des joueurs.\n• §lChiens et chats§r : races, maître par l'étiquette, niche et panier, modes, touche Rappel (§lG§r).\n• §lLa chasse§r : troupeaux, chien pisteur, savoir-faire Chasse, mousquet, revolver, harpon.\n• §lL'huile de lampe§r : l'huile de poisson en bouteille, combustible des lampes.\n• §lRéglages du serveur§r : ce que l'administrateur peut régler.\nLes renvois ci-dessous mènent à la première page de chaque partie.",
      "flow": [
       [
        {
@@ -13867,7 +13865,7 @@
        },
        {
         "label": "Faune",
-        "item": "pioneers:deer_antler",
+        "item": "minecraft:sheep_spawn_egg",
         "next": true
        },
        {
@@ -13876,8 +13874,8 @@
         "next": true
        },
        {
-        "label": "Cuisine",
-        "item": "pioneers:smoked_game_meat",
+        "label": "Huile de lampe",
+        "item": "pioneers:lamp_oil",
         "next": true
        }
       ]
@@ -13909,23 +13907,7 @@
       },
       {
        "chapter": "living",
-       "page": 17
-      },
-      {
-       "chapter": "living",
-       "page": 19
-      },
-      {
-       "chapter": "living",
-       "page": 21
-      },
-      {
-       "chapter": "living",
-       "page": 24
-      },
-      {
-       "chapter": "living",
-       "page": 25
+       "page": 15
       }
      ]
     },
@@ -13937,7 +13919,7 @@
       "pioneers:tomato",
       "minecraft:snowball"
      ],
-     "text": "Le monde suit un §6calendrier§r : 4 saisons de 10 jours (réglage du serveur), une seule date pour tout le serveur ; dormir fait avancer le calendrier. La §lminimap§r affiche la saison et le jour sur la ligne du climat. Le §lcalendrier§r (établi du charpentier, scie : 3 papiers, 1 latte, 1 planche, 1 cheville) dit la date en main ; posé au mur, sa page suit la saison et un §lcomparateur§r le lit (1 printemps, 2 été, 3 automne, 4 hiver).\n• §lClimat§r : chaque saison décale la température (été / hiver) : tempérée (plaines, forêts) +8 / −14 °C, froide (taïga, montagnes) +6 / −12 °C, sèche (désert, badlands) +6 / −8 °C, tropicale +3 / −3 °C, océans +3 / −4 °C, enneigée +4 / −6 °C ; l'humidité monte au printemps et en automne. Le changement se fait en douceur sur les 2 derniers jours d'une saison et les 2 premiers de la suivante.\n• §lTemps§r : printemps, pluies fréquentes et courtes ; été, temps sec, orages rares mais violents ; automne, longues pluies et brume du matin ; hiver, §lvraie neige§r dans les biomes tempérés et froids (elle n'éteint pas les feux, ne mouille pas, remplit les chaudrons de neige poudreuse et n'arrose pas les champs), mais sans couche ni glace là où il ne neige pas d'ordinaire. Désert et badlands : jamais rien. Savane : pluies au printemps et en été.\n• §lCouleurs§r : herbe et feuillages changent de teinte : vert tendre au printemps, vert profond l'été, feuillus jaunes, orange puis rouges à l'automne (bouleaux jaunes), brun-vert éteint l'hiver ; conifères et jungle bougent peu, savane et désert jaunissent à la saison sèche.\n• §lCultures§r : hors de son climat, une plante cesse aussitôt de pousser et §lfane après un jour entier§r hors climat. La fiche au regard dit jusqu'à quand elle pousse (« Climat idéal jusqu'à la fin de l'été ») ou dans combien de temps elle fane. Les arbres fruitiers ne meurent pas : leurs fruits attendent.\n• §lSous terre§r (sans ciel, sous la couche 50) : climat fixe de 8 °C, humidité 0,5, sans saison, champignons compris. Au-dessus de la couche 50, une cave suit le climat du dehors. Une serre (pièce fermée en blocs de serre, avec un régulateur) reste idéale en toute saison.",
+     "text": "Le monde suit un §6calendrier§r : 4 saisons de 30 jours (réglage du serveur), une seule date pour tout le serveur ; dormir fait avancer le calendrier. La §lminimap§r affiche la saison et le jour sur la ligne du climat. Le §lcalendrier§r (établi du charpentier, scie : 3 papiers, 1 latte, 1 planche, 1 cheville) dit la date en main ; posé au mur, sa page suit la saison et un §lcomparateur§r le lit (1 printemps, 2 été, 3 automne, 4 hiver).\n• §lClimat§r : chaque saison décale la température (été / hiver) : tempérée (plaines, forêts) +8 / −14 °C, froide (taïga, montagnes) +6 / −12 °C, sèche (désert, badlands) +6 / −8 °C, tropicale +3 / −3 °C, océans +3 / −4 °C, enneigée +4 / −6 °C ; l'humidité monte au printemps et en automne. Le changement se fait en douceur sur les 2 derniers jours d'une saison et les 2 premiers de la suivante.\n• §lTemps§r : printemps, pluies fréquentes et courtes ; été, temps sec, orages rares mais violents ; automne, longues pluies et brume du matin ; hiver, §lvraie neige§r dans les biomes tempérés et froids (elle n'éteint pas les feux, ne mouille pas, remplit les chaudrons de neige poudreuse et n'arrose pas les champs), mais sans couche ni glace là où il ne neige pas d'ordinaire. Désert et badlands : jamais rien. Savane : pluies au printemps et en été.\n• §lCouleurs§r : herbe et feuillages changent de teinte : vert tendre au printemps, vert profond l'été, feuillus jaunes, orange puis rouges à l'automne (bouleaux jaunes), brun-vert éteint l'hiver ; conifères et jungle bougent peu, savane et désert jaunissent à la saison sèche.\n• §lCultures§r : hors de son climat, une plante cesse aussitôt de pousser et §lfane après un jour entier§r hors climat. La fiche au regard dit jusqu'à quand elle pousse (« Climat idéal jusqu'à la fin de l'été ») ou dans combien de temps elle fane. Les arbres fruitiers ne meurent pas : leurs fruits attendent.\n• §lSous terre§r (sans ciel, sous la couche 50) : climat fixe de 8 °C, humidité 0,5, sans saison, champignons compris. Au-dessus de la couche 50, une cave suit le climat du dehors. Une serre (pièce fermée en blocs de serre, avec un régulateur) reste idéale en toute saison.",
      "flow": [
       [
        {
@@ -14052,7 +14034,7 @@
       "pioneers:european_tabby_cat_spawn_egg",
       "pioneers:maine_coon_cat_spawn_egg"
      ],
-     "text": "Le loup est devenu le §6chien sauvage§r : un bâtard au poil hirsute. Apprivoisez-le avec des os comme avant : il devient aussitôt un §lchien d'une race tirée au hasard§r.\n• §l8 races de chiens§r : berger allemand, labrador, border collie, husky, beagle, saint-bernard, braque, teckel. Chacune a sa silhouette et ses §laptitudes§r : §lflair§r (portée de pistage à la chasse, de 24 à 64 blocs), §lvitesse§r, §lforce§r (santé de 16 à 30 et morsure), §lendurance au froid§r (un chien frileux ralentit dans le froid, le husky jamais).\n• §l8 races de chats§r : européen tigré, siamois, persan, maine coon, chartreux, bengal, norvégien, sphynx. Les chats errants des villages prennent la race de leur robe. Aptitudes : §lpêche§r, §lchasse aux rats§r, §lindépendance§r (un chat indépendant vient vous voir moins souvent).\n• Deux parents de la même race font des petits de cette race ; de races différentes, l'une des deux.\n• Vos anciens loups apprivoisés sont devenus des chiens de race : même maître, même collier, même nom.",
+     "text": "Le loup est devenu le §6chien sauvage§r : un bâtard au poil hirsute. Apprivoisez-le avec des os comme avant : il devient aussitôt un §lchien d'une race tirée au hasard§r.\n• §l8 races de chiens§r : berger allemand, labrador, border collie, husky, beagle, saint-bernard, braque, teckel. Chacune a sa silhouette et ses §laptitudes§r : §lflair§r (portée de pistage à la chasse, de 24 à 64 blocs), §lvitesse§r, §lforce§r (santé de 16 à 30 et morsure), §lendurance au froid§r (un chien frileux ralentit dans le froid, le husky jamais).\n• §l8 races de chats§r : européen tigré, siamois, persan, maine coon, chartreux, bengal, norvégien, sphynx. Les chats errants des villages prennent la race de leur robe. Aptitudes : §lpêche§r, §lchasse à la vermine§r, §lindépendance§r (un chat indépendant vient vous voir moins souvent).\n• Deux parents de la même race font des petits de cette race ; de races différentes, l'une des deux.\n• Vos anciens loups apprivoisés sont devenus des chiens de race : même maître, même collier, même nom.",
      "flow": [
       [
        {
@@ -14094,7 +14076,7 @@
       "pioneers:birch_cat_basket",
       "minecraft:lead"
      ],
-     "text": "La §6niche§r (chien) et le §6panier§r (chat) se fabriquent à l'§létabli agricole§r avec une scie, dans tous les bois des meubles. Amenez votre animal §len laisse§r et faites un clic droit sur le bloc (ou « Lier » dans son interface) : il passe en mode §lAutonome§r.\n• Il vit dans un §lterritoire de 30 blocs§r autour de sa maison et n'en sort pas. §lLa nuit§r, et parfois le jour, il rentre dormir : couché devant sa niche, §len boule§r dans son panier.\n• De temps en temps, il §lvient vous voir§r si vous êtes dans le territoire ou à côté, reste quelques minutes près de vous, puis repart.\n• §lLe chien§r aboie contre les monstres et les prédateurs qui entrent dans le territoire et §ldéfend le bétail§r : il court aussitôt (moins d'une seconde) sur les chiens sauvages, les renards et les vrais loups. En mode §lSuivre§r ou §lChasse§r, il vous défend aussi : un loup ou un prédateur à moins de 16 blocs de vous ou de lui.\n• §lLe chat§r chasse les rats du territoire. De jour, toutes les 3 à 8 minutes, il va §lpêcher§r dans l'eau la plus proche de son panier (une mare suffit) et §lrapporte le poisson dans son panier§r (3 cases). Clic droit main vide sur le panier, ou un entonnoir dessous, pour les récupérer.\n• Si la niche ou le panier est cassé, l'animal se remet à vous suivre.",
+     "text": "La §6niche§r (chien) et le §6panier§r (chat) se fabriquent à l'§létabli agricole§r avec une scie, dans tous les bois des meubles. Amenez votre animal §len laisse§r et faites un clic droit sur le bloc (ou « Lier » dans son interface) : il passe en mode §lAutonome§r.\n• Il vit dans un §lterritoire de 30 blocs§r autour de sa maison et n'en sort pas. §lLa nuit§r, et parfois le jour, il rentre dormir : couché devant sa niche, §len boule§r dans son panier.\n• De temps en temps, il §lvient vous voir§r si vous êtes dans le territoire ou à côté, reste quelques minutes près de vous, puis repart.\n• §lLe chien§r aboie contre les monstres et les prédateurs qui entrent dans le territoire et §ldéfend le bétail§r : il court aussitôt (moins d'une seconde) sur les chiens sauvages, les renards et les vrais loups. En mode §lSuivre§r ou §lChasse§r, il vous défend aussi : un loup ou un prédateur à moins de 16 blocs de vous ou de lui.\n• §lLe chat§r chasse la vermine du territoire (poissons d'argent, endermites). De jour, toutes les 3 à 8 minutes, il va §lpêcher§r dans l'eau la plus proche de son panier (une mare suffit) et §lrapporte le poisson dans son panier§r (3 cases). Clic droit main vide sur le panier, ou un entonnoir dessous, pour les récupérer.\n• Si la niche ou le panier est cassé, l'animal se remet à vous suivre.",
      "flow": [
       [
        {
@@ -14156,331 +14138,20 @@
      ]
     },
     {
-     "section": "Le gibier",
-     "title": "Le gibier",
-     "items": [
-      "pioneers:boar_spawn_egg",
-      "pioneers:deer_spawn_egg",
-      "pioneers:turkey_spawn_egg",
-      "pioneers:hare_spawn_egg",
-      "pioneers:bison_spawn_egg"
-     ],
-     "text": "Cinq espèces de §6gibier§r vivent dans les forêts et les plaines. Elles naissent avec le monde et reviennent par le repeuplement, comme les autres animaux ; elles partagent la place du gibier (le monde n'en compte pas plus).\n• §lSanglier§r (forêts, forêts sombres, taïga) : il fuit à 8 blocs, mais §lcharge§r si vous arrivez à §lmoins de 4 blocs§r ou si vous le blessez. Mâle à défenses, laie, marcassins rayés. Affamé, il lui arrive de §lfouiller et détruire quelques cultures§r : un champ entouré de §lclôtures, murets ou portillons§r, ou dans un claim, ne risque rien.\n• §lCerf et biche§r (forêts, forêts de bouleaux, prairies) : §lhardes de 3 à 6§r, très farouches (16 blocs) ; toute la harde s'enfuit ensemble, §len bonds§r. Le cerf porte des bois ; faons tachetés.\n• §lDindon§r (forêts, prairies) : groupes de 3 à 6 ; au printemps, le mâle §lfait la roue§r.\n• §lLièvre§r (plaines, prairies, neige) : plus grand que le lapin, très rapide, il §lzigzague§r en fuyant ; §lblanc en hiver§r.\n• §lBison§r (plaines, plateaux de savane) : §ltroupeaux de 4 à 10§r, paisibles ; mais §ltout le troupeau se défend§r si vous attaquez l'un d'eux.\n• Approchez §laccroupi§r : les bêtes vous laissent venir deux fois plus près. Le chien en mode §lChasse§r les piste.\n• Elles se nourrissent et s'élèvent comme le bétail (deux sexes) : carottes et pommes de terre (sanglier), blé et pommes (cerf), graines (dindon), carottes et pissenlits (lièvre), blé (bison).",
-     "flow": [
-      [
-       {
-        "label": "Harde de 3 à 6",
-        "item": "pioneers:deer_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Accroupi : ½ distance",
-        "item": "minecraft:leather_boots",
-        "next": true
-       },
-       {
-        "label": "Venaison, cuir",
-        "item": "pioneers:raw_venison",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Le gibier",
-     "title": "Le gibier et les saisons",
-     "items": [
-      "pioneers:deer_antler",
-      "pioneers:hare_spawn_egg",
-      "pioneers:turkey_spawn_egg",
-      "minecraft:wheat"
-     ],
-     "text": "Le gibier vit au rythme des §6saisons§r.\n• Le §lcerf perd ses bois§r entre la fin de l'automne et le milieu de l'hiver (chacun à son moment) ; ils §lrepoussent au printemps§r. À la mue, un §6bois de cerf§r reste parfois au sol : cherchez-le dans les forêts. Un cerf qui porte ses bois en donne un (parfois deux).\n• Le §llièvre§r prend son §lpelage blanc l'hiver§r ; dans un biome enneigé, il est blanc toute l'année.\n• Le dindon fait surtout la roue au §lprintemps§r ; le cerf brame surtout à l'§lautomne§r.\n• Les naissances de vos élevages restent §llibres en toute saison§r.\n• §6Reproduction sauvage§r : une zone chassée mais pas vidée (entre le quart et sa population de départ) se repeuple lentement d'elle-même : de temps en temps, un petit naît près d'un adulte, §lhors de vue et à plus de 32 blocs§r de tout joueur, jamais dans un claim ni au-delà de la population de départ. Une forêt laissée tranquille retrouve son gibier §len quelques jours§r.",
-     "flow": [
-      [
-       {
-        "label": "Bois : printemps → automne",
-        "item": "pioneers:deer_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Mue : bois au sol",
-        "item": "pioneers:deer_antler",
-        "next": true
-       },
-       {
-        "label": "Lièvre blanc l’hiver",
-        "item": "pioneers:hare_spawn_egg"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Le gibier",
-     "title": "Viandes du gibier",
-     "items": [
-      "pioneers:raw_venison",
-      "pioneers:cooked_venison",
-      "pioneers:raw_boar_meat",
-      "pioneers:cooked_boar_meat",
-      "pioneers:raw_bison_meat",
-      "pioneers:cooked_bison_meat",
-      "pioneers:raw_turkey",
-      "pioneers:cooked_turkey"
-     ],
-     "text": "Le gibier donne ses propres §6viandes§r : §lvenaison§r (cerf), §lviande de sanglier§r, §lviande de bison§r (la plus nourrissante), §ldinde§r ; le lièvre donne la viande et la peau du lapin. Sangliers, cerfs et bisons donnent aussi du §lcuir§r, les dindons des §lplumes§r. Les petits ne donnent rien.\n• Elles §lcuisent§r au four, au fumoir et sur un feu de camp, comme les viandes du bétail ; une bête qui brûle donne sa viande déjà cuite.\n• Comme toute viande crue, la dinde crue peut donner la faim.\n• Elles comptent comme §lviandes crues§r pour les paniers et les rangements de la ferme. Fumaisons, viande hachée et plats du gibier : page « La cuisine du gibier ».",
-     "links": [
-      {
-       "chapter": "living",
-       "page": 24
-      }
-     ]
-    },
-    {
-     "section": "Prédateurs et petite faune",
-     "title": "Les prédateurs",
-     "items": [
-      "pioneers:gray_wolf_spawn_egg",
-      "pioneers:bear_spawn_egg",
-      "pioneers:snake_spawn_egg",
-      "minecraft:torch"
-     ],
-     "text": "Trois bêtes sauvages sont §6dangereuses§r.\n• §lLoup§r (taïga, forêts enneigées, montagnes) : à ne pas confondre avec le §lchien sauvage§r. Il vit en §lmeutes de 3 à 5§r ; §lla nuit§r, il attaque le §lbétail§r et le §ljoueur isolé§r (sans autre joueur à 24 blocs) ; le jour, il n'attaque qu'un joueur seul qui s'approche à moins de 6 blocs. Toute la meute suit la proie. Il §lcraint le feu§r : une §6torche§r ou une lanterne en main le tient à distance (10 blocs), un feu de camp allumé aussi. Il ne s'apprivoise pas. Un §lchien§r autonome défend le bétail contre lui. Loup gris, blanc (neige) ou noir ; cuir et os.\n• §lOurs§r (forêts, taïga, montagnes boisées) : §ltrès dangereux§r, il charge qui s'approche à §lmoins de 6 blocs§r ; l'ourse suivie d'oursons charge à 12 blocs. Il est attiré par les §6ruches§r du mod, qu'il §lcasse§r pour se régaler ; dans un §lclaim§r, il se dresse et rugit pour menacer, mais ne casse rien. Il reste actif en hiver. Beaucoup de viande et de cuir ; le chien en mode Chasse le piste.\n• §lSerpent§r (plaines, forêts, savane, jungle, désert) : il §lchasse les rats§r et §lmord§r si vous arrivez à §lmoins de 2 blocs§r ou l'attaquez : §lpoison léger§r. Sa robe dépend du biome (couleuvre, vipère des sables, couleuvre verte, serpent annelé). Boule de slime.",
-     "flow": [
-      [
-       {
-        "label": "Meute la nuit",
-        "item": "pioneers:gray_wolf_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Torche : il fuit",
-        "item": "minecraft:torch",
-        "next": true
-       },
-       {
-        "label": "Ours : < 6 blocs",
-        "item": "pioneers:bear_spawn_egg",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Prédateurs et petite faune",
-     "title": "La petite faune",
-     "items": [
-      "pioneers:woodpecker_spawn_egg",
-      "pioneers:pigeon_spawn_egg",
-      "pioneers:rat_spawn_egg",
-      "minecraft:feather"
-     ],
-     "text": "• §lPic-vert§r (forêts) : il vole d'arbre en arbre, §ls'accroche aux troncs§r et §ltambourine§r : on l'entend de loin. Le mâle a une moustache rouge, la femelle une moustache noire. Plumes.\n• §lPigeon§r (partout, attiré par les constructions) : en groupes, il se §lpose sur les toits§r, picore et §lroucoule§r en gonflant son poitrail. Plumes, parfois un pigeon à rôtir.\n• Pics-verts et pigeons sont §lmoins nombreux en hiver§r ; ils s'envolent quand on approche (accroupi : deux fois plus près).\n• §lRat§r (partout, surtout §lprès des constructions§r) : de temps en temps, il §lvole un objet§r (de la nourriture d'abord) dans un §lcoffre ou un tonneau ouvert§r — jamais dans une §6caisse d’entrepôt§r, une machine, un coffre verrouillé ou un claim de clan — et l'emporte : tuez-le pour le récupérer. Il §lpullule lentement§r près des réserves de nourriture. Contre lui : le §6piège à rat§r, le §lchat§r (il le chasse) et le §lserpent§r. Le serveur peut couper le vol (réglage §lfauna.ratTheft§r).\n• Rats et pigeons reviennent aussi près des villages et dans les claims : c'est là qu'ils vivent.",
-     "flow": [
-      [
-       {
-        "label": "Coffre ouvert : vol",
-        "item": "pioneers:rat_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Piège, chat, serpent",
-        "item": "pioneers:rat_trap",
-        "next": true
-       },
-       {
-        "label": "Toits, roucoulements",
-        "item": "pioneers:pigeon_spawn_egg"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Prédateurs et petite faune",
-     "title": "Piège à rat et nichoir à oiseaux",
-     "items": [
-      "pioneers:rat_trap",
-      "pioneers:oak_bird_house",
-      "pioneers:nest_box",
-      "pioneers:wheat_seeds"
-     ],
-     "text": "• Le §6piège à rat§r (établi agricole, scie : une planche, deux fils de cuivre, une cheville) : garnissez-le d'un §lappât§r (§lgraines§r ou §lfromage§r) par clic droit. Armé, il §lattire les rats à 8 blocs§r et §lattrape le premier§r qui touche l'appât. Un seul rat par appât : §lclic droit pour le vider§r, puis réarmez-le.\n• Le §6nichoir à oiseaux§r (établi agricole, scie : trois planches, une latte, une cheville ; un par bois) : posez-le §lcontre un mur§r ou §lsur un poteau§r (barrière, muret, bûche). Il §lattire pigeons et pics-verts§r : quand il y en a peu autour, un oiseau arrive de loin et vient se poser près de lui. De temps en temps, une §lplume tombe dessous§r.\n• À ne pas confondre avec le §6pondoir§r (l'ancien « nichoir » des poules), où les poules viennent pondre.",
-     "flow": [
-      [
-       {
-        "label": "Appât",
-        "item": "pioneers:wheat_seeds",
-        "done": true
-       },
-       {
-        "label": "Un rat pris",
-        "item": "pioneers:rat_trap",
-        "next": true
-       },
-       {
-        "label": "Oiseaux, plumes",
-        "item": "pioneers:oak_bird_house"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Savane et jungle",
-     "title": "La savane",
-     "items": [
-      "pioneers:giraffe_spawn_egg",
-      "pioneers:lion_spawn_egg",
-      "pioneers:rhino_spawn_egg",
-      "pioneers:elephant_spawn_egg"
-     ],
-     "text": "Quatre grandes bêtes peuplent les §6savanes§r.\n• §lGirafe§r (savanes et plateaux) : paisible, elle §lbroute la cime des acacias§r, le cou tendu vers les feuilles (rien n'est cassé). Elle fuit si l'on approche à 10 blocs ; §lfrappée de près, elle rue§r (un coup de sabot qui repousse) puis s'enfuit. Viande de gros gibier.\n• §lLion et lionne§r : §lfainéants§r, couchés la plupart du temps. Si vous §lrestez à moins de 6 blocs§r, le lion se redresse et §lgronde§r ; restez encore et il §lattaque§r. Éloignez-vous : il retourne se coucher. La §llionne chasse§r le gibier de la savane (chevaux, ânes et lamas sauvages, bisons, girafons) de la fin d'après-midi à l'aube, une fois par jour, avec les autres lionnes. Viande.\n• §lRhinocéros§r : il §lcharge tout ce qu'il voit à moins de 8 blocs§r ; un mur le cache. Très §lrésistant§r (cuirasse), son coup §lprojette au loin§r. Beaucoup d'os, viande.\n• §lÉléphant§r : §ltroupeaux familiaux§r. N'approchez pas un §léléphanteau§r à moins de 5 blocs, et ne frappez aucun éléphant : §ltout le troupeau charge§r. Il ne donne que des §los§r : pas d'ivoire.\n• Les grands animaux franchissent une marche d'un bloc sans sauter et ne cassent aucun bloc. Girafe, rhinocéros et éléphant sont du §lgibier§r (le chien en mode Chasse les piste) ; lion et lionne sont des §lprédateurs§r.",
-     "flow": [
-      [
-       {
-        "label": "Lion : < 6 blocs",
-        "item": "pioneers:lion_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Rhino : < 8 blocs",
-        "item": "pioneers:rhino_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Le troupeau défend",
-        "item": "pioneers:elephant_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Gros gibier",
-        "item": "pioneers:raw_big_game_meat"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Savane et jungle",
-     "title": "La jungle",
-     "items": [
-      "pioneers:monkey_spawn_egg",
-      "pioneers:tiger_spawn_egg",
-      "pioneers:banana",
-      "minecraft:torch"
-     ],
-     "text": "• §lSinge§r (jungles, jungles clairsemées, bambouseraies) : il vit en bandes, §lgrimpe aux arbres§r et §lcueille les bananes§r mûres des §6bananiers§r du mod (la branche repart au repos) ; dans la jungle sauvage, il en trouve dans la canopée. Assis, il §lépluche§r sa banane, la §lmange§r et §ljette la peau§r, qui disparaît vite. Attention : il §lvole parfois la banane que vous tenez en main§r — une seule, jamais autre chose. Le serveur peut couper le vol (réglage §lfauna.monkeyTheft§r). Une banane en main l'attire ; donnez-en pour l'élever. Bananes. Le chien de chasse ne le piste pas.\n• §lTigre§r (jungles) : solitaire, il §lchasse le joueur à vue§r. §lÀ l'affût§r, tapi dans les hautes herbes, il approche lentement, puis §lbondit§r à 5 blocs. Comme le loup, il §lcraint le feu§r : une §6torche§r ou une lanterne en main le tient à 6 blocs, un feu de camp allumé aussi. Tigre du Bengale, rarement blanc. Cuir, viande de gros gibier.\n• La §lviande de gros gibier§r se rôtit au four, au fumoir ou sur un feu de camp.",
-     "flow": [
-      [
-       {
-        "label": "Banane en main",
-        "item": "pioneers:banana",
-        "done": true
-       },
-       {
-        "label": "Le singe la vole",
-        "item": "pioneers:monkey_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Affût, bond",
-        "item": "pioneers:tiger_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Torche : il fuit",
-        "item": "minecraft:torch"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Mer et côtes",
-     "title": "La mer",
-     "items": [
-      "pioneers:blue_whale_spawn_egg",
-      "pioneers:orca_spawn_egg",
-      "pioneers:great_white_shark_spawn_egg",
-      "pioneers:manta_ray_spawn_egg"
-     ],
-     "text": "Les §6océans§r ont leurs géants. Ils naissent en eau libre et profonde, jamais dans les rivières.\n• §lBaleines§r : la §lbaleine bleue§r (près de 15 blocs, océans profonds et froids), la §lbaleine à bosse§r (longues nageoires blanches), le §lcachalot§r (énorme tête carrée, océans profonds ; très rarement blanc). Elles §lremontent respirer§r et §lsoufflent un jet d'embruns§r en surface, puis replongent (la baleine à bosse montre sa queue). Paisibles et §ltrès longues à abattre§r ; le cachalot charge qui l'attaque. Beaucoup de §lgraisse§r et de §lviande de baleine§r.\n• §lOrque§r (océans froids et gelés) : chasse en groupe les §lphoques, otaries, manchots, pingouins et requins§r ; elle laisse le joueur tranquille, sauf s'il l'attaque.\n• §lRequins§r : le §lgrand requin blanc§r et le §lrequin-tigre§r attaquent le nageur à 16 blocs ; le §lrequin-marteau§r et le §lrequin gris§r n'attaquent que si vous §lsaignez§r (sous la moitié de votre vie, ou blessé depuis moins de 10 secondes) ; le §lrequin-baleine§r, géant tacheté des mers chaudes, est inoffensif. Les requins chassent aussi les poissons, jamais dans un claim ni ceux que vous avez lâchés. Chair de requin.\n• §lRaie manta§r (mers chaudes) : glisse en bancs, inoffensive. Ailes de raie.\n• Restez dans une barque au-dessus des requins : ils ne s'en prennent qu'au nageur.",
-     "flow": [
-      [
-       {
-        "label": "Souffle en surface",
-        "item": "pioneers:blue_whale_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Graisse, viande",
-        "item": "pioneers:whale_blubber",
-        "next": true
-       },
-       {
-        "label": "Blanc, tigre : à vue",
-        "item": "pioneers:great_white_shark_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Marteau, gris : si l’on saigne",
-        "item": "pioneers:hammerhead_shark_spawn_egg"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Mer et côtes",
-     "title": "Côtes et banquise",
-     "items": [
-      "pioneers:seal_spawn_egg",
-      "pioneers:sea_lion_spawn_egg",
-      "pioneers:seagull_spawn_egg",
-      "pioneers:penguin_spawn_egg"
-     ],
-     "text": "• §lPhoque§r (côtes rocheuses et enneigées, banquise) et §lotarie§r (plages et côtes rocheuses) : ils §lse prélassent§r sur les rochers, le sable et la glace (l'otarie se dresse et aboie), et §lplongent dès qu'on approche§r (approchez accroupi pour les voir de plus près). Ils nagent, remontent respirer et regagnent la côte. Viande de phoque, cuir (et un peu de graisse). Le petit du phoque, le §lblanchon§r, est tout blanc.\n• §lMouette§r (plages, côtes, ports) : elle s'installe aussi près des constructions de la côte. Effrontée, elle §lvole parfois un aliment de votre barre d'action§r — jamais l'objet que vous tenez en main ni votre armure. Elle garde son butin au bec : abattez-la pour le récupérer. Le serveur peut couper le vol (réglage §lfauna.seagullTheft§r). Plumes.\n• §lManchot§r (océans gelés, banquise, plages enneigées) et §lpingouin§r (côtes froides et rocheuses) : ils vivent en §lcolonies§r, se dandinent, glissent sur le ventre, s'appellent. De temps en temps, ils §lplongent pêcher§r et reviennent avec §lun poisson au bec§r, qu'ils avalent un peu plus tard. Poisson.\n• Phoques, otaries, manchots et pingouins sont les §lproies de l'orque§r quand ils nagent.\n• Les viandes de la mer (baleine, requin, raie, phoque) se cuisent au four, au fumoir ou sur un feu de camp ; la graisse de baleine donne l'huile des lampes (page « La cuisine du gibier »).",
-     "flow": [
-      [
-       {
-        "label": "Plonge à l’approche",
-        "item": "pioneers:seal_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Vole un aliment",
-        "item": "pioneers:seagull_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Pêche un poisson",
-        "item": "pioneers:penguin_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Au bec",
-        "item": "minecraft:cod"
-       }
-      ]
-     ],
-     "links": [
-      {
-       "chapter": "living",
-       "page": 24
-      }
-     ]
-    },
-    {
      "section": "La chasse",
      "title": "Troupeaux et chien pisteur",
      "items": [
-      "pioneers:deer_spawn_egg",
-      "pioneers:bison_spawn_egg",
+      "minecraft:sheep_spawn_egg",
+      "minecraft:horse_spawn_egg",
       "pioneers:labrador_dog_spawn_egg",
-      "pioneers:deer_trophy"
+      "pioneers:lead_ball"
      ],
-     "text": "De temps en temps (une fois tous les §l3 à 6 jours de jeu§r au plus), un §6troupeau§r de §l4 à 10 bêtes§r arrive près de vous, à §l48 à 96 blocs§r, hors de votre vue, jamais dans un village ni dans un claim. Son espèce suit le biome et la saison : §lcerfs§r en forêt et en taïga, §lbisons§r en plaine, §lsangliers§r en forêt sombre et en taïga, §ldindons§r en prairie, §llièvres§r l'hiver, §lgirafes§r et §léléphants§r en savane.\n• §lSignes§r : des §ltraces de pas§r au sol mènent au troupeau, on entend des §lcris au loin§r.\n• §lLe chien§r : en autonome près de sa niche, il §lgrogne§r puis §lvient vous chercher§r. Maj + clic droit sur lui : le bouton §lChasse§r brille §lseulement si un troupeau est à portée de son flair§r (sinon il est grisé : « Aucune chasse à portée »). En mode Chasse, il quitte son territoire, suit la §lpiste§r du troupeau (jusqu'à deux fois son flair), vous attend, marque l'arrêt et aboie vers la bête. Il revient en autonome à la fin du troupeau.\n• Si personne ne s'en approche en §lun jour de jeu§r, le troupeau §lse disperse et disparaît§r. Trouvé (un joueur à moins de 24 blocs), il reste ; un jour plus tard, les survivants s'en vont quand plus personne n'est près d'eux. Les bêtes d'un troupeau ne comptent pas dans le repeuplement et ne se reproduisent pas.\n• §lCompétence Chasse§r (17e du Carnet) : XP pour chaque gibier abattu (§ldouble§r de loin, à 24 blocs et plus, et double encore pour une bête dangereuse), pour un troupeau trouvé, et pour le §ldépeçage§r (chaque peau ou cuir du butin). Au niveau 10 : §l+30 %§r de viande et de cuir, trophées §l5 % → 10 %§r, rechargement §l−25 %§r, dispersion §l−30 %§r, flair du chien §l+50 %§r. L'§lÉclaireur§r a la Chasse en affinité, en plus du Combat et de la Récupération.",
+     "text": "De temps en temps (une fois tous les §l3 à 6 jours de jeu§r au plus), un §6troupeau§r de §l4 à 10 bêtes§r arrive près de vous, à §l48 à 96 blocs§r, hors de votre vue, jamais dans un village ni dans un claim. Son espèce suit le biome et la saison : §lmoutons§r en forêt et en taïga, §lvaches§r et §lchevaux§r en plaine, §lcochons§r en forêt sombre et en taïga, §lchèvres§r en prairie et en montagne (sauf l'hiver), §llapins§r l'hiver, §lchevaux§r et §llamas§r en savane.\n• §lSignes§r : des §ltraces de pas§r au sol mènent au troupeau, on entend des §lcris au loin§r.\n• §lLe chien§r : en autonome près de sa niche, il §lgrogne§r puis §lvient vous chercher§r. Maj + clic droit sur lui : le bouton §lChasse§r brille §lseulement si un troupeau est à portée de son flair§r (sinon il est grisé : « Aucune chasse à portée »). En mode Chasse, il quitte son territoire, suit la §lpiste§r du troupeau (jusqu'à deux fois son flair), vous attend, marque l'arrêt et aboie vers la bête. Il revient en autonome à la fin du troupeau.\n• Si personne ne s'en approche en §lun jour de jeu§r, le troupeau §lse disperse et disparaît§r. Trouvé (un joueur à moins de 24 blocs), il reste ; un jour plus tard, les survivants s'en vont quand plus personne n'est près d'eux. Les bêtes d'un troupeau ne comptent pas dans le repeuplement et ne se reproduisent pas.\n• §lCompétence Chasse§r (17e du Carnet) : XP pour chaque gibier abattu (§ldouble§r de loin, à 24 blocs et plus, et double encore pour une bête dangereuse), pour un troupeau trouvé, et pour le §ldépeçage§r (chaque peau ou cuir du butin). Au niveau 10 : §l+30 %§r de viande et de cuir, rechargement §l−25 %§r, dispersion §l−30 %§r, flair du chien §l+50 %§r. L'§lÉclaireur§r a la Chasse en affinité, en plus du Combat et de la Récupération.",
      "flow": [
       [
        {
         "label": "Troupeau hors de vue",
-        "item": "pioneers:deer_spawn_egg",
+        "item": "minecraft:horse_spawn_egg",
         "done": true
        },
        {
@@ -14494,8 +14165,8 @@
         "next": true
        },
        {
-        "label": "XP, trophée",
-        "item": "pioneers:deer_trophy"
+        "label": "XP de Chasse",
+        "item": "pioneers:lead_ball"
        }
       ]
      ]
@@ -14536,14 +14207,12 @@
     },
     {
      "section": "La chasse",
-     "title": "Harpon, porte-fusil et trophées",
+     "title": "Harpon et porte-fusil",
      "items": [
       "pioneers:harpoon",
-      "pioneers:oak_gun_rack",
-      "pioneers:bear_trophy",
-      "pioneers:shark_trophy"
+      "pioneers:oak_gun_rack"
      ],
-     "text": "• §6Harpon§r (âge du bronze, établi du métallier) : maintenez le clic droit puis relâchez pour le §llancer§r, §lmême sous l'eau§r. Il reste §lretenu par une corde§r (32 blocs) : la bête harponnée est §lfreinée§r et §ltirée vers vous§r quand la corde se tend (les géants de la mer, trop gros, sont seulement freinés). Clic droit : vous §lramenez la corde§r et le harpon revient dans votre main. Dégâts §l×2,5 contre la faune marine§r : l'arme des baleines et des requins (on peut viser la tête ou la queue d'une baleine).\n• §6Porte-fusil§r (11 bois, établi du charpentier) : une planche murale à §ltrois rangs§r. Clic droit avec un mousquet, un revolver ou un harpon : l'arme s'y pose, couchée sur ses taquets ; main vide : on la reprend.\n• §6Trophées§r : §l5 %§r de chance (10 % au niveau 10 de la Chasse) quand vous abattez un §lcerf mâle qui porte ses bois§r (tête de cerf murale), un §lours§r (tapis d'ours au sol) ou un §lrequin§r (requin mural, sauf le requin-baleine). Ce sont de vraies bêtes naturalisées : même modèle et même robe que l'animal.",
+     "text": "• §6Harpon§r (âge du bronze, établi du métallier) : maintenez le clic droit puis relâchez pour le §llancer§r, §lmême sous l'eau§r. Il reste §lretenu par une corde§r (32 blocs) : la bête harponnée est §lfreinée§r et §ltirée vers vous§r quand la corde se tend. Clic droit : vous §lramenez la corde§r et le harpon revient dans votre main. Dégâts §l×2,5 contre la faune marine§r (poissons, calmars, dauphins).\n• §6Porte-fusil§r (11 bois, établi du charpentier) : une planche murale à §ltrois rangs§r. Clic droit avec un mousquet, un revolver ou un harpon : l'arme s'y pose, couchée sur ses taquets ; main vide : on la reprend.",
      "flow": [
       [
        {
@@ -14553,57 +14222,30 @@
        },
        {
         "label": "Corde : freinée, tirée",
-        "item": "pioneers:whale_blubber",
+        "item": "minecraft:lead",
         "next": true
        },
        {
         "label": "3 armes au mur",
-        "item": "pioneers:oak_gun_rack",
-        "next": true
-       },
-       {
-        "label": "Trophées 5 %",
-        "item": "pioneers:shark_trophy"
+        "item": "pioneers:oak_gun_rack"
        }
       ]
      ]
     },
     {
      "section": "Le monde vivant",
-     "title": "La cuisine du gibier",
+     "title": "L’huile de lampe",
      "items": [
-      "pioneers:smoked_game_meat",
-      "pioneers:game_stew",
-      "pioneers:game_skewers",
-      "pioneers:stuffed_turkey",
-      "pioneers:pigeon_with_peas",
-      "pioneers:skate_with_butter",
-      "pioneers:game_pate",
-      "pioneers:lamp_oil"
+      "pioneers:fruit_press",
+      "pioneers:lamp_oil",
+      "pioneers:bronze_wall_sconce"
      ],
-     "text": "Les butins de la chasse passent par les §6postes de cuisine§r du mod, comme le bétail.\n• §lFumaison§r : toute viande de gibier crue (venaison, sanglier, bison, ours, gros gibier, baleine, phoque, dinde, pigeon) sèche au §lséchoir§r (viande de gibier séchée), puis passe au §lfumoir§r : §lgibier fumé§r, nourrissant et rassasiant longtemps. La chair de §lrequin§r et l'aile de §lraie§r sont du poisson : filets, poisson séché puis fumé, soupes et brochettes de poisson.\n• §lViande hachée§r : les viandes rouges du gibier se hachent sur la planche à découper ; chili, lasagnes, poivrons farcis et saucisses les acceptent.\n• §lPlats§r : §lragoût de gibier§r (marmite : 2 viandes, champignons, oignon, carotte, vin), §lbrochettes de gibier§r (saladier puis poêle), §ldinde farcie§r (saladier : dinde, pain, oignon, canneberges, beurre ; puis four à pain), §lpigeon aux petits pois§r et §lraie au beurre§r (marmite), §lpâté de gibier§r en bocal (conserve).\n• §lHuile de lampe§r : 2 graisses de baleine au §lpressoir§r donnent 250 mB d'huile de poisson ; une §lbouteille vide§r dans la case « Remplir » du pressoir la remplit. Elle sert de combustible à l'§lapplique§r et à la §llanterne à huile§r (à la place de la cire d'abeille) et brûle au four.\n• §lChandelles de suif§r : graisse de baleine + ficelle → 2 bougies (établi du charpentier, couteau).\n• §lBois de cerf§r : moulu à la meule (4 poudres d'os) ou au mortier (2) ; il fait aussi un §lmanche de couteau§r à la place du bâton.\n• Les viandes cuites, fumées et les plats se §lvendent§r aux villageois comme ceux du bétail.",
+     "text": "• §6Huile de lampe§r : 4 poissons au §lpressoir§r donnent 250 mB d'huile de poisson ; une §lbouteille vide§r dans la case « Remplir » du pressoir la remplit. Elle sert de combustible à l'§lapplique§r et à la §llanterne à huile§r (à la place de la cire d'abeille) et brûle au four.",
      "flow": [
       [
        {
-        "label": "Viande crue",
-        "item": "pioneers:raw_venison",
-        "done": true
-       },
-       {
-        "label": "Séchoir",
-        "item": "pioneers:dried_game_meat",
-        "next": true
-       },
-       {
-        "label": "Fumoir",
-        "item": "pioneers:smoked_game_meat",
-        "next": true
-       }
-      ],
-      [
-       {
-        "label": "Graisse",
-        "item": "pioneers:whale_blubber",
+        "label": "Poissons",
+        "item": "minecraft:cod",
         "done": true
        },
        {
@@ -14629,11 +14271,10 @@
      "title": "Réglages du serveur",
      "items": [
       "pioneers:calendar",
-      "pioneers:rat_trap",
       "pioneers:musket",
       "minecraft:command_block"
      ],
-     "text": "Le monde vivant se règle dans la §6configuration commune§r du serveur (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r, §lpets§r et §lhunt§r. Chaque réglage est commenté et borné.\n• §lseasons§r : durée d'une saison (1 à 30 jours, 10 par défaut), intempéries de saison.\n• §lfauna§r : faune persistante (marche / arrêt), période du repeuplement (10 min), seuil (25 %), distances aux joueurs (64) et aux villages (48), IA allégée au-delà de 48 blocs, reproduction sauvage, voleurs (§lratTheft§r, §lmonkeyTheft§r, §lseagullTheft§r), troupeaux (délai 1 à 2 jours, 48 à 96 blocs, 4 à 10 bêtes) et §lplafonds par zone§r de 128 × 128 blocs : gibier 48, prédateurs 8, oiseaux 24, faune marine 16, poissons 48.\n• §lpets§r : délai du rappel, rayon du territoire, protection des animaux qui ont un maître, pêche des chats.\n• §lhunt§r : dégâts des armes à feu contre les joueurs (§lfirearmPvpFactor§r, 0,5).\nBudget : au plus §l144 bêtes sauvages par zone§r, plus un troupeau de 10 bêtes au plus par joueur ou groupe de joueurs proches ; loin des joueurs, les bêtes décident 4 fois moins souvent. Commandes des opérateurs : §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
+     "text": "Le monde vivant se règle dans la §6configuration commune§r du serveur (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r, §lpets§r et §lhunt§r. Chaque réglage est commenté et borné.\n• §lseasons§r : durée d'une saison (1 à 120 jours, 30 par défaut ; le monde garde sa saison quand la durée change), intempéries de saison.\n• §lfauna§r : faune persistante (marche / arrêt), période du repeuplement (10 min), seuil (25 %), distances aux joueurs (64) et aux villages (48), IA allégée au-delà de 48 blocs, reproduction sauvage, troupeaux (délai, distance, taille) et §lplafonds par zone§r de 128 × 128 blocs.\n• §lpets§r : délai du rappel, rayon du territoire, protection des animaux qui ont un maître, pêche des chats.\n• §lhunt§r : dégâts des armes à feu contre les joueurs (§lfirearmPvpFactor§r, 0,5).\nLoin des joueurs, les bêtes décident 4 fois moins souvent. Commandes des opérateurs : §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
     }
    ]
   },
@@ -17246,7 +16887,7 @@
       "pioneers:tuna",
       "pioneers:coelacanth"
      ],
-     "text": "§l55 espèces§r vivent dans neuf milieux : eau douce froide, tempérée ou chaude, marais, eaux souterraines, mer froide, tempérée ou chaude, et grands fonds (océans, sous y 30). La morue, le saumon, le poisson-globe et le poisson tropical restent les objets de Minecraft.\nCertaines ont une §lpropriété§r : venin (piranha, rascasse volante, poisson-globe), vision dans le noir (poisson-lanterne, baudroie), décharge à la prise (§6anguille électrique§r), force (espadon), œufs à caviar (§6esturgeon§r). Le §6cœlacanthe§r, le §6régalec§r et l'§6arapaïma§r sont §llégendaires§r. Le §6requin gris§r se §lpêche§r en mer chaude (rare, force 9) : il donne son objet comme les autres (4 chairs de requin à la planche à découper) ; relâché, c'est le vrai requin.\nLes poissons sauvages disparaissent loin des joueurs, comme ceux de Minecraft (qui ne naissent plus) ; un poisson relâché d'un seau ou nommé reste. Un seau d'eau les capture avec leur espèce et leur taille. Chaque espèce est un §lanimal à part§r (son œuf d'apparition), à sa taille : de 0,3 bloc (poisson cavernicole) à 0,9 bloc (brochet) et jusqu'à 3 blocs (régalec).\nClic droit sur l'eau avec un §lpoisson cru§r (ou la chair crue d'un crustacé) : il est §lrelâché vivant§r, à sa taille, et reste ; Maj + clic droit sur le flanc d'un bloc : il y est posé vivant (hors de l'eau, il frétille). Maj + clic droit sur le §ldessus§r d'un bloc : il se pose à l'étal, couché, avec les autres poissons de son espèce."
+     "text": "§l55 espèces§r vivent dans neuf milieux : eau douce froide, tempérée ou chaude, marais, eaux souterraines, mer froide, tempérée ou chaude, et grands fonds (océans, sous y 30). La morue, le saumon, le poisson-globe et le poisson tropical restent les objets de Minecraft.\nCertaines ont une §lpropriété§r : venin (piranha, rascasse volante, poisson-globe), vision dans le noir (poisson-lanterne, baudroie), décharge à la prise (§6anguille électrique§r), force (espadon), œufs à caviar (§6esturgeon§r). Le §6cœlacanthe§r, le §6régalec§r et l'§6arapaïma§r sont §llégendaires§r. Le §6requin gris§r se §lpêche§r en mer chaude (rare, force 9) : il donne son objet comme les autres (4 filets de poisson à la planche à découper).\nLes poissons sauvages disparaissent loin des joueurs, comme ceux de Minecraft (qui ne naissent plus) ; un poisson relâché d'un seau ou nommé reste. Un seau d'eau les capture avec leur espèce et leur taille. Chaque espèce est un §lanimal à part§r (son œuf d'apparition), à sa taille : de 0,3 bloc (poisson cavernicole) à 0,9 bloc (brochet) et jusqu'à 3 blocs (régalec).\nClic droit sur l'eau avec un §lpoisson cru§r (ou la chair crue d'un crustacé) : il est §lrelâché vivant§r, à sa taille, et reste ; Maj + clic droit sur le flanc d'un bloc : il y est posé vivant (hors de l'eau, il frétille). Maj + clic droit sur le §ldessus§r d'un bloc : il se pose à l'étal, couché, avec les autres poissons de son espèce."
     },
     {
      "section": "La ferme et la cuisine",
@@ -17686,10 +17327,9 @@
       "pioneers:salmon_sandwich",
       "pioneers:veggie_sandwich",
       "pioneers:chicken_sandwich",
-      "pioneers:pate_sandwich",
       "pioneers:panini"
      ],
-     "text": "Un sandwich s'assemble au §6saladier§r : du §lpain§r et les garnitures de la cuisine ; chaque assemblage donne §l2 sandwichs§r. Ils se posent sur la table comme les autres plats.\n• §6sandwich au fromage§r (fromage, beurre) et §6sandwich au pâté§r (pâté de gibier, beurre) ;\n• §6sandwich au thon§r (pavé de thon grillé, tomate, mayonnaise ; respiration aquatique) et §6club sandwich§r (poulet rôti, lard, laitue, tomate, mayonnaise : le plus nourrissant, un peu de force) ;\n• §6sandwich œuf-mayonnaise§r, §6sandwich au poulet§r, §6sandwich au saumon fumé§r (crème, concombre) ;\n• §6sandwich crudités§r (laitue, tomate, concombre ; régénération) ;\n• §6panini§r : baguette, tomate, fromage et pesto au saladier, puis §ldoré à la poêle§r.\nLes robots de cuisine et le transformateur alimentaire les font aussi.",
+     "text": "Un sandwich s'assemble au §6saladier§r : du §lpain§r et les garnitures de la cuisine ; chaque assemblage donne §l2 sandwichs§r. Ils se posent sur la table comme les autres plats.\n• §6sandwich au fromage§r (fromage, beurre) ;\n• §6sandwich au thon§r (pavé de thon grillé, tomate, mayonnaise ; respiration aquatique) et §6club sandwich§r (poulet rôti, lard, laitue, tomate, mayonnaise : le plus nourrissant, un peu de force) ;\n• §6sandwich œuf-mayonnaise§r, §6sandwich au poulet§r, §6sandwich au saumon fumé§r (crème, concombre) ;\n• §6sandwich crudités§r (laitue, tomate, concombre ; régénération) ;\n• §6panini§r : baguette, tomate, fromage et pesto au saladier, puis §ldoré à la poêle§r.\nLes robots de cuisine et le transformateur alimentaire les font aussi.",
      "flow": [
       [
        {

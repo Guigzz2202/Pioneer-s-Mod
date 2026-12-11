@@ -9,8 +9,6 @@ import fr.pioneers.tech.machine.MachineKind;
 import fr.pioneers.tech.bronze.PiBronze;
 import fr.pioneers.tech.machine.PiMachineKit;
 import fr.pioneers.logistics.transport.CableTier;
-import fr.pioneers.world.wild.Boar;
-import fr.pioneers.world.wild.PiWild;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,41 +43,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class PatchP105Lot21Tests {
 
     private PatchP105Lot21Tests() {
-    }
-
-    // ------------------------------------------------------------------ 1. sanglier
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_21_boar", timeoutTicks = 1600)
-    public static void p105_21_sanglier_fouille_sans_planter(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        //1.0.6 : cultures SUR le sol du gabarit (terre labouree en y = 1, a la place de la pierre), plus dans un trou du sol
-        BlockPos[] crops = {new BlockPos(12, 2, 10), new BlockPos(13, 2, 10), new BlockPos(14, 2, 10)};
-        for (BlockPos c : crops) {
-            h.setBlock(c.below(), Blocks.FARMLAND);
-            h.setBlock(c, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
-        }
-        Boar b = PatchP105Lot10Tests.add(s, PiWild.BOAR.get(), crops[0].west(5));
-        b.setPersistenceRequired();
-        b.makeHungry();
-        WrappedGoal root = b.rootGoal();
-        Gt.check(root != null, "but RootCrops absent du sanglier");
-        final WrappedGoal goal = root;
-        //appele hors de son tour (culture nulle : etat apres une fouille) : ne fait rien, ne plante pas
-        goal.getGoal().tick();
-        h.onEachTick(() -> {
-            if (!goal.isRunning()) {
-                goal.getGoal().tick();                         //le selecteur peut encore l'appeler un tick (crash du 11/11/2026)
-            }
-            b.makeHungry();
-        });
-        h.succeedWhen(() -> {
-            for (BlockPos c : crops) {
-                Gt.check(!h.getBlockState(c).is(Blocks.WHEAT), "le sanglier n'a pas encore fouille " + c + " (sanglier en " + b.blockPosition() + ", culture en " + h.absolutePos(c)
-                      + ", but " + (goal.isRunning() ? "actif" : "arrete") + ", chemin " + (b.getNavigation().isDone() ? "fini" : "en cours") + ")");
-            }
-            Gt.check(b.isAlive(), "sanglier perdu");
-            s.done();
-        });
     }
 
     // ------------------------------------------------------------------ 2. fours electriques

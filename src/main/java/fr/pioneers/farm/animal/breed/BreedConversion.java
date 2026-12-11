@@ -103,18 +103,6 @@ public final class BreedConversion {
     /** Convertit maintenant (NBT complet, meme UUID, monture et passagers) ; renvoie la nouvelle entite (null si rien n'a change). */
     @Nullable
     public static Entity convert(ServerLevel level, Entity old) {
-        //1.0.5-beta (lot 25) : un requin gris sorti d'un seau (espece de peche seulement) redevient la vraie bete
-        if (old instanceof PiFish fish && fr.pioneers.farm.fish.FishSpawns.catchOnly(fish.def())) {
-            net.minecraft.world.entity.Mob m = fr.pioneers.farm.fish.LiveRelease.liveFish(level, fish.species(), 1F);
-            if (m == null) {
-                return null;
-            }
-            m.moveTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), 0F);
-            old.discard();
-            level.addFreshEntity(m);
-            converted++;
-            return m;
-        }
         EntityType<?> type = target(level, old);
         if (type == null) {
             return null;

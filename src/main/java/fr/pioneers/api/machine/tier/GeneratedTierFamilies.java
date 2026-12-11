@@ -7,7 +7,7 @@ import java.util.Set;
 /**
  * GENERE par tools/gc/api/gen_api.py d'apres la source unique tools/gc/api/tier_families.py (1.0.5-beta, lot 38 ; specification
  * docs/specification-age-bronze-1.0.5.md §2) : NE PAS MODIFIER A LA MAIN. Tiers globaux T0 mecanique, T1 bronze, T2 MKI .. T5 MKIV,
- * T6 hors echelle ; 18 familles ; 105 blocs a tier ; 61 recettes basses a rendement.
+ * T6 hors echelle ; 18 familles ; 105 blocs a tier ; 60 recettes basses a rendement.
  */
 public final class GeneratedTierFamilies {
 
@@ -592,7 +592,6 @@ public final class GeneratedTierFamilies {
           "pioneers:bronze/steam/macerator/flour",
           "pioneers:bronze/steam/macerator/redstone",
           "pioneers:components/mechanical/turning/rc_wooden_peg_1",
-          "pioneers:farm/game_uses/milling_antler_meal",
           "pioneers:materials/jaw_crushing_crushed_copper",
           "pioneers:materials/jaw_crushing_crushed_gold",
           "pioneers:materials/jaw_crushing_crushed_iron",

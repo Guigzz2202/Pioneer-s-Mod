@@ -80,15 +80,6 @@ public final class PiCommonConfig {
     public static final ForgeConfigSpec.BooleanValue FAUNA_WILD_BREEDING;
     public static final ForgeConfigSpec.DoubleValue FAUNA_WILD_BREED_CHANCE;
     public static final ForgeConfigSpec.IntValue FAUNA_WILD_BREED_DISTANCE;
-    /** 1.0.5-beta (lot 7, decision 14) : vol des rats dans les coffres et tonneaux ouverts (actif par defaut). */
-    public static final ForgeConfigSpec.BooleanValue FAUNA_RAT_THEFT;
-    /** 1.0.5-beta (lot 8) : vol des bananes par les singes (actif par defaut, comme les autres voleurs : decision 14). */
-    public static final ForgeConfigSpec.BooleanValue FAUNA_MONKEY_THEFT;
-    /** 1.0.5-beta (lot 9) : vol d'un aliment de la barre d'action par les mouettes (actif par defaut : decision 14). */
-    public static final ForgeConfigSpec.BooleanValue FAUNA_SEAGULL_THEFT;
-    /** 1.0.5-beta (lot 13) : les sangliers affames detruisent des cultures non closes, hors claim ; probabilite par minute. */
-    public static final ForgeConfigSpec.BooleanValue FAUNA_BOAR_CROP_DAMAGE;
-    public static final ForgeConfigSpec.DoubleValue FAUNA_BOAR_CROP_CHANCE;
     /** 1.0.5 (lot 10) : evenement « troupeau » (fr.pioneers.world.hunt.HerdEvents). */
     public static final ForgeConfigSpec.BooleanValue FAUNA_HERDS;
     public static final ForgeConfigSpec.DoubleValue FAUNA_HERD_MIN_DAYS, FAUNA_HERD_MAX_DAYS;
@@ -244,8 +235,8 @@ public final class PiCommonConfig {
 
         builder.comment("Saisons (1.0.5) : calendrier commun au serveur, climat et intempéries selon la saison.").push("seasons");
         SEASON_DAYS = builder
-              .comment("Durée d'une saison, en jours de jeu (4 saisons par an).")
-              .defineInRange("seasonDays", fr.pioneers.world.season.Seasons.DEFAULT_LENGTH, fr.pioneers.world.season.Seasons.MIN_LENGTH,
+              .comment("Durée d'une saison, en jours de jeu (4 saisons par an ; 1 à 120). 1.0.7 : 30 jours par défaut (avant : 10 ; clé renommée de seasonDays pour que les fichiers existants prennent la nouvelle valeur). Le monde garde sa saison en cours quand la durée change.")
+              .defineInRange("seasonLengthDays", fr.pioneers.world.season.Seasons.DEFAULT_LENGTH, fr.pioneers.world.season.Seasons.MIN_LENGTH,
                     fr.pioneers.world.season.Seasons.MAX_LENGTH);
         SEASONAL_WEATHER = builder
               .comment("Intempéries selon la saison : fréquence et durée des pluies et des orages, orages d'été plus violents. Faux : cycle vanilla (la neige d'hiver reste).")
@@ -284,21 +275,6 @@ public final class PiCommonConfig {
         FAUNA_WILD_BREED_DISTANCE = builder
               .comment("Distance minimale entre une naissance sauvage et tout joueur, en blocs (elle a lieu aussi hors de sa vue).")
               .defineInRange("wildBreedDistance", fr.pioneers.world.fauna.FaunaRules.WILD_BREED_DISTANCE, 16, 256);
-        FAUNA_RAT_THEFT = builder
-              .comment("Vol des rats (1.0.5, lot 7) : de temps en temps, un rat vole un objet dans un coffre ou un tonneau vanilla sans verrou et hors claim (jamais dans une caisse d'entrepôt ni une machine). Faux : les rats ne volent plus rien.")
-              .define("ratTheft", true);
-        FAUNA_MONKEY_THEFT = builder
-              .comment("Vol des singes (1.0.5, lot 8) : de temps en temps, un singe tout proche vole la banane qu'un joueur tient en main (une seule, jamais un autre objet). Faux : les singes ne volent plus rien.")
-              .define("monkeyTheft", true);
-        FAUNA_SEAGULL_THEFT = builder
-              .comment("Vol des mouettes (1.0.5, lot 9) : de temps en temps, une mouette vole UN aliment dans la barre d'action d'un joueur proche (jamais l'objet tenu en main ni l'armure). Faux : les mouettes ne volent plus rien.")
-              .define("seagullTheft", true);
-        FAUNA_BOAR_CROP_DAMAGE = builder
-              .comment("Sangliers et cultures (1.0.5, lot 13) : de temps en temps, un sanglier adulte affamé fouille et détruit quelques cultures proches (jamais dans un claim, jamais dans un champ clos par des clôtures, murets ou portillons ; seulement si la règle mobGriefing le permet). Faux : les sangliers ne touchent plus aux cultures.")
-              .define("boarCropDamage", true);
-        FAUNA_BOAR_CROP_CHANCE = builder
-              .comment("Probabilité, par minute de jeu, qu'un sanglier adulte ait faim de cultures (0 à 1).")
-              .defineInRange("boarCropChance", fr.pioneers.world.wild.WildRules.BOAR_CROP_CHANCE, 0.0, 1.0);
         FAUNA_HERDS = builder
               .comment("Troupeaux (1.0.5, lot 10) : de temps en temps, un troupeau de gibier apparaît près d'un joueur, hors de sa vue, hors des villages et des claims ; s'il n'est pas approché en un jour de jeu, il se disperse et disparaît. Faux : plus aucun troupeau.")
               .define("herds", true);
