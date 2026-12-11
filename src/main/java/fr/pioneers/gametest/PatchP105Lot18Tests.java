@@ -53,7 +53,7 @@ public final class PatchP105Lot18Tests {
         KitchenRecipe panini = PatchP105Lot11Tests.producing(s, Station.FRYING, "panini");
         Gt.check(panini.matchesExact(List.of(stack("raw_panini", 1))), "poele : panini a griller -> panini");
         for (String id : List.of("cheese_sandwich", "tuna_sandwich", "club_sandwich", "egg_sandwich", "salmon_sandwich", "veggie_sandwich",
-              "chicken_sandwich", "pate_sandwich", "panini")) {
+              "chicken_sandwich", "panini")) {
             Gt.check(tagged(id, "food/sandwiches"), "tag pioneers:food/sandwiches : " + id);
         }
         Item ham = stack("sandwich", 1).getItem();

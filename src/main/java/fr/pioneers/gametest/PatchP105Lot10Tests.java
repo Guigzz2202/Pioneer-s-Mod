@@ -181,7 +181,8 @@ public final class PatchP105Lot10Tests {
         Gt.check(herd != null, "troupeau pose");
         forget(s, herd);
         Gt.check(HuntEvents.highlighted(dog, p), "troupeau a portee : bouton Chasse mis en avant");
-        Gt.check(HuntEvents.herdNearby(dog), "le chien le sent");
+        Gt.check(HuntEvents.herdNearby(dog), "le chien le sent (troupeau " + herd.species + " trouve " + herd.found + ", dispersion " + herd.disperse
+              + ", centre " + herd.center + ", chien " + dog.blockPosition() + ", " + dog.level().dimension().location() + ")");
         h.startSequence()
               .thenWaitUntil(() -> Gt.check(dog.brain().herdAlertUntil > s.level.getGameTime(), "le chien grogne (alerte)"))
               .thenExecute(() -> {
@@ -271,7 +272,8 @@ public final class PatchP105Lot10Tests {
     public static void p105_10_harpon_accroche_et_revient(GameTestHelper h) {
         Gt.Scope s = Gt.begin(h);
         ServerPlayer p = s.player("huntf", "Achab", new BlockPos(3, 1, 10));
-        net.minecraft.world.entity.animal.horse.Horse d = add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(9, 1, 10));
+        //Ours polaire : bete du socle de faune que la conversion en races ne remplace pas (un cheval vanilla devient un cheval de race)
+        net.minecraft.world.entity.animal.PolarBear d = add(s, net.minecraft.world.entity.EntityType.POLAR_BEAR, new BlockPos(9, 1, 10));
         d.setNoAi(true);
         d.setHealth(d.getMaxHealth());
         d.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
@@ -287,8 +289,8 @@ public final class PatchP105Lot10Tests {
         Gt.check(HarpoonEntity.marine(net.minecraft.world.entity.EntityType.POLAR_BEAR.create(s.level)) == false && HuntRules.harpoonDamage(true) > HuntRules.harpoonDamage(false),
               "regle : degats x 2,5 contre la faune marine seulement");
         h.startSequence()
-              .thenWaitUntil(() -> Gt.check(hp.attached() == d, "le harpon s'accroche au cheval"))
-              .thenExecute(() -> Gt.check(d.getHealth() < 200, "le cheval est blesse"))
+              .thenWaitUntil(() -> Gt.check(hp.attached() == d, "le harpon s'accroche a l'ours"))
+              .thenExecute(() -> Gt.check(d.getHealth() < 200, "l'ours est blesse"))
               .thenExecute(() -> p.getItemInHand(InteractionHand.MAIN_HAND).use(s.level, p, InteractionHand.MAIN_HAND))
               .thenWaitUntil(() -> Gt.check(hp.isRemoved() && HarpoonItem.thrown(p.getItemInHand(InteractionHand.MAIN_HAND)) == null,
                     "corde ramenee : le harpon revient dans la main"))
