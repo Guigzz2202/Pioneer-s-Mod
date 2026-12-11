@@ -58,10 +58,21 @@ public final class SeasonEvents {
         return Seasons.clampLength(PiCommonConfig.get(PiCommonConfig.SEASON_DAYS, Seasons.DEFAULT_LENGTH));
     }
 
-    /** Relit la donnee du monde et la config ; renvoie la date du jour. */
+    /**
+     * Relit la donnee du monde et la config ; renvoie la date du jour. 1.0.7 : si la duree des saisons a change depuis la pose du decalage
+     * (config, ou monde d'avant aux saisons de 10 jours), le decalage est recale : meme saison, meme avancee.
+     */
     public static Date refresh(MinecraftServer server) {
         ServerLevel overworld = server.overworld();
-        Seasons.setServer(SeasonData.get(overworld).offset(), configLength());
+        SeasonData data = SeasonData.get(overworld);
+        int len = configLength();
+        if (data.length() == 0) {
+            data.setLength(len);
+        } else if (data.length() != len) {
+            data.setOffset(Seasons.rescale(overworld.getDayTime(), data.offset(), data.length(), len));
+            data.setLength(len);
+        }
+        Seasons.setServer(data.offset(), len);
         return Seasons.date(overworld.getDayTime(), Seasons.serverOffset(), Seasons.serverLength());
     }
 
