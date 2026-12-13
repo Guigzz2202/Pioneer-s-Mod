@@ -116,6 +116,7 @@ public final class ScreenGallery {
                 wait = multi ? 80 : 0;
             }
             case 2 -> {
+                cursorCorner(mc);
                 server.execute(() -> open(server, mc, id));
                 phase = 3;
                 wait = 25;
@@ -128,14 +129,6 @@ public final class ScreenGallery {
                     phase = 2;
                     wait = 5;
                     return;
-                }
-                //curseur dans le coin : aucune infobulle sur la capture (glfwSetCursorPos ne previent pas le jeu : GLFW ignore son propre
-                //deplacement ; on appelle donc le rappel de position du jeu)
-                long handle = mc.getWindow().getWindow();
-                org.lwjgl.glfw.GLFWCursorPosCallback move = org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, null);
-                org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, move);
-                if (move != null) {
-                    move.invoke(handle, 1, 1);
                 }
                 if (mc.screen instanceof AbstractContainerScreen<?> s) {
                     Pioneers.LOGGER.info("GALERIE {} {} {} {} {} {}", id, s.getGuiLeft(), s.getGuiTop(), s.getXSize(), s.getYSize(),
@@ -158,6 +151,19 @@ public final class ScreenGallery {
                 phase = 0;
                 wait = 3;
             }
+        }
+    }
+
+    /**
+     * Curseur dans le coin, des images AVANT la capture : aucune infobulle (glfwSetCursorPos ne previent pas le jeu, GLFW ignore son propre
+     * deplacement : on appelle le rappel de position du jeu).
+     */
+    private static void cursorCorner(Minecraft mc) {
+        long handle = mc.getWindow().getWindow();
+        org.lwjgl.glfw.GLFWCursorPosCallback move = org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, null);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, move);
+        if (move != null) {
+            move.invoke(handle, 1, 1);
         }
     }
 
