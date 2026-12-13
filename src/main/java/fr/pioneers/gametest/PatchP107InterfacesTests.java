@@ -67,7 +67,8 @@ public final class PatchP107InterfacesTests {
                 if (h.getBlockEntity(at) instanceof RecipeLockable rl && !rl.recipeChoices().isEmpty()) {
                     boolean needed = rl.selectorNeeded();
                     String id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block).getPath();
-                    LOGGER.info("SELECTEUR {} {} {} {}", id, rl.recipeSource(), rl.recipeChoices().size(), needed ? "utile" : "retire");
+                    LOGGER.info("SELECTEUR {} {} {} {} {}", id, rl.recipeSource(), rl.recipeChoices().size(), needed ? "utile" : "retire",
+                          needed ? fr.pioneers.core.recipe.RecipeSources.sharedInput(h.getLevel(), rl.recipeSource()) : "");
                     (needed ? kept : removed).add(id);
                     if ("distillation_column".equals(id)) {
                         column = needed;

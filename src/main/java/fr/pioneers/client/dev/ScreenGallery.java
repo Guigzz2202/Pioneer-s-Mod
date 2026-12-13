@@ -129,8 +129,14 @@ public final class ScreenGallery {
                     wait = 5;
                     return;
                 }
-                //curseur dans le coin : aucune infobulle sur la capture
-                org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 1, 1);
+                //curseur dans le coin : aucune infobulle sur la capture (glfwSetCursorPos ne previent pas le jeu : GLFW ignore son propre
+                //deplacement ; on appelle donc le rappel de position du jeu)
+                long handle = mc.getWindow().getWindow();
+                org.lwjgl.glfw.GLFWCursorPosCallback move = org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, null);
+                org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, move);
+                if (move != null) {
+                    move.invoke(handle, 1, 1);
+                }
                 if (mc.screen instanceof AbstractContainerScreen<?> s) {
                     Pioneers.LOGGER.info("GALERIE {} {} {} {} {} {}", id, s.getGuiLeft(), s.getGuiTop(), s.getXSize(), s.getYSize(),
                           mc.getWindow().getGuiScale());

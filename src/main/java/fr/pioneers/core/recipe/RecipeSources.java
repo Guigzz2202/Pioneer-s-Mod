@@ -145,8 +145,19 @@ public final class RecipeSources {
 
     /** Une entree (hors outil remanent) sert-elle a deux recettes de la liste ? */
     static boolean shared(List<RecipeChoice> list, @org.jetbrains.annotations.Nullable String toolKey) {
+        return sharedInput(list, toolKey) != null;
+    }
+
+    /** 1.0.7 : premiere entree commune a deux recettes de la source (objet, fluide, tag, gaz, donnees), ou null : releve du GameTest. */
+    @org.jetbrains.annotations.Nullable
+    public static Object sharedInput(Level level, String source) {
+        return sharedInput(choices(level, source), toolKey(source));
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Object sharedInput(List<RecipeChoice> list, @org.jetbrains.annotations.Nullable String toolKey) {
         if (list.size() <= 1) {
-            return false;
+            return null;
         }
         java.util.Set<net.minecraft.world.item.Item> tools = toolKey == null ? java.util.Set.of()
               : fr.pioneers.tech.industry.recipe.Remanents.items(toolKey);
@@ -173,11 +184,11 @@ public final class RecipeSources {
             for (Object k : mine) {
                 Integer before = owner.putIfAbsent(k, i);
                 if (before != null && before != i) {
-                    return true;
+                    return k;
                 }
             }
         }
-        return false;
+        return null;
     }
 
     private static List<RecipeChoice> build(Level level, String source) {
