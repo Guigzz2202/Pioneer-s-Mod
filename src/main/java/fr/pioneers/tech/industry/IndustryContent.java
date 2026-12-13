@@ -210,6 +210,7 @@ public final class IndustryContent {
         new GasDef("natural_gas", 0xC8DCF0, 40),
         new GasDef("sour_gas", 0xD2D296, 20),
         new GasDef("refinery_gas", 0xD2C8B4, 35),
+        new GasDef("cracked_gas", 0xE2D0A8, 35),
         new GasDef("syngas", 0xBEB4C8, 30),
         new GasDef("biogas", 0xB4C896, 25),
         new GasDef("ethane", 0xE6EBF5, 45),

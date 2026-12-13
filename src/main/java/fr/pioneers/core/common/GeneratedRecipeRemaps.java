@@ -5,7 +5,7 @@ import java.util.Map;
 /**
  * GENERE par tools/gc/balance/machine_cleanup.py (1.0.6, demande de Guillaume du 16/11/2026) : NE PAS MODIFIER A LA MAIN. Recettes de
  * machine desactivees (doublon d'une autre recette de la meme machine) -> recette gardee ({@link PiRemaps#recipeId} : verrous suivis, lot
- * en cours d'un multibloc repris). 227 entree(s).
+ * en cours d'un multibloc repris). 226 entree(s).
  */
 public final class GeneratedRecipeRemaps {
 
@@ -50,7 +50,6 @@ public final class GeneratedRecipeRemaps {
           Map.entry("crushing/raw_zinc", "materials/jaw_crushing_crushed_zinc"),
           Map.entry("crushing/sugar_cane", "mechanical/milling/sugar"),
           Map.entry("crushing/tuff", "mechanical/jaw_crushing/tuff_to_alluvial_gravel"),
-          Map.entry("distillery/oil_distillation_diesel", "distillery/distill_raw_oil_diesel"),
           Map.entry("distillery/vacuum_bitumen_refinery_gas", "distillery/distill_bitumen_refinery_gas"),
           Map.entry("distillery/vacuum_heavy_refinery_gas", "distillery/distill_heavy_crude_oil_refinery_gas"),
           Map.entry("industry/ball_mill/gem_dust_amethyst", "crushing/gem_amethyst"),

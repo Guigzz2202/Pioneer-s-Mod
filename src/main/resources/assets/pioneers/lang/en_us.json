@@ -22030,6 +22030,7 @@
   "card.pioneers.load_over": "%s · slowed",
   "gui.pioneers.warehouse.mod_group": "%s: %s kinds of items",
   "item.pioneers.fish_gray_reef_shark_spawn_egg": "Gray Reef Shark Spawn Egg",
+  "gas.pioneers.cracked_gas": "Cracked Gas",
   "gui.pioneers.api.info.parallel_cleanroom": "Operations at once",
   "gui.pioneers.api.info.crates": "Crates",
   "gui.pioneers.api.info.pulleys": "Pulleys",

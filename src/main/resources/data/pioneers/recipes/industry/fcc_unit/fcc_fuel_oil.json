@@ -48,10 +48,6 @@
   {
    "gas": "pioneers:propylene",
    "amount": 100
-  },
-  {
-   "gas": "pioneers:refinery_gas",
-   "amount": 100
   }
  ],
  "industrial": true

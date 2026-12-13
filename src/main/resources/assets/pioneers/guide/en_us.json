@@ -5546,7 +5546,7 @@
       "pioneers:advanced_ore_separator",
       "pioneers:basic_chemical_reactor"
      ],
-     "text": "§lTitanium§r: 4 routes. JEI: “Process” page, §lR§r on the product. Each route, from the starting material to the product:\n• §lComplex route§r (MKII, 8 steps) — Kroll in a sealed retort (first route): crushing → fine grinding → magnetic sorting → chemical reaction → stripping → Kroll process → compacting → vacuum remelting. §6+§r the first titanium: the test that opens MKIII; §6−§r magnesium and chlorine, slow. First route: the test that opens the tier.\n• §lSimple route§r (MKIII, 3 steps) — Vacuum remelting of baled offcuts: compacting → vacuum remelting. §6+§r simple, chlorine-free; bales melt at 95% and twice as fast; §6−§r depends on offcuts and ruin scrap. Alongside: vacuum remelting (Titanium Ingot).\n• §lSimple route§r (MKIII, 4 steps) — Titanium slag and direct oxide electrolysis: crushing → magnetic sorting → melting → direct oxide electrolysis. §6+§r four steps, no chlorine or magnesium, more metal per ore than Kroll; §6−§r commercial (impure) titanium: not pure enough for the aluminide, nitinol or niobium-titanium.\n• §lVery complex route§r (MKIII, 10 steps) — Chlorinated slag in a fluidized bed, magnesium-chlorine loop: crushing → fine grinding → magnetic sorting → melting → fluidized bed chlorination → distillation → Kroll process → compacting → vacuum remelting. §6+§r twice as much titanium per ore, pig iron as a coproduct, magnesium and chlorine recycled; §6−§r argon, vacuum, fluidized bed. Alongside: electrolysis (Crude Magnesium).",
+     "text": "§lTitanium§r: 4 routes. JEI: “Process” page, §lR§r on the product. Each route, from the starting material to the product:\n• §lComplex route§r (MKII, 8 steps) — Kroll in a sealed retort (first route): crushing → fine grinding → magnetic sorting → chemical reaction → distillation → Kroll process → compacting → vacuum remelting. §6+§r the first titanium: the test that opens MKIII; §6−§r magnesium and chlorine, slow. First route: the test that opens the tier.\n• §lSimple route§r (MKIII, 3 steps) — Vacuum remelting of baled offcuts: compacting → vacuum remelting. §6+§r simple, chlorine-free; bales melt at 95% and twice as fast; §6−§r depends on offcuts and ruin scrap. Alongside: vacuum remelting (Titanium Ingot).\n• §lSimple route§r (MKIII, 4 steps) — Titanium slag and direct oxide electrolysis: crushing → magnetic sorting → melting → direct oxide electrolysis. §6+§r four steps, no chlorine or magnesium, more metal per ore than Kroll; §6−§r commercial (impure) titanium: not pure enough for the aluminide, nitinol or niobium-titanium.\n• §lVery complex route§r (MKIII, 10 steps) — Chlorinated slag in a fluidized bed, magnesium-chlorine loop: crushing → fine grinding → magnetic sorting → melting → fluidized bed chlorination → distillation → Kroll process → compacting → vacuum remelting. §6+§r twice as much titanium per ore, pig iron as a coproduct, magnesium and chlorine recycled; §6−§r argon, vacuum, fluidized bed. Alongside: electrolysis (Crude Magnesium).",
      "flow": [
       [
        {
@@ -8471,7 +8471,7 @@
       "pioneers:polypropylene_pellets",
       "pioneers:polystyrene_pellets"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lPolyethylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Natural Gas: membrane separation → steam cracking → polymerization.\n§lPolypropylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Natural Gas: gas compression → steam cracking → polymerization.\n§lPolystyrene Pellets§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Chemical Reactor MKI, from Natural Gas: gas compression → steam cracking → catalysis → polymerization.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lPolyethylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Natural Gas: membrane separation → steam cracking → polymerization.\n§lPolypropylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Heavy Crude Oil: selective distillation → steam cracking → polymerization.\n§lPolystyrene Pellets§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Chemical Reactor MKI, from Natural Gas: gas compression → steam cracking → catalysis → polymerization.",
      "flow": [
       [
        {
@@ -8497,11 +8497,12 @@
         "label": "Polypropylene Pellets"
        },
        {
-        "label": "Natural Gas"
+        "label": "Heavy Crude Oil",
+        "item": "pioneers:heavy_crude_oil_bucket"
        },
        {
-        "label": "gas compression",
-        "item": "pioneers:gas_condensate_bucket"
+        "label": "selective distillation",
+        "item": "pioneers:lpg_bucket"
        },
        {
         "label": "Propylene"
@@ -8814,7 +8815,7 @@
       "pioneers:creosote_bucket",
       "pioneers:diesel_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lBenzol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKII, 2 steps) — via Industrial Gas Separator, from Raw Oil: selective distillation → gas processing.\n§lBiodiesel§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Brine: membrane electrolysis → drying → chemical reaction.\n§lCreosote§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKI, 1 step) — via Coke Oven Battery, from : coking.\n§lDiesel§r (8 routes; 4 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKII, 3 steps) — via Compact Mixer MKI, from beef: extraction → hydrocracking → mixing.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lBenzol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKII, 2 steps) — via Industrial Gas Separator, from Raw Oil: selective distillation → gas processing.\n§lBiodiesel§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Brine: membrane electrolysis → drying → chemical reaction.\n§lCreosote§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKI, 1 step) — via Coke Oven Battery, from : coking.\n§lDiesel§r (8 routes; 4 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKII, 1 step) — via Compact Distillery MKII, from Raw Oil: selective distillation.",
      "flow": [
       [
        {
@@ -8912,7 +8913,7 @@
       "pioneers:gasoline_bucket",
       "pioneers:high_octane_gasoline_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lEthanol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Sulcus Straw: mixing → selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Compact Fermenter MKI, from Pear Sapling: forestry → fermentation.\n§lFuel Oil§r (7 routes; 3 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Industrial Cracker, from Fish Oil: steam cracking.\n§lGasoline§r (3 routes):\n• §lRoute§r (MKI, 3 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Heavy Crude Oil: selective distillation → catalytic cracking.\n§lHigh-Octane Gasoline§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing → mixing.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lEthanol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Sulcus Straw: mixing → selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Compact Fermenter MKI, from Pear Sapling: forestry → fermentation.\n§lFuel Oil§r (7 routes; 3 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Industrial Cracker, from Fish Oil: steam cracking.\n§lGasoline§r (2 routes):\n• §lRoute§r (MKI, 3 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Heavy Crude Oil: selective distillation → catalytic cracking.\n§lHigh-Octane Gasoline§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing → mixing.",
      "flow": [
       [
        {
@@ -9016,7 +9017,7 @@
       "pioneers:light_oil_bucket",
       "pioneers:lpg_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lHydrolox§r (1 route):\n• §lRoute§r (MKIII, 3 steps) — via Compact Propellant Plant MKIII, from water: electrolysis → chilling → propellant blending.\n§lKerosene§r (4 routes):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.\n§lLight Oil§r (2 routes):\n• §lRoute§r (MKII, 1 step) — via Compact Distillery MKII, from Raw Oil: selective distillation.\n• §lRoute§r (MKII, 1 step) — via Distillation Column, from Raw Oil: distillation.\n§lLiquefied Petroleum Gas§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lHydrolox§r (1 route):\n• §lRoute§r (MKIII, 3 steps) — via Compact Propellant Plant MKIII, from water: electrolysis → chilling → propellant blending.\n§lKerosene§r (3 routes):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.\n§lLight Oil§r (2 routes):\n• §lRoute§r (MKII, 1 step) — via Compact Distillery MKII, from Raw Oil: selective distillation.\n• §lRoute§r (MKII, 1 step) — via Distillation Column, from Raw Oil: distillation.\n§lLiquefied Petroleum Gas§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.",
      "flow": [
       [
        {
@@ -9964,7 +9965,7 @@
      "items": [
       "pioneers:distillation_column"
      ],
-     "text": "The §ldistillation column§r (multiblock only, formerly the atmospheric column: each fraction leaves through the port tier at its height) distills crude oils and takes over the §6rectification§r of the former tower (alcohols, benzol, tar, liquid air), §lvacuum distillation§r (residues → vacuum gas oil, base oils, paraffin) and the §lstripping§r of the former stripping column (sour gas and water, Girdler heavy water, spirits from the still). A compact stripping column already placed becomes the column's controller (its contents do not follow).\n§6Processes§r\n• §lAtmospheric distillation§r (own recipes): 8 recipes\n• §lRectification§r (former distillation tower; multiblock only): 8 recipes\n• §lVacuum distillation§r (former vacuum column; multiblock only): 8 recipes\n• §lStripping§r (former stripping column): 12 recipes\n§6Same inputs§r: bitumen, heavy crude oil, raw oil, synthetic crude, coal tar, crude titanium tetrachloride. The machine's own recipe (otherwise the most complete one) goes first; for the other one, lock it in the §lRecipes§r tab.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age."
+     "text": "The §ldistillation column§r (multiblock only, formerly the atmospheric column: each fraction leaves through the port tier at its height) distills crude oils and takes over the §6rectification§r of the former tower (alcohols, benzol, tar, liquid air), §lvacuum distillation§r (residues → vacuum gas oil, base oils, paraffin) and the §lstripping§r of the former stripping column (sour gas and water, Girdler heavy water, spirits from the still). A compact stripping column already placed becomes the column's controller (its contents do not follow).\n§6Processes§r\n• §lAtmospheric distillation§r (own recipes): 7 recipes\n• §lRectification§r (former distillation tower; multiblock only): 8 recipes\n• §lVacuum distillation§r (former vacuum column; multiblock only): 4 recipes\n• §lStripping§r (former stripping column): 11 recipes\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age."
     },
     {
      "section": "Generic machines",

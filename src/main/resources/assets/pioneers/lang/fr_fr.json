@@ -22030,6 +22030,7 @@
   "card.pioneers.load_over": "%s · ralenti",
   "gui.pioneers.warehouse.mod_group": "%s : %s sortes d’objets",
   "item.pioneers.fish_gray_reef_shark_spawn_egg": "Œuf d’apparition de requin gris",
+  "gas.pioneers.cracked_gas": "Gaz de craquage",
   "gui.pioneers.api.info.parallel_cleanroom": "Opérations à la fois",
   "gui.pioneers.api.info.crates": "Caisses",
   "gui.pioneers.api.info.pulleys": "Poulies",

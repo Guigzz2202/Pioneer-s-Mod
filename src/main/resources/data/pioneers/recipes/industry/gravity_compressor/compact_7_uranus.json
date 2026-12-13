@@ -25,10 +25,6 @@
   {
    "gas": "pioneers:helium",
    "amount": 12000
-  },
-  {
-   "gas": "pioneers:methane",
-   "amount": 8000
   }
  ],
  "results": [

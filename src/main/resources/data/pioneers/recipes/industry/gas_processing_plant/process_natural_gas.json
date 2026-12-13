@@ -38,10 +38,6 @@
   {
    "gas": "pioneers:ethane",
    "amount": 800
-  },
-  {
-   "gas": "pioneers:helium",
-   "amount": 10
   }
  ],
  "industrial": true
