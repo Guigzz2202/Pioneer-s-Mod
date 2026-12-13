@@ -781,7 +781,8 @@ public class GuiMachine extends PiMenuScreen<MachineMenu> {
     @Nullable
     private RecipeLockable lockable() {
         RecipeLockable rl = StorageViews.as(RecipeLockable.class, tile());
-        return rl != null && rl.recipeSlot() != null && !rl.recipeChoices().isEmpty() ? rl : null;
+        //1.0.7 : pas de selecteur quand chaque recette se reconnait a ses entrees (RecipeSources.selectorNeeded)
+        return rl != null && rl.recipeSlot() != null && !rl.recipeChoices().isEmpty() && rl.selectorNeeded() ? rl : null;
     }
 
     private static RecipePicker.Context context(RecipeLockable rl) {

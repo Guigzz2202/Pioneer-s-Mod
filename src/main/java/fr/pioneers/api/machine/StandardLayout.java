@@ -54,6 +54,8 @@ public final class StandardLayout {
     public static final int TOP = 22, GAUGE_W = 12, GAUGE_H = 60, SLOT = 18;
     /** Zone machine (titre, jauges, cases, ecran d'etat) ; ecran d'etat (haut, hauteur) ; bande de l'inventaire dans le cadre. */
     public static final int ZONE = 152, SCREEN_Y = TOP + GAUGE_H + 8, SCREEN_H = 52, INVENTORY = 108;
+    /** 1.0.7 : grilles de cases ({@link SlotGrid}) : colonnes au plus des entrees et des sorties, rangees au plus (3 dans 60 px). */
+    public static final int IN_COLS = 4, OUT_COLS = 2, GRID_ROWS = 3;
     /**
      * 1.0.3-beta (lot 6, Guillaume : « il manque de la place en hauteur, la partie inventaire est superposee avec le design de
      * l'interface ») : la bande de l'inventaire commence par une GLISSIERE de {@link #SEPARATOR} px (bas de l'alcove de la machine, cerclage
@@ -124,48 +126,24 @@ public final class StandardLayout {
         List<Rect> fi = new ArrayList<>(), gi = new ArrayList<>(), fo = new ArrayList<>(), go = new ArrayList<>();
         List<int[]> ii = new ArrayList<>(), io = new ArrayList<>();
         //1.0.6 : jauges partagees (liquide ou gaz) : le reservoir de liquide i et celui de gaz i ont la meme jauge
-        for (int i = 0; i < m.fluidsIn(); i++, x += GAUGE_W + 3) {
-            fi.add(new Rect(x, TOP, GAUGE_W, GAUGE_H));
-            if (m.pairedIn()) {
-                gi.add(fi.get(i));
-            }
-        }
-        for (int i = 0; i < (m.pairedIn() ? 0 : m.gasesIn()); i++, x += GAUGE_W + 3) {
-            gi.add(new Rect(x, TOP, GAUGE_W, GAUGE_H));
-        }
+        //1.0.7 : au-dela de 3 jauges d'un cote, deux rangees de demi-hauteur (gauges)
+        x = side(m.fluidsIn(), m.pairedIn() ? 0 : m.gasesIn(), m.pairedIn(), x, TOP, GAUGE_H, fi, gi);
         if (m.fluidsIn() + m.gasesIn() > 0) {
             x += 4;
         }
-        //9 entrees (assembleur) en 3 x 3, 12 (placeuse de composants) en 4 x 3
-        int cols = m.itemsIn() > 9 ? 4 : Math.min(3, Math.max(1, m.itemsIn()));
-        int rows = (m.itemsIn() + cols - 1) / Math.max(1, cols);
-        int y0 = TOP + (GAUGE_H - Math.max(1, rows) * SLOT) / 2 + 1;
-        for (int i = 0; i < m.itemsIn(); i++) {
-            ii.add(new int[]{x + 1 + (i % cols) * SLOT, y0 + (i / cols) * SLOT});
-        }
+        //1.0.7 : grilles equilibrees (SlotGrid : 4 entrees = 2 x 2, 5 = 3 + 2 centrees, 9 = 3 x 3, 12 = 4 x 3)
+        ii.addAll(SlotGrid.place(m.itemsIn(), IN_COLS, GRID_ROWS, x, TOP, GAUGE_H, SLOT));
         if (m.itemsIn() > 0) {
-            x += cols * SLOT + 4;
+            x += SlotGrid.width(m.itemsIn(), IN_COLS, GRID_ROWS) + 4;
         }
         int arrowX = x;
         x += 32;
-        int ocols = Math.min(2, Math.max(1, m.itemsOut()));
-        int orows = (m.itemsOut() + ocols - 1) / Math.max(1, ocols);
-        int oy0 = TOP + (GAUGE_H - Math.max(1, orows) * SLOT) / 2 + 1;
-        for (int i = 0; i < m.itemsOut(); i++) {
-            io.add(new int[]{x + 1 + (i % ocols) * SLOT, oy0 + (i / ocols) * SLOT});
-        }
+        //sorties : 2 colonnes au plus (3 sorties = une colonne de 3)
+        io.addAll(SlotGrid.place(m.itemsOut(), OUT_COLS, GRID_ROWS, x, TOP, GAUGE_H, SLOT));
         if (m.itemsOut() > 0) {
-            x += ocols * SLOT + 6;
+            x += SlotGrid.width(m.itemsOut(), OUT_COLS, GRID_ROWS) + 6;
         }
-        for (int i = 0; i < m.fluidsOut(); i++, x += GAUGE_W + 3) {
-            fo.add(new Rect(x, TOP, GAUGE_W, GAUGE_H));
-            if (m.pairedOut()) {
-                go.add(fo.get(i));
-            }
-        }
-        for (int i = 0; i < (m.pairedOut() ? 0 : m.gasesOut()); i++, x += GAUGE_W + 3) {
-            go.add(new Rect(x, TOP, GAUGE_W, GAUGE_H));
-        }
+        x = side(m.fluidsOut(), m.pairedOut() ? 0 : m.gasesOut(), m.pairedOut(), x, TOP, GAUGE_H, fo, go);
         width = Math.max(WIDTH, x + 8);
         //Centrage horizontal du contenu (sauf l'energie et la batterie) dans la place qui reste a droite de l'energie
         int dx = Math.max(0, (width - (x + 8)) / 2);
@@ -185,6 +163,52 @@ public final class StandardLayout {
         toolY = TOOL_Y;
         screen = screen(width);
         height = ZONE;
+    }
+
+    /**
+     * 1.0.7 (Guillaume, 13/12/2026 : « simplifier les interfaces et y mettre des limites ») : au plus {@value #GAUGE_ROW_MAX} jauges de
+     * ressource en ligne d'un cote ; au-dela, deux rangees de jauges de demi-hauteur (la rangee du haut d'abord) : 4 sorties tiennent dans la
+     * largeur de 2, 8 dans celle de 4.
+     */
+    public static final int GAUGE_ROW_MAX = 3, GAUGE_GAP = 3, GAUGE_ROW_GAP = 4;
+
+    /** Jauges de {@code n} reservoirs a partir de {@code x} dans la hauteur {@code h} (voir {@link #GAUGE_ROW_MAX}). */
+    public static List<Rect> gauges(int n, int x, int top, int h) {
+        List<Rect> out = new ArrayList<>();
+        if (n <= GAUGE_ROW_MAX) {
+            for (int i = 0; i < n; i++) {
+                out.add(new Rect(x + i * (GAUGE_W + GAUGE_GAP), top, GAUGE_W, h));
+            }
+            return out;
+        }
+        int cols = (n + 1) / 2, hh = (h - GAUGE_ROW_GAP) / 2;
+        for (int i = 0; i < n; i++) {
+            out.add(new Rect(x + (i % cols) * (GAUGE_W + GAUGE_GAP), top + (i / cols) * (hh + GAUGE_ROW_GAP), GAUGE_W, hh));
+        }
+        return out;
+    }
+
+    /** Largeur prise par les jauges de {@code n} reservoirs (ecart compris), comme l'ancien pas de 15 par jauge. */
+    public static int gaugesWidth(int n) {
+        return (n <= GAUGE_ROW_MAX ? n : (n + 1) / 2) * (GAUGE_W + GAUGE_GAP);
+    }
+
+    /**
+     * Jauges d'un cote : {@code fluids} jauges de liquide puis {@code gases} de gaz (0 si partagees : la jauge de gaz i est celle du liquide
+     * i) ; remplit {@code fl} et {@code ga}, rend le x apres les jauges.
+     */
+    public static int side(int fluids, int gases, boolean paired, int x, int top, int h, List<Rect> fl, List<Rect> ga) {
+        List<Rect> all = gauges(fluids + gases, x, top, h);
+        for (int i = 0; i < fluids; i++) {
+            fl.add(all.get(i));
+            if (paired) {
+                ga.add(all.get(i));
+            }
+        }
+        for (int i = fluids; i < all.size(); i++) {
+            ga.add(all.get(i));
+        }
+        return x + gaugesWidth(fluids + gases);
     }
 
     /** Ecran d'etat pleine largeur d'un panneau de largeur {@code width}. */

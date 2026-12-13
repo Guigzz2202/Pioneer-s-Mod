@@ -111,6 +111,75 @@ public final class RecipeSources {
         return side.lists.computeIfAbsent(source, s -> build(level, s));
     }
 
+    /** 1.0.7 : decision « selecteur utile » par source (liste de recettes de la decision : recalculee quand la liste change). */
+    private static final Map<String, Object[]> NEEDED = new HashMap<>();
+
+    /**
+     * 1.0.7 (Guillaume, 13/12/2026 : « les machines qui n'ont pas besoin du selecteur de recette le retirent de l'interface (par exemple la
+     * colonne de distillation car chaque recette est unique) ») : le selecteur ne sert que si une meme entree peut servir a deux recettes de
+     * la machine (alors on choisit, et le verrou filtre les entrees). Une machine a une seule recette, ou dont chaque recette a des entrees
+     * qui lui sont PROPRES (objets, liquides, gaz, donnees ; l'outil remanent de la machine ne compte pas : il ne fait que choisir la forme),
+     * reconnait sa recette a ses entrees : pas de selecteur, pas de case « Recette », pas d'onglet Recettes, et un ancien verrou est efface.
+     */
+    public static synchronized boolean selectorNeeded(Level level, String source) {
+        List<RecipeChoice> list = choices(level, source);
+        String key = (level.isClientSide ? "c:" : "s:") + source;
+        Object[] cached = NEEDED.get(key);
+        if (cached != null && cached[0] == list) {
+            return (Boolean) cached[1];
+        }
+        boolean needed = shared(list, toolKey(source));
+        NEEDED.put(key, new Object[]{list, needed});
+        return needed;
+    }
+
+    /** Cle de la machine pour ses outils remanents (case Outil), ou null. */
+    @org.jetbrains.annotations.Nullable
+    private static String toolKey(String source) {
+        if (source.startsWith("industrial:")) {
+            String[] p = source.split(":");
+            return p.length > 1 ? p[1] : null;
+        }
+        return null;
+    }
+
+    /** Une entree (hors outil remanent) sert-elle a deux recettes de la liste ? */
+    static boolean shared(List<RecipeChoice> list, @org.jetbrains.annotations.Nullable String toolKey) {
+        if (list.size() <= 1) {
+            return false;
+        }
+        java.util.Set<net.minecraft.world.item.Item> tools = toolKey == null ? java.util.Set.of()
+              : fr.pioneers.tech.industry.recipe.Remanents.items(toolKey);
+        Map<Object, Integer> owner = new HashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            RecipeChoice c = list.get(i);
+            java.util.Set<Object> mine = new java.util.HashSet<>();
+            for (BenchRecipe.Counted in : c.items()) {
+                for (ItemStack st : in.ingredient().getItems()) {
+                    if (!st.isEmpty() && !tools.contains(st.getItem())) {
+                        mine.add(st.getItem());
+                    }
+                }
+            }
+            for (IndustrialRecipe.FluidIn in : c.fluids()) {
+                mine.add(in.fluid() != null ? in.fluid() : in.tag());
+            }
+            for (IndustrialRecipe.GasAmount in : c.gases()) {
+                mine.add("gaz:" + in.gas());
+            }
+            for (fr.pioneers.api.data.DataStack in : c.data()) {
+                mine.add(in.getType());
+            }
+            for (Object k : mine) {
+                Integer before = owner.putIfAbsent(k, i);
+                if (before != null && before != i) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static List<RecipeChoice> build(Level level, String source) {
         List<RecipeChoice> out = new ArrayList<>();
         if (source.startsWith("mechanical:")) {
