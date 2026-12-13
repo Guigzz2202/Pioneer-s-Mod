@@ -17,7 +17,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
  * visible ou non, crayon : editer), nouveau waypoint ici ou au centre. Clic droit sur la carte : waypoint a cet endroit ; clic sur un
  * waypoint : edition. Ne montre que ce que le client a vu (ou garde sur le disque) : le reste est sombre.
  * <p>
- * 1.0.7 : onglets « Points » et « Filons » sous les calques. L'onglet Filons est le FILTRE des filons connus ({@link DepositLayer}) :
+ * 1.0.7 : onglets « Points », « Filons » et « Fluides » sous les calques. Les onglets Filons et Fluides sont le FILTRE des gisements
+ * connus ({@link DepositLayer}, une sorte par onglet) :
  * filons epuises montres ou non, minerais affiches (pastilles a cocher, Tous / Aucun), puis la liste des filons du plus proche au plus
  * lointain (clic : centrer la carte ; x : oublier le filon). La liste est redemandee au serveur a l'ouverture de la carte.
  */
@@ -31,12 +32,12 @@ public final class WorldMapScreen extends RoboticsScreen {
     private double dragX, dragY;
     private int listScroll, layersScroll;
     private boolean legend;
-    /** 1.0.7 : onglet « Filons » de la barre laterale (sinon « Points »). */
-    private static boolean depositsTab;
+    /** 1.0.7 : onglet de la barre laterale : 0 Points, 1 Filons, 2 Fluides. */
+    private static int tab;
 
-    /** Onglet ouvert a la prochaine ouverture (galerie des ecrans, J:client/dev/ScreenGallery). */
-    public static void depositsTab(boolean on) {
-        depositsTab = on;
+    /** Onglet ouvert a la prochaine ouverture (galerie des ecrans, J:client/dev/ScreenGallery) : 0 Points, 1 Filons, 2 Fluides. */
+    public static void tab(int t) {
+        tab = Math.max(0, Math.min(2, t));
     }
     private int mapX0, mapY0, mapX1, mapY1;
 
@@ -153,20 +154,19 @@ public final class WorldMapScreen extends RoboticsScreen {
             toggle(g, mx, my, lx, ly, col - 2, Component.translatable((String) layers[i][1]), on, () -> MinimapConfig.set(v, !on));
         }
         y += (layers.length + 1) / 2 * 11 + 4;
-        //1.0.7 : onglets Points / Filons
-        int tw = w / 2 - 1, accent = MinimapHud.accent();
-        int known = MinimapClient.S.dim.equals(DepositLayer.dim) ? DepositLayer.entries.size() : 0;
-        chip(g, mx, my, x, y, tw, 12, Component.translatable("minimap.pioneers.map.waypoints"), !depositsTab, accent, () -> {
-            depositsTab = false;
-            listScroll = 0;
-        });
-        chip(g, mx, my, x + tw + 2, y, tw, 12, Component.translatable("minimap.pioneers.map.deposits", known), depositsTab, accent, () -> {
-            depositsTab = true;
-            listScroll = 0;
-        });
+        //1.0.7 : onglets Points / Filons / Fluides
+        int tw = (w - 4) / 3, accent = MinimapHud.accent();
+        String[] tabs = {"minimap.pioneers.map.tab.points", "minimap.pioneers.map.tab.deposits", "minimap.pioneers.map.tab.fluids"};
+        for (int i = 0; i < 3; i++) {
+            int t = i;
+            chip(g, mx, my, x + i * (tw + 2), y, tw, 12, Component.translatable(tabs[i]), tab == i, accent, () -> {
+                tab = t;
+                listScroll = 0;
+            });
+        }
         y += 17;
-        if (depositsTab) {
-            deposits(g, mx, my, x0, x, y, w);
+        if (tab > 0) {
+            deposits(g, mx, my, x0, x, y, w, tab == 2 ? DepositLayer.Kind.FLUIDS : DepositLayer.Kind.ORES);
             return;
         }
         List<Waypoint> list = Waypoints.sorted(MinimapClient.S.dim, minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ());
@@ -222,33 +222,34 @@ public final class WorldMapScreen extends RoboticsScreen {
     }
 
     // ------------------------------------------------------------------ filons (1.0.7)
-    private void deposits(GuiGraphics g, int mx, int my, int x0, int x, int y, int w) {
-        List<fr.pioneers.world.geology.known.PacketKnownDeposits.Entry> all = MinimapClient.S.dim.equals(DepositLayer.dim) ? DepositLayer.entries
+    private void deposits(GuiGraphics g, int mx, int my, int x0, int x, int y, int w, DepositLayer.Kind kind) {
+        String k = kind.fluid ? "minimap.pioneers.fluids." : "minimap.pioneers.deposits.";
+        List<fr.pioneers.world.geology.known.PacketKnownDeposits.Entry> all = MinimapClient.S.dim.equals(DepositLayer.dim) ? kind.entries
               : List.of();
         if (all.isEmpty()) {
-            wrapped(g, Component.translatable("minimap.pioneers.deposits.empty"), x, y + 2, 0.7F, D_DIM, w, 6);
+            wrapped(g, Component.translatable(k + "empty"), x, y + 2, 0.7F, D_DIM, w, 6);
             return;
         }
         //filtre : epuises, tous, aucun
-        boolean ex = DepositLayer.exhaustedShown();
+        boolean ex = kind.exhaustedShown();
         toggle(g, mx, my, x, y + 2, w / 2 - 2, Component.translatable("minimap.pioneers.deposits.exhausted"), ex,
               () -> {
-                  MinimapConfig.set(MinimapConfig.D_EXHAUSTED, !ex);
+                  MinimapConfig.set(kind.exhaustedValue(), !ex);
                   MinimapConfig.save();
               });
         int bw = w / 4 - 2;
-        button(g, mx, my, x + w / 2, y, bw, 11, Component.translatable("minimap.pioneers.deposits.all"), true, () -> DepositLayer.setAllHidden(false));
+        button(g, mx, my, x + w / 2, y, bw, 11, Component.translatable("minimap.pioneers.deposits.all"), true, () -> kind.setAllHidden(false));
         button(g, mx, my, x + w / 2 + bw + 3, y, bw, 11, Component.translatable("minimap.pioneers.deposits.none"), true,
-              () -> DepositLayer.setAllHidden(true));
+              () -> kind.setAllHidden(true));
         y += 15;
-        //minerais (pastilles a cocher, deux colonnes)
-        y = section(g, x, y, w, Component.translatable("minimap.pioneers.deposits.ores"));
-        java.util.Set<String> hidden = DepositLayer.hidden();
+        //types (pastilles a cocher, deux colonnes)
+        y = section(g, x, y, w, Component.translatable(k + "types"));
+        java.util.Set<String> hidden = kind.hidden();
         int col = w / 2, i = 0;
-        for (java.util.Map.Entry<net.minecraft.resources.ResourceLocation, Integer> e : DepositLayer.counts().entrySet()) {
+        for (java.util.Map.Entry<net.minecraft.resources.ResourceLocation, Integer> e : kind.counts().entrySet()) {
             int lx = x + (i % 2) * col, ly = y + (i / 2) * 11;
             boolean on = !hidden.contains(e.getKey().toString());
-            int rgb = DepositLayer.color(e.getKey());
+            int rgb = kind.color(e.getKey());
             boolean hover = over(mx, my, lx, ly - 1, col - 2, 10);
             if (hover) {
                 g.fill(lx, ly - 1, lx + col - 2, ly + 9, 0xFF222B34);
@@ -257,21 +258,21 @@ public final class WorldMapScreen extends RoboticsScreen {
             g.renderOutline(lx, ly, 8, 8, on ? 0xFF0B1016 : 0xFF3C4A57);
             Component count = Component.literal(String.valueOf(e.getValue()));
             int cw = Math.round(font.width(count) * 0.62F) + 2;
-            GuiDraw.text(g, font, DepositLayer.name(e.getKey()), lx + 11, ly + 1, 0.62F, on ? D_TEXT : D_FAINT, col - 15 - cw);
+            GuiDraw.text(g, font, kind.name(e.getKey()), lx + 11, ly + 1, 0.62F, on ? D_TEXT : D_FAINT, col - 15 - cw);
             GuiDraw.right(g, font, count, lx + col - 4, ly + 1.5F, 0.6F, D_DIM);
             net.minecraft.resources.ResourceLocation type = e.getKey();
-            click(lx, ly - 1, col - 2, 10, () -> DepositLayer.setHidden(type, on));
-            tooltip(mx, my, lx, ly - 1, col - 2, 10, DepositLayer.name(type),
+            click(lx, ly - 1, col - 2, 10, () -> kind.setHidden(type, on));
+            tooltip(mx, my, lx, ly - 1, col - 2, 10, kind.name(type),
                   Component.translatable(on ? "minimap.pioneers.deposits.hide" : "minimap.pioneers.deposits.show"));
             i++;
         }
         y += (i + 1) / 2 * 11 + 3;
         //filons du plus proche au plus lointain (filtre applique)
-        y = section(g, x, y, w, Component.translatable("minimap.pioneers.deposits.list"));
+        y = section(g, x, y, w, Component.translatable(k + "list"));
         double px = minecraft.player.getX(), pz = minecraft.player.getZ();
         List<fr.pioneers.world.geology.known.PacketKnownDeposits.Entry> list = new java.util.ArrayList<>();
         for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : all) {
-            if (DepositLayer.shown(e)) {
+            if (kind.shown(e)) {
                 list.add(e);
             }
         }
@@ -298,26 +299,26 @@ public final class WorldMapScreen extends RoboticsScreen {
           double px, double pz) {
         boolean live = e.left() > 0;
         boolean hover = over(mx, my, x, y, w - 15, 13);
+        int rgb = MapRenderer.bright(DepositLayer.color(e));
         g.fill(x, y, x + w, y + 13, hover ? 0xFF222B34 : 0xFF182028);
-        g.fill(x, y, x + 2, y + 13, 0xFF000000 | (live ? MapRenderer.bright(DepositLayer.color(e.type())) : 0x80868E));
-        fr.pioneers.world.geology.DepositType t = DepositLayer.type(e.type());
-        if (t != null) {
+        g.fill(x, y, x + 2, y + 13, 0xFF000000 | (live ? rgb : 0x80868E));
+        net.minecraft.world.item.ItemStack icon = fr.pioneers.world.geology.DepositInfo.icon(e.type(), e.fluid());
+        if (!icon.isEmpty()) {
             g.pose().pushPose();
             g.pose().translate(x + 4, y + 1.5F, 0);
             g.pose().scale(0.625F, 0.625F, 1);
-            g.renderItem(t.outcrop() != null && t.outcrop().asItem() != net.minecraft.world.item.Items.AIR ? new net.minecraft.world.item.ItemStack(t.outcrop())
-                  : new net.minecraft.world.item.ItemStack(t.result()), 0, 0);
+            g.renderItem(icon, 0, 0);
             g.pose().popPose();
         }
         Component d = Component.literal(DepositLayer.distance(e, px, pz) + " m");
         int dw = Math.round(font.width(d) * 0.62F);
-        GuiDraw.text(g, font, DepositLayer.name(e.type()), x + 16, y + 2, 0.66F, live ? D_TEXT : D_FAINT, w - 16 - 15 - dw - 4);
+        GuiDraw.text(g, font, DepositLayer.name(e), x + 16, y + 2, 0.66F, live ? D_TEXT : D_FAINT, w - 16 - 15 - dw - 4);
         GuiDraw.right(g, font, d, x + w - 17, y + 2.5F, 0.62F, D_DIM);
         //reserve restante
         int bx = x + 16, bw = w - 16 - 17;
         g.fill(bx, y + 10, bx + bw, y + 11, 0xFF2A333C);
         if (live && e.reserve() > 0) {
-            g.fill(bx, y + 10, bx + Math.max(1, bw * e.left() / e.reserve()), y + 11, 0xFF000000 | MapRenderer.bright(DepositLayer.color(e.type())));
+            g.fill(bx, y + 10, bx + Math.max(1, (int) ((long) bw * e.left() / e.reserve())), y + 11, 0xFF000000 | rgb);
         }
         click(x, y, w - 15, 13, () -> {
             follow = false;
@@ -328,8 +329,9 @@ public final class WorldMapScreen extends RoboticsScreen {
         tip.add(Component.translatable("minimap.pioneers.map.click_center"));
         tooltip(mx, my, x, y, w - 15, 13, tip.toArray(new Component[0]));
         button(g, mx, my, x + w - 13, y + 1, 12, 11, Component.literal("x"), true,
-              () -> fr.pioneers.core.network.PiNetwork.sendToServer(new fr.pioneers.world.geology.known.PacketKnownDeposits.Forget(e.region())));
-        tooltip(mx, my, x + w - 13, y + 1, 12, 11, Component.translatable("minimap.pioneers.deposits.forget"));
+              () -> fr.pioneers.core.network.PiNetwork.sendToServer(new fr.pioneers.world.geology.known.PacketKnownDeposits.Forget(e.region(), e.fluid())));
+        tooltip(mx, my, x + w - 13, y + 1, 12, 11, Component.translatable(e.fluid() ? "minimap.pioneers.fluids.forget"
+              : "minimap.pioneers.deposits.forget"));
     }
 
     /** Interrupteurs des calques : (valeur, cle de langue). */
@@ -340,7 +342,7 @@ public final class WorldMapScreen extends RoboticsScreen {
               {MinimapConfig.L_POINTS, "minimap.pioneers.layer.points"}, {MinimapConfig.L_WAYPOINTS, "minimap.pioneers.layer.waypoints"},
               {MinimapConfig.L_ENTITIES, "minimap.pioneers.layer.entities"}, {MinimapConfig.L_PLAYERS, "minimap.pioneers.layer.players"},
               {MinimapConfig.L_MATES, "minimap.pioneers.layer.mates"}, {MinimapConfig.L_GRID, "minimap.pioneers.layer.grid"},
-              {MinimapConfig.L_DEPOSITS, "minimap.pioneers.layer.deposits"}};
+              {MinimapConfig.L_DEPOSITS, "minimap.pioneers.layer.deposits"}, {MinimapConfig.L_FLUIDS, "minimap.pioneers.layer.fluids"}};
     }
 
     // ------------------------------------------------------------------ bas de la carte, legende

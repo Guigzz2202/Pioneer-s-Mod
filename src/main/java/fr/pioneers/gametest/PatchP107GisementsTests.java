@@ -142,7 +142,7 @@ public final class PatchP107GisementsTests {
         BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
         for (String id : List.of("magnetite", "galena", "beryl")) {
             DepositType t = type(id);
-            Deposits.Nearest found = DepositLocator.searchNow(level, t, at, 2000);
+            DepositLocator.Found found = DepositLocator.searchNow(new DepositLocator.Search(level, t, at, 2000));
             //recherche exhaustive : toutes les regions a moins de 2000 blocs
             int span = Deposits.REGION * 16;
             Deposits.Nearest best = null;
@@ -189,6 +189,40 @@ public final class PatchP107GisementsTests {
         KnownDeposits.forget(p, a.region());
         Gt.check(!KnownDeposits.knows(p, a.region()) && KnownDeposits.knows(p, b.region()), "filon oublie");
         KnownDeposits.forget(p, b.region());
+        s.done();
+        h.succeed();
+    }
+
+    @GameTest(template = Gt.SMALL, batch = "pioneers_p107_fluides", timeoutTicks = 60)
+    public static void p107_scanner_fluides(GameTestHelper h) {
+        Gt.Scope s = Gt.begin(h);
+        ServerLevel level = s.level;
+        BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
+        //monde plat (plaine) : nappe d'eau souterraine oui, petrole non (deserts et oceans seulement, biomes inchanges)
+        fr.pioneers.world.geology.fluid.FluidDepositType aquifer = null, crude = null;
+        for (fr.pioneers.world.geology.fluid.FluidDepositType t : fr.pioneers.world.geology.fluid.FluidDepositTypes.all()) {
+            if (t.id().getPath().equals("aquifer")) {
+                aquifer = t;
+            } else if (t.id().getPath().equals("light_crude")) {
+                crude = t;
+            }
+        }
+        Gt.check(aquifer != null && crude != null, "gisements fluides : eau et petrole");
+        Gt.equal("water", aquifer.category(), "categorie de la nappe");
+        Gt.check(fr.pioneers.tech.industry.IndustryMachine.valueOf("PUMPJACK").wells.contains("water"), "le chevalet pompe l'eau");
+        DepositLocator.Found water = DepositLocator.searchNow(new DepositLocator.Search(level, aquifer, at, 2000));
+        Gt.check(water != null && water.deposit() instanceof fr.pioneers.world.geology.fluid.FluidDeposits.Deposit, "nappe trouvee a moins de 2 000 blocs");
+        Gt.check(DepositLocator.searchNow(new DepositLocator.Search(level, crude, at, 2000)) == null, "pas de petrole en plaine");
+        //gisements fluides connus (calque Fluides)
+        ServerPlayer p = s.player("gtfluide", "Foreur", new BlockPos(1, 2, 1));
+        fr.pioneers.world.geology.fluid.FluidDeposits.Deposit d = (fr.pioneers.world.geology.fluid.FluidDeposits.Deposit) water.deposit();
+        Gt.equal(1, KnownDeposits.discoverFluids(p, level, List.of(d, d)), "un gisement fluide nouveau");
+        List<PacketKnownDeposits.Entry> fluids = KnownDeposits.fluidEntries(p);
+        Gt.equal(1, fluids.size(), "gisements fluides connus");
+        Gt.check(fluids.get(0).fluid() && fluids.get(0).pressure() == 100, "fluide neuf a pleine pression");
+        Gt.check(KnownDeposits.entries(p).isEmpty(), "aucun filon de minerai");
+        KnownDeposits.forget(p, d.region(), true);
+        Gt.check(!KnownDeposits.knows(p, d.region(), true), "gisement fluide oublie");
         s.done();
         h.succeed();
     }

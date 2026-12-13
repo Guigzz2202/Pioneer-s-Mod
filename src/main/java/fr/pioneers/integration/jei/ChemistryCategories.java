@@ -4,7 +4,6 @@ import fr.pioneers.api.gas.GasStack;
 import fr.pioneers.world.geology.DepositType;
 import fr.pioneers.world.geology.fluid.FluidDepositType;
 import fr.pioneers.tech.industry.IndustryMachine;
-import fr.pioneers.tech.chemistry.PiChemistry;
 import fr.pioneers.tech.industry.PiIndustry;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,9 +27,11 @@ final class ChemistryCategories {
     private ChemistryCategories() {
     }
 
-    /** Machines qui exploitent les gisements fluides : puits d'atelier et multiblocs (le sismographe les trouve). */
+    /** Machines qui exploitent les gisements fluides : puits d'atelier et multiblocs (1.0.7 : les scanners de gisements les trouvent). */
     static void catalysts(IRecipeCatalystRegistration registration, RecipeType<FluidDepositType> type) {
-        registration.addRecipeCatalyst(new ItemStack(PiChemistry.SEISMOGRAPH.get()), type);
+        for (var scanner : fr.pioneers.world.geology.scanner.PiScanners.SCANNERS) {
+            registration.addRecipeCatalyst(new ItemStack(scanner.get()), type);
+        }
         for (IndustryMachine m : IndustryMachine.values()) {
             if (m.kind != IndustryMachine.Kind.WELL) {
                 continue;
@@ -53,7 +54,7 @@ final class ChemistryCategories {
         private static final int W = 160, H = 96;   //1.0.3-beta : place pour les biomes
 
         FluidDeposit(IGuiHelper helper, RecipeType<FluidDepositType> type) {
-            super(helper, type, "jei.pioneers.fluid_deposit", PiChemistry.SEISMOGRAPH.get(), W, H);
+            super(helper, type, "jei.pioneers.fluid_deposit", fr.pioneers.world.geology.scanner.PiScanners.SCANNERS.get(0).get(), W, H);
         family(JeiDraw.Family.WORLD);
         }
 

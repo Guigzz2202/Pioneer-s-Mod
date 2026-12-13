@@ -5,8 +5,11 @@ import fr.pioneers.core.Texts;
 import fr.pioneers.core.network.PiNetwork;
 import fr.pioneers.core.tooltip.GearTips;
 import fr.pioneers.equipment.gear.electric.ElectricCharge;
+import fr.pioneers.world.geology.DepositInfo;
 import fr.pioneers.world.geology.DepositType;
 import fr.pioneers.world.geology.DepositTypes;
+import fr.pioneers.world.geology.fluid.FluidDepositType;
+import fr.pioneers.world.geology.fluid.FluidDepositTypes;
 import fr.pioneers.world.geology.scanner.DepositScannerItem;
 import fr.pioneers.world.geology.scanner.PacketDepositScan;
 import java.util.ArrayList;
@@ -17,15 +20,19 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 1.0.7 : ecran du scanner de gisements. Boitier d'acier au liseré de la couleur de son MK, ecran vert de terminal : en tete le nom, la
  * portee et l'energie ; au centre les gisements de la dimension (icone, nom ; tries par niveau de foreuse puis par nom) : un clic lance le
  * balayage ; en bas l'etat (avancement, puis gisement trouve, sa distance, sa direction et ses coordonnees).
+ * <p>
+ * 1.0.7 (sismographe fusionne dans le scanner) : deux sections, « Minerais » puis « Fluides et gaz » (petrole, gaz, saumure, eau, lave).
  */
 public class DepositScannerScreen extends Screen {
 
@@ -33,8 +40,17 @@ public class DepositScannerScreen extends Screen {
     private static final int DIM = 0xFF2F7A3A, TEXT = 0xFFE0E6E0;
     private static final int W = 300, COLS = 3, CELL_W = 92, CELL_H = 18, HEAD = 40, FOOT = 34;
 
+    /** Un gisement a chercher. */
+    record Choice(ResourceLocation id, boolean fluid, Component name, ItemStack icon, Component extractor) {
+    }
+
+    /** Une rangee de l'ecran : titre de section ({@code header}) ou jusqu'a {@link #COLS} gisements. */
+    record Row(@Nullable Component header, List<Choice> choices) {
+    }
+
     private final InteractionHand hand;
-    private final List<DepositType> types = new ArrayList<>();
+    private final List<Row> lines = new ArrayList<>();
+    private int count;
     private int left, top, rows, h, scroll;
     private final TextFit.Hover hover = new TextFit.Hover();
 
@@ -45,22 +61,50 @@ public class DepositScannerScreen extends Screen {
 
     @Override
     protected void init() {
-        types.clear();
+        lines.clear();
+        count = 0;
         Minecraft mc = Minecraft.getInstance();
+        List<Choice> ores = new ArrayList<>(), fluids = new ArrayList<>();
         if (mc.level != null) {
+            List<DepositType> o = new ArrayList<>();
             for (DepositType t : DepositTypes.all()) {
                 if (t.dimension() == mc.level.dimension()) {
-                    types.add(t);
+                    o.add(t);
                 }
             }
+            o.sort(Comparator.comparingInt(DepositType::tier).thenComparing(t -> Component.translatable(t.translationKey()).getString()));
+            for (DepositType t : o) {
+                ores.add(new Choice(t.id(), false, Component.translatable(t.translationKey()), DepositInfo.icon(t), DepositInfo.extractor(t.id(), false)));
+            }
+            List<FluidDepositType> f = new ArrayList<>();
+            for (FluidDepositType t : FluidDepositTypes.all()) {
+                if (t.dimension() == mc.level.dimension()) {
+                    f.add(t);
+                }
+            }
+            f.sort(Comparator.comparing(FluidDepositType::category).thenComparing(t -> Component.translatable(t.translationKey()).getString()));
+            for (FluidDepositType t : f) {
+                fluids.add(new Choice(t.id(), true, Component.translatable(t.translationKey()), DepositInfo.icon(t), DepositInfo.extractor(t.id(), true)));
+            }
         }
-        types.sort(Comparator.comparingInt(DepositType::tier).thenComparing(t -> Component.translatable(t.translationKey()).getString()));
-        int needed = Math.max(1, (types.size() + COLS - 1) / COLS);
-        rows = Math.max(3, Math.min(needed, (height - HEAD - FOOT - 24) / CELL_H));
+        section(Component.translatable("geology.pioneers.scanner.ores"), ores);
+        section(Component.translatable("geology.pioneers.scanner.fluids"), fluids);
+        rows = Math.max(3, Math.min(Math.max(1, lines.size()), (height - HEAD - FOOT - 24) / CELL_H));
         h = HEAD + rows * CELL_H + 8 + FOOT;
         left = (width - W) / 2;
         top = (height - h) / 2;
-        scroll = Math.max(0, Math.min(scroll, needed - rows));
+        scroll = Math.max(0, Math.min(scroll, lines.size() - rows));
+    }
+
+    private void section(Component title, List<Choice> choices) {
+        if (choices.isEmpty()) {
+            return;
+        }
+        lines.add(new Row(title, List.of()));
+        for (int i = 0; i < choices.size(); i += COLS) {
+            lines.add(new Row(null, List.copyOf(choices.subList(i, Math.min(choices.size(), i + COLS)))));
+        }
+        count += choices.size();
     }
 
     @Override
@@ -107,30 +151,35 @@ public class DepositScannerScreen extends Screen {
         //ecran
         int sx = left + 6, sy = top + HEAD, sw = W - 12, sh = rows * CELL_H + 8 + FOOT - 6;
         g.fill(sx, sy, sx + sw, sy + sh, 0xFF071208);
-        if (types.isEmpty()) {
+        if (count == 0) {
             TextFit.wrap(g, font, Component.translatable("geology.pioneers.scanner.empty"), sx + 6, sy + 6, sw - 12, AMBER, 1F, 3, hover);
         }
-        for (int i = scroll * COLS; i < types.size() && i < (scroll + rows) * COLS; i++) {
-            int k = i - scroll * COLS;
-            int cx = sx + 4 + (k % COLS) * (CELL_W + 2), cy = sy + 4 + (k / COLS) * CELL_H;
-            DepositType t = types.get(i);
-            boolean on = !DepositScannerClient.busy() && mx >= cx && mx < cx + CELL_W && my >= cy && my < cy + CELL_H - 1;
-            boolean last = t.id().equals(DepositScannerClient.lastType);
-            g.fill(cx, cy, cx + CELL_W, cy + CELL_H - 1, on ? 0xFF1C4A26 : last ? 0xFF123A1C : 0xFF0D2412);
-            if (last) {
-                g.renderOutline(cx, cy, CELL_W, CELL_H - 1, GREEN);
+        for (int r = scroll; r < lines.size() && r < scroll + rows; r++) {
+            Row row = lines.get(r);
+            int ry = sy + 4 + (r - scroll) * CELL_H;
+            if (row.header() != null) {
+                TextFit.fit(g, font, row.header(), sx + 6, ry + 6, sw - 16, GREEN, 0.85F, hover);
+                g.fill(sx + 6, ry + 15, sx + sw - 8, ry + 16, DIM);
+                continue;
             }
-            g.renderItem(icon(t), cx + 1, cy);
-            TextFit.fit(g, font, Component.translatable(t.translationKey()), cx + 19, cy + 5, CELL_W - 21, on || last ? GREEN : 0xFF9FD8A8, 1F, hover);
-            if (on) {
-                hover.tip(cx, cy, CELL_W, CELL_H, List.of(Component.translatable(t.translationKey()),
-                      Component.translatable("geology.pioneers.scanner.tip_tier", t.tier()),
-                      Component.translatable("geology.pioneers.scanner.tip_click")));
+            for (int c = 0; c < row.choices().size(); c++) {
+                Choice t = row.choices().get(c);
+                int cx = sx + 4 + c * (CELL_W + 2), cy = ry;
+                boolean on = !DepositScannerClient.busy() && mx >= cx && mx < cx + CELL_W && my >= cy && my < cy + CELL_H - 1;
+                boolean last = t.id().equals(DepositScannerClient.lastType) && t.fluid() == DepositScannerClient.lastFluid;
+                g.fill(cx, cy, cx + CELL_W, cy + CELL_H - 1, on ? 0xFF1C4A26 : last ? 0xFF123A1C : 0xFF0D2412);
+                if (last) {
+                    g.renderOutline(cx, cy, CELL_W, CELL_H - 1, GREEN);
+                }
+                g.renderItem(t.icon(), cx + 1, cy);
+                TextFit.fit(g, font, t.name(), cx + 19, cy + 5, CELL_W - 21, on || last ? GREEN : 0xFF9FD8A8, 1F, hover);
+                if (on) {
+                    hover.tip(cx, cy, CELL_W, CELL_H, List.of(t.name(), t.extractor(), Component.translatable("geology.pioneers.scanner.tip_click")));
+                }
             }
         }
-        int pages = (types.size() + COLS - 1) / COLS;
-        if (pages > rows) {
-            int track = rows * CELL_H, knob = Math.max(8, track * rows / pages), ky = sy + 4 + (track - knob) * scroll / Math.max(1, pages - rows);
+        if (lines.size() > rows) {
+            int track = rows * CELL_H, knob = Math.max(8, track * rows / lines.size()), ky = sy + 4 + (track - knob) * scroll / Math.max(1, lines.size() - rows);
             g.fill(sx + sw - 3, sy + 4, sx + sw - 1, sy + 4 + track, 0xFF0D2412);
             g.fill(sx + sw - 3, ky, sx + sw - 1, ky + knob, DIM);
         }
@@ -151,42 +200,55 @@ public class DepositScannerScreen extends Screen {
         hover.render(g, font);
     }
 
-    private static ItemStack icon(DepositType t) {
-        if (t.outcrop() != null && t.outcrop().asItem() != net.minecraft.world.item.Items.AIR) {
-            return new ItemStack(t.outcrop());
-        }
-        return new ItemStack(t.result());
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && !DepositScannerClient.busy()) {
-            int sx = left + 6, sy = top + HEAD;
-            for (int i = scroll * COLS; i < types.size() && i < (scroll + rows) * COLS; i++) {
-                int k = i - scroll * COLS;
-                int cx = sx + 4 + (k % COLS) * (CELL_W + 2), cy = sy + 4 + (k / COLS) * CELL_H;
-                if (mx >= cx && mx < cx + CELL_W && my >= cy && my < cy + CELL_H - 1) {
-                    DepositType t = types.get(i);
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
-                    DepositScannerClient.requested(t.id());
-                    PiNetwork.sendToServer(new PacketDepositScan.Request(t.id(), hand == InteractionHand.OFF_HAND));
-                    return true;
-                }
+            Choice t = at(mx, my);
+            if (t != null) {
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
+                DepositScannerClient.requested(t.id(), t.fluid());
+                PiNetwork.sendToServer(new PacketDepositScan.Request(t.id(), t.fluid(), hand == InteractionHand.OFF_HAND));
+                return true;
             }
         }
         return super.mouseClicked(mx, my, button);
     }
 
-    /** Outil de developpement (galerie des ecrans, J:client/dev/ScreenGallery) : clic sur la case {@code index}. */
+    /** Le gisement sous la souris (null : aucun). */
+    @Nullable
+    private Choice at(double mx, double my) {
+        int sx = left + 6, sy = top + HEAD;
+        for (int r = scroll; r < lines.size() && r < scroll + rows; r++) {
+            Row row = lines.get(r);
+            int ry = sy + 4 + (r - scroll) * CELL_H;
+            for (int c = 0; c < row.choices().size(); c++) {
+                int cx = sx + 4 + c * (CELL_W + 2);
+                if (mx >= cx && mx < cx + CELL_W && my >= ry && my < ry + CELL_H - 1) {
+                    return row.choices().get(c);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Outil de developpement (galerie des ecrans, J:client/dev/ScreenGallery) : clic sur le gisement {@code index} (0 : le premier). */
     public void galleryClick(int index) {
-        int k = index - scroll * COLS;
-        mouseClicked(left + 6 + 4 + (k % COLS) * (CELL_W + 2) + 2, top + HEAD + 4 + (k / COLS) * CELL_H + 2, 0);
+        int n = 0;
+        for (int r = 0; r < lines.size(); r++) {
+            for (int c = 0; c < lines.get(r).choices().size(); c++) {
+                if (n++ == index) {
+                    scroll = Math.max(0, Math.min(r, lines.size() - rows));
+                    int x = left + 6 + 4 + c * (CELL_W + 2) + 2, y = top + HEAD + 4 + (r - scroll) * CELL_H + 2;
+                    mouseClicked(x, y, 0);
+                    return;
+                }
+            }
+        }
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        int pages = (types.size() + COLS - 1) / COLS;
-        scroll = Math.max(0, Math.min(Math.max(0, pages - rows), scroll - (int) Math.signum(delta)));
+        scroll = Math.max(0, Math.min(Math.max(0, lines.size() - rows), scroll - (int) Math.signum(delta)));
         return true;
     }
 }

@@ -27,10 +27,14 @@ public final class PacketKnownDeposits {
         PiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), sync);
     }
 
-    /** Un filon connu : region, minerai, chunk central, rayon (chunks), reserve restante et totale. */
-    public record Entry(long region, ResourceLocation type, int centerX, int centerZ, int radius, int left, int reserve) {
+    /**
+     * Un filon connu : region, minerai, chunk central, rayon (chunks), reserve restante et totale. 1.0.7 : {@code fluid} = gisement fluide
+     * (reserves en mB, {@code pressure} en %).
+     */
+    public record Entry(boolean fluid, long region, ResourceLocation type, int centerX, int centerZ, int radius, int left, int reserve, int pressure) {
 
         void write(FriendlyByteBuf b) {
+            b.writeBoolean(fluid);
             b.writeLong(region);
             b.writeResourceLocation(type);
             b.writeInt(centerX);
@@ -38,10 +42,12 @@ public final class PacketKnownDeposits {
             b.writeByte(radius);
             b.writeVarInt(left);
             b.writeVarInt(reserve);
+            b.writeByte(pressure);
         }
 
         static Entry read(FriendlyByteBuf b) {
-            return new Entry(b.readLong(), b.readResourceLocation(), b.readInt(), b.readInt(), b.readByte(), b.readVarInt(), b.readVarInt());
+            return new Entry(b.readBoolean(), b.readLong(), b.readResourceLocation(), b.readInt(), b.readInt(), b.readByte(), b.readVarInt(),
+                  b.readVarInt(), b.readByte());
         }
 
         /** Bornes en blocs : x0, z0 (inclus), x1, z1 (exclus). */
@@ -83,7 +89,7 @@ public final class PacketKnownDeposits {
 
         public static Sync decode(FriendlyByteBuf buffer) {
             String dim = buffer.readUtf();
-            int n = Math.min(KnownDeposits.MAX, buffer.readVarInt());
+            int n = Math.min(2 * KnownDeposits.MAX, buffer.readVarInt());
             List<Entry> list = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 list.add(Entry.read(buffer));
@@ -114,21 +120,22 @@ public final class PacketKnownDeposits {
         }
     }
 
-    /** Client -> serveur : oublier le filon de cette region. */
-    public record Forget(long region) {
+    /** Client -> serveur : oublier le filon (ou le gisement fluide) de cette region. */
+    public record Forget(long region, boolean fluid) {
 
         public void encode(FriendlyByteBuf buffer) {
             buffer.writeLong(region);
+            buffer.writeBoolean(fluid);
         }
 
         public static Forget decode(FriendlyByteBuf buffer) {
-            return new Forget(buffer.readLong());
+            return new Forget(buffer.readLong(), buffer.readBoolean());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
             ServerPlayer player = context.get().getSender();
             if (player != null) {
-                KnownDeposits.forget(player, region);
+                KnownDeposits.forget(player, region, fluid);
             }
         }
     }

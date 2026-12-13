@@ -2,7 +2,6 @@ package fr.pioneers.tech.chemistry;
 
 import fr.pioneers.tech.chemistry.OilFeature;
 import fr.pioneers.tech.chemistry.OilSeepBlock;
-import fr.pioneers.tech.chemistry.SeismographItem;
 import fr.pioneers.core.registry.BlockEntry;
 import fr.pioneers.core.registry.PiCoreRegistries;
 import fr.pioneers.space.PiFeatures;
@@ -18,7 +17,9 @@ import fr.pioneers.tech.industry.PiIndustry;
 
 /**
  * Age de la chimie (0.15) : ce qui n'est pas genere par le catalogue de l'age industriel (machines, fluides, gaz et objets y sont) :
- * blocs du petrole « reel » (sable bitumineux, suintement), sismographe, mares et suintements a la generation du monde.
+ * blocs du petrole « reel » (sable bitumineux, suintement), mares et suintements a la generation du monde.
+ * 1.0.7 (Guillaume : sismographe « fusionne dans le scanner ») : le sismographe est retire, le scanner de gisements
+ * (J:world/geology/scanner) trouve aussi les gisements fluides ; un ancien sismographe devient un scanner MKI (J:core/common/PiRemaps).
  */
 public final class PiChemistry {
 
@@ -26,7 +27,6 @@ public final class PiChemistry {
     }
 
     public static void init() {
-        PiIndustry.TAB.add(() -> SEISMOGRAPH.get());
         PiIndustry.TAB.add(() -> TAR_SAND.asItem());
         PiIndustry.TAB.add(() -> OIL_SEEP.asItem());
     }
@@ -35,7 +35,5 @@ public final class PiChemistry {
           .mapColor(MapColor.COLOR_BLACK).strength(0.8F).sound(SoundType.SAND)));
     public static final BlockEntry<OilSeepBlock> OIL_SEEP = PiCoreRegistries.block("oil_seep", () -> new OilSeepBlock(BlockBehaviour.Properties.of()
           .mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(SoundType.MUD).noOcclusion()));
-    public static final RegistryObject<Item> SEISMOGRAPH = PiCoreRegistries.ITEMS.register("seismograph",
-          () -> new SeismographItem(new Item.Properties().durability(512)));
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> OIL = PiFeatures.FEATURES.register("oil_deposits", OilFeature::new);
 }

@@ -130,7 +130,7 @@ public final class ScreenGallery {
                 cursorCorner(mc);
                 if (map(id)) {
                     fr.pioneers.client.minimap.MinimapConfig.set(fr.pioneers.client.minimap.MinimapConfig.MAP_ZOOM, 1);
-                    fr.pioneers.client.minimap.WorldMapScreen.depositsTab(true);
+                    fr.pioneers.client.minimap.WorldMapScreen.tab(id.endsWith("fluids") ? 2 : 1);
                     mc.setScreen(new fr.pioneers.client.minimap.WorldMapScreen(null));
                 } else if (item(id)) {
                     clicked = false;
@@ -249,6 +249,18 @@ public final class ScreenGallery {
                 found.add(n.deposit());
             }
             fr.pioneers.world.geology.known.KnownDeposits.discover(p, p.serverLevel(), found);
+            //gisements fluides : le plus proche de chaque type a moins de 1 500 blocs
+            java.util.List<fr.pioneers.world.geology.fluid.FluidDeposits.Deposit> fluids = new java.util.ArrayList<>();
+            for (fr.pioneers.world.geology.fluid.FluidDepositType t : fr.pioneers.world.geology.fluid.FluidDepositTypes.all()) {
+                if (t.dimension() == p.serverLevel().dimension()) {
+                    var f = fr.pioneers.world.geology.scanner.DepositLocator.searchNow(
+                          new fr.pioneers.world.geology.scanner.DepositLocator.Search(p.serverLevel(), t, p.blockPosition(), 1500));
+                    if (f != null && f.deposit() instanceof fr.pioneers.world.geology.fluid.FluidDeposits.Deposit d) {
+                        fluids.add(d);
+                    }
+                }
+            }
+            fr.pioneers.world.geology.known.KnownDeposits.discoverFluids(p, p.serverLevel(), fluids);
             return false;
         }
         if (item(id) && p != null) {

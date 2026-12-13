@@ -28,22 +28,23 @@ public final class PacketDepositScan {
         PiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), result);
     }
 
-    /** Client -> serveur : balayer pour {@code type} avec le scanner de la main {@code offhand}. */
-    public record Request(ResourceLocation type, boolean offhand) {
+    /** Client -> serveur : balayer pour {@code type} (gisement fluide si {@code fluid}) avec le scanner de la main {@code offhand}. */
+    public record Request(ResourceLocation type, boolean fluid, boolean offhand) {
 
         public void encode(FriendlyByteBuf buffer) {
             buffer.writeResourceLocation(type);
+            buffer.writeBoolean(fluid);
             buffer.writeBoolean(offhand);
         }
 
         public static Request decode(FriendlyByteBuf buffer) {
-            return new Request(buffer.readResourceLocation(), buffer.readBoolean());
+            return new Request(buffer.readResourceLocation(), buffer.readBoolean(), buffer.readBoolean());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
             ServerPlayer player = context.get().getSender();
             if (player != null) {
-                DepositLocator.request(player, offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, type);
+                DepositLocator.request(player, offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, type, fluid);
             }
         }
     }
@@ -53,11 +54,12 @@ public final class PacketDepositScan {
      * {@link #NONE}, {@link #NO_ENERGY} avec le cout dans {@code distance}, {@link #BUSY}, {@link #UNKNOWN}) ; {@code range} : portee du
      * balayage.
      */
-    public record Result(int status, ResourceLocation type, int percent, int x, int y, int z, int distance, int range) {
+    public record Result(int status, ResourceLocation type, boolean fluid, int percent, int x, int y, int z, int distance, int range) {
 
         public void encode(FriendlyByteBuf buffer) {
             buffer.writeByte(status);
             buffer.writeResourceLocation(type);
+            buffer.writeBoolean(fluid);
             buffer.writeByte(percent);
             buffer.writeInt(x);
             buffer.writeInt(y);
@@ -67,7 +69,7 @@ public final class PacketDepositScan {
         }
 
         public static Result decode(FriendlyByteBuf buffer) {
-            return new Result(buffer.readByte(), buffer.readResourceLocation(), buffer.readByte(), buffer.readInt(), buffer.readInt(),
+            return new Result(buffer.readByte(), buffer.readResourceLocation(), buffer.readBoolean(), buffer.readByte(), buffer.readInt(), buffer.readInt(),
                   buffer.readInt(), buffer.readVarInt(), buffer.readVarInt());
         }
 

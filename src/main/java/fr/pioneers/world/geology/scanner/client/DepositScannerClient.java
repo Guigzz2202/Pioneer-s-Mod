@@ -1,8 +1,7 @@
 package fr.pioneers.world.geology.scanner.client;
 
 import fr.pioneers.core.Texts;
-import fr.pioneers.world.geology.DepositType;
-import fr.pioneers.world.geology.DepositTypes;
+import fr.pioneers.world.geology.DepositInfo;
 import fr.pioneers.world.geology.ProspectorHammerItem;
 import fr.pioneers.world.geology.scanner.PacketDepositScan;
 import net.minecraft.ChatFormatting;
@@ -28,6 +27,7 @@ public final class DepositScannerClient {
     static int percent;
     @Nullable
     static ResourceLocation lastType;
+    static boolean lastFluid;
     /** Deux lignes d'etat de l'ecran. */
     static Component status = Component.empty(), detail = Component.empty();
     static int statusColor = DepositScannerScreen.GREEN;
@@ -40,12 +40,13 @@ public final class DepositScannerClient {
         return busy && net.minecraft.Util.getMillis() - heard < 3000;
     }
 
-    static void requested(ResourceLocation type) {
+    static void requested(ResourceLocation type, boolean fluid) {
+        lastFluid = fluid;
         busy = true;
         heard = net.minecraft.Util.getMillis();
         percent = 0;
         lastType = type;
-        status = Component.translatable("geology.pioneers.scanner.scanning", name(type), pct(0));
+        status = Component.translatable("geology.pioneers.scanner.scanning", name(type, fluid), pct(0));
         detail = Component.empty();
         statusColor = DepositScannerScreen.GREEN;
     }
@@ -55,7 +56,7 @@ public final class DepositScannerClient {
         if (mc.player == null) {
             return;
         }
-        Component name = name(r.type());
+        Component name = name(r.type(), r.fluid());
         boolean screen = mc.screen instanceof DepositScannerScreen;
         switch (r.status()) {
             case PacketDepositScan.PROGRESS -> {
@@ -63,6 +64,7 @@ public final class DepositScannerClient {
                 heard = net.minecraft.Util.getMillis();
                 percent = r.percent();
                 lastType = r.type();
+                lastFluid = r.fluid();
                 status = Component.translatable("geology.pioneers.scanner.scanning", name, pct(r.percent()));
                 detail = Component.translatable("geology.pioneers.scanner.range", Texts.grouped(r.range()));
                 statusColor = DepositScannerScreen.GREEN;
@@ -109,23 +111,12 @@ public final class DepositScannerClient {
         }
     }
 
-    @Nullable
-    static DepositType type(ResourceLocation id) {
-        for (DepositType t : DepositTypes.all()) {
-            if (t.id().equals(id)) {
-                return t;
-            }
-        }
-        return null;
-    }
-
     /** « 35 % » (espace insecable fine en francais, rien en anglais). */
     private static String pct(int p) {
         return p + (Minecraft.getInstance().getLanguageManager().getSelected().startsWith("fr") ? "\u202f%" : "%");
     }
 
-    static Component name(ResourceLocation id) {
-        DepositType t = type(id);
-        return t == null ? Component.literal(id.getPath()) : Component.translatable(t.translationKey());
+    static Component name(ResourceLocation id, boolean fluid) {
+        return DepositInfo.name(id, fluid);
     }
 }

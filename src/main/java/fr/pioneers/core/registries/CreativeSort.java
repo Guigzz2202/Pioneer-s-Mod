@@ -790,7 +790,7 @@ public final class CreativeSort {
         //Scanners et divers
         //1.0.4-beta (lot 27, Guillaume : « c'est un outil de prospection ») : sismographe avec les scanners
         //1.0.7 : scanners de gisements MKI a MKIV
-        section(t, "divers").add("surface_scanner", "gas_scanner", "seismograph", "deposit_scanner_mk1", "deposit_scanner_mk2", "deposit_scanner_mk3",
+        section(t, "divers").add("surface_scanner", "gas_scanner", "deposit_scanner_mk1", "deposit_scanner_mk2", "deposit_scanner_mk3",
               "deposit_scanner_mk4");
         //1.9.2 (ex-onglet « Le monde habite ») : clans (Charte, Drapeau de siege, Sceau de fonction, Pacte federal)
         section(t, "clans").add("clan_charter", "siege_flag", "function_seal", "federal_pact");

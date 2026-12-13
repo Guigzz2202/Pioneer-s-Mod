@@ -77,7 +77,7 @@ public enum IndustryMachine {
           fr.pioneers.tech.industry.multi.IndustryShape.HYPERBOLOID, fr.pioneers.tech.industry.multi.IndustryStyle.THERMAL, new String[]{}),
     DRILL("drill", Atelier.NONE, true, null, 0, 0, 1, 0, 0, 0, Source.DRILL, Kind.DRILL, 120, 0xDCB43C, new int[]{9, 21, 0, 9, 21, 0}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.RIG, fr.pioneers.tech.industry.multi.IndustryStyle.MECHANICAL, new String[]{}),
-    PUMPJACK("pumpjack", Atelier.NONE, true, null, 0, 0, 1, 1, 0, 2, Source.WELL, Kind.WELL, 40, 0x3C3C42, new int[]{3, 7, 11, 3, 7, 11}, false, false, new String[]{"oil", "brine", "gas"},
+    PUMPJACK("pumpjack", Atelier.NONE, true, null, 0, 0, 1, 1, 0, 2, Source.WELL, Kind.WELL, 40, 0x3C3C42, new int[]{3, 7, 11, 3, 7, 11}, false, false, new String[]{"oil", "water", "lava", "brine", "gas"},
           fr.pioneers.tech.industry.multi.IndustryShape.JACK, fr.pioneers.tech.industry.multi.IndustryStyle.MECHANICAL, new String[]{}),
     FLUID_PUMP("fluid_pump", Atelier.NONE, true, null, 0, 0, 0, 1, 0, 0, Source.PUMP, Kind.PUMP, 20, 0x4682C8, new int[]{7, 15, 0, 7, 15, 0}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.RIG, fr.pioneers.tech.industry.multi.IndustryStyle.FLUID, new String[]{}),

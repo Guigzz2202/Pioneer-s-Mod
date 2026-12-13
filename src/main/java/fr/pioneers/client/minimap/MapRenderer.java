@@ -149,14 +149,17 @@ final class MapRenderer {
                 segment(e.x0(), e.z0(), e.x1(), e.z1(), 1, argb(e.argb(), 1));
             }
         }
-        //1.0.7 : filons connus (aplat de la couleur du minerai sur toute leur etendue, liseré sombre puis clair)
-        boolean deposits = l.deposits && dim.equals(DepositLayer.dim);
-        if (deposits) {
-            for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : DepositLayer.entries) {
-                if (e.x1() < minX || e.x0() > maxX || e.z1() < minZ || e.z0() > maxZ || !DepositLayer.shown(e)) {
+        //1.0.7 : gisements connus, filons puis fluides (aplat de leur couleur sur toute leur etendue, liseré sombre puis clair)
+        boolean knownDim = dim.equals(DepositLayer.dim);
+        for (DepositLayer.Kind kind : DepositLayer.Kind.values()) {
+            if (!knownDim || !(kind.fluid ? l.fluids : l.deposits)) {
+                continue;
+            }
+            for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : kind.entries) {
+                if (e.x1() < minX || e.x0() > maxX || e.z1() < minZ || e.z0() > maxZ || !kind.shown(e)) {
                     continue;
                 }
-                int rgb = e.left() > 0 ? DepositLayer.color(e.type()) : 0x80868E;
+                int rgb = e.left() > 0 ? kind.color(e.type()) : 0x80868E;
                 if (m.clipWorldRect(e.x0(), e.z0(), e.x1(), e.z1()) > 0) {
                     fan(m.outX, m.outY, m.outN, argb((e.left() > 0 ? 0x48000000 : 0x28000000) | rgb, 1));
                 }
@@ -229,27 +232,32 @@ final class MapRenderer {
                 }
             }
         }
-        // filons : losange au centre, nom sur la carte plein ecran, infobulle sur toute l'etendue
-        if (deposits) {
+        // gisements connus : marque au centre (losange : filon ; rond : fluide), nom sur la carte plein ecran, infobulle sur toute l'etendue
+        if (knownDim) {
             double mwx = o.mouseX == Integer.MIN_VALUE ? 0 : m.worldX(o.mouseX, o.mouseY);
             double mwz = o.mouseX == Integer.MIN_VALUE ? 0 : m.worldZ(o.mouseX, o.mouseY);
-            for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : DepositLayer.entries) {
-                if (!DepositLayer.shown(e)) {
+            for (DepositLayer.Kind kind : DepositLayer.Kind.values()) {
+                if (!(kind.fluid ? l.fluids : l.deposits)) {
                     continue;
                 }
-                float sx = m.screenX(e.blockX(), e.blockZ()), sy = m.screenY(e.blockX(), e.blockZ());
-                boolean live = e.left() > 0;
-                int rgb = live ? DepositLayer.color(e.type()) : 0x80868E;
-                if (m.inside(sx, sy)) {
-                    Icons.draw(g, Icons.waypoint(0), sx, sy, bright(rgb), live ? alpha : alpha * 0.6F);
-                    if (o.full && m.scale >= 0.5F) {
-                        label(g, font, DepositLayer.name(e.type()).getString(), sx, sy + 5, live ? 0xFFE8EEF2 : 0xFF9AA2AA, o);
+                for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : kind.entries) {
+                    if (!kind.shown(e)) {
+                        continue;
                     }
-                }
-                if (o.mouseX != Integer.MIN_VALUE && hovered == null && mwx >= e.x0() && mwx < e.x1() && mwz >= e.z0() && mwz < e.z1()) {
-                    hovered = e;
-                    hoveredText = DepositLayer.name(e.type());
-                    hoveredLines = DepositLayer.tooltip(e, mc.player.getX(), mc.player.getZ());
+                    float sx = m.screenX(e.blockX(), e.blockZ()), sy = m.screenY(e.blockX(), e.blockZ());
+                    boolean live = e.left() > 0;
+                    int rgb = live ? kind.color(e.type()) : 0x80868E;
+                    if (m.inside(sx, sy)) {
+                        Icons.draw(g, Icons.waypoint(kind.mark), sx, sy, bright(rgb), live ? alpha : alpha * 0.6F);
+                        if (o.full && m.scale >= 0.5F) {
+                            label(g, font, kind.name(e.type()).getString(), sx, sy + 5, live ? 0xFFE8EEF2 : 0xFF9AA2AA, o);
+                        }
+                    }
+                    if (o.mouseX != Integer.MIN_VALUE && hovered == null && mwx >= e.x0() && mwx < e.x1() && mwz >= e.z0() && mwz < e.z1()) {
+                        hovered = e;
+                        hoveredText = kind.name(e.type());
+                        hoveredLines = DepositLayer.tooltip(e, mc.player.getX(), mc.player.getZ());
+                    }
                 }
             }
         }
