@@ -30,6 +30,57 @@
   {
    "biomes": "minecraft:mangrove_swamp",
    "weight": 6
+  },
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_hill",
+   "weight": 4
+  },
+  {
+   "biomes": "#forge:is_mountain",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_river",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_taiga",
+   "weight": 2
+  },
+  {
+   "biomes": "#forge:is_snowy",
+   "weight": 2
+  },
+  {
+   "biomes": "#minecraft:is_forest",
+   "weight": 2
   }
- ]
+ ],
+ "legacy_biomes": [
+  {
+   "biomes": "#minecraft:is_badlands",
+   "weight": 5
+  },
+  {
+   "biomes": "#forge:is_desert",
+   "weight": 5
+  },
+  {
+   "biomes": "#minecraft:is_savanna",
+   "weight": 5
+  },
+  {
+   "biomes": "#minecraft:is_jungle",
+   "weight": 6
+  },
+  {
+   "biomes": "minecraft:mangrove_swamp",
+   "weight": 6
+  }
+ ],
+ "anywhere": 1
 }

@@ -107,6 +107,17 @@
    },
    {
     "items": [
+     "pioneers:deposit_scanner_mk1",
+     "pioneers:deposit_scanner_mk2",
+     "pioneers:deposit_scanner_mk3",
+     "pioneers:deposit_scanner_mk4"
+    ],
+    "lines": [
+     "jei.pioneers.info.deposit_scanner"
+    ]
+   },
+   {
+    "items": [
      "pioneers:brass_mining_hammer",
      "pioneers:bronze_mining_hammer",
      "pioneers:copper_mining_hammer",

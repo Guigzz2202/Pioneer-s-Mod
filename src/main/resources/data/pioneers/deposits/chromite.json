@@ -15,8 +15,43 @@
    "weight": 5
   },
   {
+   "biomes": "#minecraft:is_hill",
+   "weight": 5
+  },
+  {
+   "biomes": "#forge:is_mountain",
+   "weight": 5
+  },
+  {
+   "biomes": "#forge:is_dry",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_ocean",
+   "weight": 2
+  },
+  {
+   "biomes": "#minecraft:is_taiga",
+   "weight": 2
+  },
+  {
+   "biomes": "#forge:is_snowy",
+   "weight": 2
+  },
+  {
+   "biomes": "#forge:is_plains",
+   "weight": 2
+  }
+ ],
+ "legacy_biomes": [
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 5
+  },
+  {
    "biomes": "#forge:is_dry",
    "weight": 4
   }
- ]
+ ],
+ "anywhere": 1
 }

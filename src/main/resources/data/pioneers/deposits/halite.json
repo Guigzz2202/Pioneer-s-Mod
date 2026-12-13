@@ -17,6 +17,33 @@
   {
    "biomes": "#minecraft:is_beach",
    "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_badlands",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_ocean",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_river",
+   "weight": 2
+  },
+  {
+   "biomes": "#minecraft:is_savanna",
+   "weight": 2
   }
- ]
+ ],
+ "legacy_biomes": [
+  {
+   "biomes": "#forge:is_desert",
+   "weight": 6
+  },
+  {
+   "biomes": "#minecraft:is_beach",
+   "weight": 4
+  }
+ ],
+ "anywhere": 1
 }

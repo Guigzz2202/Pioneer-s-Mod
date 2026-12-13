@@ -11,6 +11,40 @@
  "fallback": 1,
  "biomes": [
   {
+   "biomes": "#minecraft:is_savanna",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_hill",
+   "weight": 3
+  },
+  {
+   "biomes": "#forge:is_mountain",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_badlands",
+   "weight": 2
+  },
+  {
+   "biomes": "#forge:is_desert",
+   "weight": 2
+  },
+  {
+   "biomes": "#minecraft:is_jungle",
+   "weight": 2
+  },
+  {
+   "biomes": "minecraft:mangrove_swamp",
+   "weight": 2
+  }
+ ],
+ "legacy_biomes": [
+  {
    "biomes": "#forge:is_savanna",
    "weight": 3
   },
@@ -18,5 +52,6 @@
    "biomes": "#minecraft:is_mountain",
    "weight": 2
   }
- ]
+ ],
+ "anywhere": 1
 }

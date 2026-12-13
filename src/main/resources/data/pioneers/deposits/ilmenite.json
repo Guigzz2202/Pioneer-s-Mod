@@ -12,11 +12,42 @@
  "biomes": [
   {
    "biomes": "#minecraft:is_beach",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_river",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_ocean",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 2
+  },
+  {
+   "biomes": "#minecraft:is_hill",
+   "weight": 2
+  },
+  {
+   "biomes": "#forge:is_mountain",
+   "weight": 2
+  },
+  {
+   "biomes": "#minecraft:is_forest",
+   "weight": 2
+  }
+ ],
+ "legacy_biomes": [
+  {
+   "biomes": "#minecraft:is_beach",
    "weight": 2
   },
   {
    "biomes": "#minecraft:is_ocean",
    "weight": 1
   }
- ]
+ ],
+ "anywhere": 1
 }
