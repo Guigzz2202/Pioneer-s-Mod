@@ -1,0 +1,220 @@
+package fr.pioneers.client.dev;
+
+import fr.pioneers.Pioneers;
+import fr.pioneers.core.common.projector.Projections;
+import fr.pioneers.core.common.projector.ProjectedStructure;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/**
+ * 1.0.7 : GALERIE DES ECRANS (outil de developpement, inerte en jeu normal). Active seulement si la variable d'environnement
+ * {@code PIONEERS_GALLERY} donne un fichier de blocs (un id {@code pioneers:<bloc>} ou {@code <bloc>} par ligne) : au menu principal, le
+ * client cree un monde plat creatif, puis pour chaque bloc le pose (un controleur de multibloc avec toute sa structure, d'apres son plan
+ * de projection), ouvre son interface comme un clic droit, fait une capture ({@code screenshots/gallery_<bloc>.png}) et ecrit dans le
+ * journal la place de l'interface ({@code GALERIE <bloc> <gauche> <haut> <largeur> <hauteur> <echelle>}) ; a la fin « GALERIE : FIN » et
+ * le jeu se ferme. Script : {@code tools/screens/gallery.sh}.
+ */
+@Mod.EventBusSubscriber(modid = Pioneers.MODID, value = Dist.CLIENT)
+public final class ScreenGallery {
+
+    private static final String LIST = System.getenv("PIONEERS_GALLERY");
+    private static final int SPACING = 48;
+
+    private static List<String> queue;
+    private static boolean created;
+    private static int index, phase, wait, tries;
+    private static volatile boolean multi;
+
+    private ScreenGallery() {
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (LIST == null || event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (!created) {
+            //menu principal (ou ecran d'accueil de la premiere ouverture), chargement fini
+            if (mc.getOverlay() == null && mc.level == null && (mc.screen instanceof TitleScreen
+                  || mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)) {
+                created = true;
+                start(mc);
+            }
+            return;
+        }
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (mc.player == null || mc.level == null || server == null) {
+            return;
+        }
+        if (queue == null) {
+            queue = read();
+            Pioneers.LOGGER.info("GALERIE : {} ecran(s)", queue.size());
+            wait = 100;
+        }
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+        if (index >= queue.size()) {
+            Pioneers.LOGGER.info("GALERIE : FIN");
+            queue = List.of();
+            index = Integer.MAX_VALUE / 2;
+            mc.stop();
+            return;
+        }
+        String id = queue.get(index);
+        switch (phase) {
+            case 0 -> {
+                //ecran parasite (premiere connexion, carnet...) : ferme
+                if (mc.screen != null) {
+                    mc.setScreen(null);
+                }
+                multi = false;
+                server.execute(() -> multi = place(server, mc, id));
+                phase = 1;
+                wait = 10;
+            }
+            case 1 -> {
+                //multibloc : le temps que le controleur verifie sa structure
+                phase = 2;
+                wait = multi ? 80 : 0;
+            }
+            case 2 -> {
+                server.execute(() -> open(server, mc, id));
+                phase = 3;
+                wait = 25;
+                tries = 0;
+            }
+            case 3 -> {
+                if (mc.screen instanceof AbstractContainerScreen<?> s) {
+                    Pioneers.LOGGER.info("GALERIE {} {} {} {} {} {}", id, s.getGuiLeft(), s.getGuiTop(), s.getXSize(), s.getYSize(),
+                          mc.getWindow().getGuiScale());
+                    Screenshot.grab(mc.gameDirectory, "gallery_" + id + ".png", mc.getMainRenderTarget(), c -> {
+                    });
+                    phase = 4;
+                    wait = 2;
+                } else if (++tries > 40) {
+                    Pioneers.LOGGER.info("GALERIE {} SANS ECRAN ({})", id, mc.screen == null ? "aucun" : mc.screen.getClass().getSimpleName());
+                    phase = 4;
+                }
+            }
+            default -> {
+                if (mc.screen != null) {
+                    mc.player.closeContainer();
+                    mc.setScreen(null);
+                }
+                index++;
+                phase = 0;
+                wait = 3;
+            }
+        }
+    }
+
+    private static List<String> read() {
+        List<String> out = new ArrayList<>();
+        try {
+            for (String line : Files.readAllLines(Path.of(LIST), StandardCharsets.UTF_8)) {
+                String s = line.trim();
+                if (!s.isEmpty() && !s.startsWith("#")) {
+                    out.add(s.startsWith(Pioneers.MODID + ":") ? s.substring(Pioneers.MODID.length() + 1) : s);
+                }
+            }
+        } catch (IOException e) {
+            Pioneers.LOGGER.error("GALERIE : liste illisible {}", LIST, e);
+        }
+        return out;
+    }
+
+    /** Monde plat creatif, paisible, commandes permises. */
+    private static void start(Minecraft mc) {
+        //fenetre de 1280 x 720 (ecran virtuel) a l'echelle 2 : 640 x 360 unites, les plus grandes interfaces tiennent
+        org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720);
+        mc.options.guiScale().set(2);
+        mc.options.onboardAccessibility = false;
+        mc.resizeDisplay();
+        String name = "pi_gallery_" + System.currentTimeMillis();
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
+              WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(0L, false, false),
+              access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
+    }
+
+    private static BlockPos spot(ServerPlayer p) {
+        return new BlockPos(index * SPACING, p.getBlockY(), 0);
+    }
+
+    /** Pose le bloc (et la structure de son premier plan) ; vrai si c'est un multibloc. */
+    private static boolean place(MinecraftServer server, Minecraft mc, String id) {
+        ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+        Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(Pioneers.MODID, id));
+        if (p == null || block == null || block == Blocks.AIR) {
+            Pioneers.LOGGER.info("GALERIE {} BLOC INCONNU", id);
+            return false;
+        }
+        ServerLevel level = p.serverLevel();
+        BlockPos pos = spot(p);
+        BlockState state = block.defaultBlockState();
+        level.setBlock(pos, state, 3);
+        p.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() - 2.5, 0F, 20F);
+        var options = Projections.options(block);
+        if (options.isEmpty()) {
+            return false;
+        }
+        var plan = options.get(0);
+        Projections.Active active = Projections.place(plan.structure(), plan.variant(), level, pos, state, Direction.SOUTH);
+        for (Map.Entry<BlockPos, ProjectedStructure.Ghost> e : active.layout().entrySet()) {
+            BlockState s = e.getValue().state();
+            if (s != null && !e.getKey().equals(pos) && s.getBlock() != block) {
+                level.setBlock(e.getKey(), s, 3);
+            }
+        }
+        return true;
+    }
+
+    /** Ouvre l'interface comme un clic droit main vide. */
+    private static void open(MinecraftServer server, Minecraft mc, String id) {
+        ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+        if (p == null) {
+            return;
+        }
+        ServerLevel level = p.serverLevel();
+        BlockPos pos = spot(p);
+        BlockState state = level.getBlockState(pos);
+        state.use(level, p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+    }
+}
