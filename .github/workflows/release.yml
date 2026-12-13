@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+# 1.0.7 : processeur d'annotations de Mixin pour toutes les etapes (refmap du jar ; pas de recompilation entre build et GameTests)
+env:
+  ORG_GRADLE_PROJECT_mixinAP: 'true'
+
 jobs:
   release:
     runs-on: ubuntu-latest

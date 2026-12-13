@@ -17,6 +17,10 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// 1.0.7 : processeur d'annotations de Mixin seulement hors des lancements de developpement (voir dependencies)
+def devRun = !gradle.startParameter.taskNames.isEmpty() && gradle.startParameter.taskNames.every { it.toLowerCase().contains('run') }
+ext.mixinAP = project.hasProperty('mixinAP') || !devRun
+
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 
 minecraft {
@@ -104,7 +108,14 @@ dependencies {
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     // 1.0.5-beta (lot 2) : processeur d'annotations de Mixin (meme version que celle de Forge 47) : ecrit pioneers.refmap.json
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // 1.0.7 : le processeur d'annotations de Mixin n'est pas incremental : avec lui, Gradle recompile les 2 300 fichiers Java au moindre
+    // changement (« Full recompilation is required because ...MixinObfuscationProcessorTargets is not incremental »). Il n'ecrit que le
+    // refmap du jar publie : il tourne pour une construction (build, jar...), pas pour un lancement de developpement (runClient, runServer,
+    // runGameTestServer) ou le jeu tourne avec les noms officiels et n'a pas besoin du refmap. -PmixinAP le force (CI : meme compilation
+    // pour la construction et les GameTests, sans recompiler entre les deux).
+    if (mixinAP) {
+        annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {
