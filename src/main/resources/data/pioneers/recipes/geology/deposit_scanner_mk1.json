@@ -19,13 +19,13 @@
   },
   {
    "ingredient": {
-    "item": "pioneers:cathode_ray_tube"
+    "item": "pioneers:copper_coil"
    },
    "count": 1
   },
   {
    "ingredient": {
-    "item": "pioneers:pressure_sensor"
+    "item": "minecraft:spyglass"
    },
    "count": 1
   }

@@ -1,0 +1,28 @@
+{
+ "category": "lava",
+ "fluid": "minecraft:lava",
+ "reserve": [
+  2000000,
+  8000000
+ ],
+ "rate": 20,
+ "color": "#FF7A1A",
+ "biomes": [
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 6
+  },
+  {
+   "biomes": "#minecraft:is_badlands",
+   "weight": 6
+  },
+  {
+   "biomes": "#minecraft:is_hill",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_savanna",
+   "weight": 2
+  }
+ ]
+}

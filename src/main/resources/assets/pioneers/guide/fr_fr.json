@@ -146,9 +146,9 @@
       "pioneers:wrench",
       "pioneers:collier_pole",
       "pioneers:upgrade_kit_advanced",
-      "pioneers:seismograph"
+      "pioneers:deposit_scanner_mk1"
      ],
-     "text": "• §lMaj + clic droit, main vide, sur un contrôleur§r (multibloc, foyer, foreuse, haut fourneau) : affiche le plan ; recliquez pour la variante suivante, puis pour le masquer.\n• §lClé sur un câble§r : la face visée passe neutre → entrée → sortie → coupée.\n• §lClé sur un port de multibloc§r : entrée ↔ sortie, c'est tout : le port range seul chaque ressource (une pile entamée d'abord, un réservoir par fluide, refroidissement d'abord) et une sortie éjecte d'elle-même vers les voisins.\n• §lMaj + clic droit à la clé§r sur une pièce mécanique : vitesse, couple, charge du réseau.\n• §lKit d'amélioration§r : clic droit sur une machine ou un buffer posé, rien n'est perdu.\n• §lPerche de charbonnier§r sur une meule : avancement, fuites, rendement.\n• §lSismographe§r : gisement fluide sous vos pieds ou direction du plus proche.\n• §lComparateur§r contre un contrôleur : remplissage d'une cuve, ou 15 quand la machine tourne.\n• §lMaj + clic droit avec un outil pneumatique§r sur un bloc qui contient de l'air comprimé : recharge."
+     "text": "• §lMaj + clic droit, main vide, sur un contrôleur§r (multibloc, foyer, foreuse, haut fourneau) : affiche le plan ; recliquez pour la variante suivante, puis pour le masquer.\n• §lClé sur un câble§r : la face visée passe neutre → entrée → sortie → coupée.\n• §lClé sur un port de multibloc§r : entrée ↔ sortie, c'est tout : le port range seul chaque ressource (une pile entamée d'abord, un réservoir par fluide, refroidissement d'abord) et une sortie éjecte d'elle-même vers les voisins.\n• §lMaj + clic droit à la clé§r sur une pièce mécanique : vitesse, couple, charge du réseau.\n• §lKit d'amélioration§r : clic droit sur une machine ou un buffer posé, rien n'est perdu.\n• §lPerche de charbonnier§r sur une meule : avancement, fuites, rendement.\n• §lScanner de gisements§r : le gisement le plus proche du minerai ou du fluide choisi, ajouté à la carte.\n• §lComparateur§r contre un contrôleur : remplissage d'une cuve, ou 15 quand la machine tourne.\n• §lMaj + clic droit avec un outil pneumatique§r sur un bloc qui contient de l'air comprimé : recharge."
     },
     {
      "section": "Le pionnier",
@@ -1477,7 +1477,7 @@
       "pioneers:relay",
       "pioneers:circuit_mk1"
      ],
-     "text": "§6À faire§r\n1. L'§largent§r : l'argentite de la foreuse (étape 8), ou la poudre d'argent de l'or au séparateur de minerai (table à secousses), fondue et coulée.\n2. Plus tard, l'§lAssembleur MKI§r (avec la chimie) fera les composants en série, deux fois plus qu'à l'établi : relais (feuille d'argent, plastique primitif), résistances (coke), circuits à tubes sur carte gravée (soudure) : 2 par recette.\n\n§6Repère§r : le circuit ouvre le sismographe, le four à induction et la chimie. La dynamo et le générateur à combustion solide suffisent encore ; les générateurs à combustion liquide, la turbine à gaz et le buffer d'énergie viennent avec la chimie (page « Combien produit chaque générateur »).",
+     "text": "§6À faire§r\n1. L'§largent§r : l'argentite de la foreuse (étape 8), ou la poudre d'argent de l'or au séparateur de minerai (table à secousses), fondue et coulée.\n2. Plus tard, l'§lAssembleur MKI§r (avec la chimie) fera les composants en série, deux fois plus qu'à l'établi : relais (feuille d'argent, plastique primitif), résistances (coke), circuits à tubes sur carte gravée (soudure) : 2 par recette.\n\n§6Repère§r : le circuit ouvre le scanner de gisements, le four à induction et la chimie. La dynamo et le générateur à combustion solide suffisent encore ; les générateurs à combustion liquide, la turbine à gaz et le buffer d'énergie viennent avec la chimie (page « Combien produit chaque générateur »).",
      "links": [
       {
        "chapter": "components",
@@ -1509,7 +1509,7 @@
     {
      "title": "Objectif de l'âge",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:gasket",
       "pioneers:industrial_casing_advanced",
       "pioneers:distillation_column",
@@ -1520,8 +1520,8 @@
      "flow": [
       [
        {
-        "label": "Sismographe",
-        "item": "pioneers:seismograph"
+        "label": "Scanner",
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pompage",
@@ -1571,11 +1571,11 @@
     {
      "title": "Étape 1 : trouver et pomper le pétrole",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:offshore_platform"
      ],
-     "text": "§6À faire§r\n1. Grille : §lsismographe§r (plaques d'acier, longue-vue, 2 circuits à tubes, bobine de cuivre). Utilisez-le dans un désert ou sur l'océan : il trouve les gisements de pétrole et de gaz.\n2. Sur terre : un §lchevalet de pompage§r sur le gisement (multibloc seul : Maj + clic droit sur son contrôleur pour le plan). En mer : la §lplate-forme offshore§r, de forme libre, avec ses colonnes et ses tubes de production.\n3. La pression baisse en pompant : injectez de l'eau pour la remonter.",
+     "text": "§6À faire§r\n1. Assembleur (composants) : §lscanner de gisements MKI§r (2 plaques d'acier, circuit à tubes, bobine de cuivre, longue-vue). Choisissez le pétrole ou le gaz : il trouve le plus proche (déserts, océans) et l'ajoute au calque Fluides de la carte.\n2. Sur terre : un §lchevalet de pompage§r sur le gisement (multibloc seul : Maj + clic droit sur son contrôleur pour le plan). En mer : la §lplate-forme offshore§r, de forme libre, avec ses colonnes et ses tubes de production.\n3. La pression baisse en pompant : injectez de l'eau pour la remonter.",
      "links": [
       {
        "chapter": "chemistry",
@@ -1597,7 +1597,7 @@
       "pioneers:offshore_platform"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack"
      ]
     },
@@ -1637,7 +1637,7 @@
       "pioneers:industrial_cracker"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:distillation_column",
       "pioneers:industrial_cracker"
@@ -14289,12 +14289,12 @@
     {
      "title": "Trouver le pétrole",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:tar_sand",
       "pioneers:oil_seep",
       "pioneers:raw_oil_bucket"
      ],
-     "text": "Les gisements de pétrole et de gaz ne se trouvent que sous les §ldéserts§r et les §locéans§r ; la saumure, partout. Ils sont à la fois §lréels§r et §lvirtuels§r : au-dessus du gisement, le désert cache des §6mares de pétrole§r bordées de §6sable bitumineux§r, et le fond de l'océan des §6suintements§r ; dessous, une réserve de plusieurs millions de mB que seuls les puits atteignent.\n\nLe §6sismographe§r (clic droit) écoute le sous-sol : sous vos pieds, il donne le gisement, sa réserve et sa pression ; sinon, la direction et la distance du plus proche (160 blocs). Le sable bitumineux, lavé à la vapeur à la §6centrifugeuse (décantation)§r, donne du §lbitume§r."
+     "text": "Les gisements de pétrole et de gaz ne se trouvent que sous les §ldéserts§r et les §locéans§r ; la saumure, partout. Ils sont à la fois §lréels§r et §lvirtuels§r : au-dessus du gisement, le désert cache des §6mares de pétrole§r bordées de §6sable bitumineux§r, et le fond de l'océan des §6suintements§r ; dessous, une réserve de plusieurs millions de mB que seuls les puits atteignent.\n\nLe §6scanner de gisements§r (clic droit, dès le MKI) trouve aussi les gisements fluides : choisissez le pétrole, le gaz ou la saumure ; il donne le plus proche (jusqu'à 2 000 blocs au MKI) et l'ajoute au calque §lFluides§r de la carte (réserve et pression au survol). Le sable bitumineux, lavé à la vapeur à la §6centrifugeuse (décantation)§r, donne du §lbitume§r."
     },
     {
      "title": "Puits et pression",
@@ -14307,7 +14307,7 @@
       [
        {
         "label": "Trouver",
-        "item": "pioneers:seismograph"
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pomper",

@@ -994,6 +994,10 @@
    "required": false
   },
   {
+   "id": "pioneers:deposit_scanner_mk4",
+   "required": false
+  },
+  {
    "id": "pioneers:diamond_heatsink",
    "required": false
   },

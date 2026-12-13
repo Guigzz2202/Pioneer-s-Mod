@@ -146,9 +146,9 @@
       "pioneers:wrench",
       "pioneers:collier_pole",
       "pioneers:upgrade_kit_advanced",
-      "pioneers:seismograph"
+      "pioneers:deposit_scanner_mk1"
      ],
-     "text": "• §lShift + right-click, empty hand, on a controller§r (multiblock, firebox, drill, blast furnace): shows the blueprint; click again for the next variant, then to hide it.\n• §lWrench on a cable§r: the targeted side goes neutral → input → output → off.\n• §lWrench on a multiblock port§r: input ↔ output, nothing else: the port sorts each resource by itself (an open stack first, one tank per fluid, cooling first) and an output ejects to its neighbors on its own.\n• §lShift + right-click with the wrench§r on a mechanical part: speed, torque, network load.\n• §lUpgrade kit§r: right-click a placed machine or buffer, nothing is lost.\n• §lCollier pole§r on a pile: progress, leaks, yield.\n• §lSeismograph§r: fluid deposit under your feet or direction of the nearest.\n• §lComparator§r against a controller: a tank's fill level, or 15 while the machine runs.\n• §lShift + right-click with a pneumatic tool§r on a block holding compressed air: refill."
+     "text": "• §lShift + right-click, empty hand, on a controller§r (multiblock, firebox, drill, blast furnace): shows the blueprint; click again for the next variant, then to hide it.\n• §lWrench on a cable§r: the targeted side goes neutral → input → output → off.\n• §lWrench on a multiblock port§r: input ↔ output, nothing else: the port sorts each resource by itself (an open stack first, one tank per fluid, cooling first) and an output ejects to its neighbors on its own.\n• §lShift + right-click with the wrench§r on a mechanical part: speed, torque, network load.\n• §lUpgrade kit§r: right-click a placed machine or buffer, nothing is lost.\n• §lCollier pole§r on a pile: progress, leaks, yield.\n• §lDeposit scanner§r: the nearest deposit of the chosen ore or fluid, added to the map.\n• §lComparator§r against a controller: a tank's fill level, or 15 while the machine runs.\n• §lShift + right-click with a pneumatic tool§r on a block holding compressed air: refill."
     },
     {
      "section": "The pioneer",
@@ -1477,7 +1477,7 @@
       "pioneers:relay",
       "pioneers:circuit_mk1"
      ],
-     "text": "§6To do§r\n1. §lSilver§r: argentite from the drill (step 8), or silver dust from gold on the ore separator (shaking table), melted and cast.\n2. Later, the §lMKI Assembler§r (with chemistry) will make components in bulk, twice as many as a bench: relays (silver foil, primitive plastic), resistors (coke), vacuum tube circuits on an etched board (solder): 2 per recipe.\n\n§6Rule of thumb§r: the circuit opens the seismograph, the induction furnace and chemistry. The dynamo and the solid combustion generator are still enough; liquid combustion generators, the gas turbine and the energy buffer come with chemistry (page “How much each generator makes”).",
+     "text": "§6To do§r\n1. §lSilver§r: argentite from the drill (step 8), or silver dust from gold on the ore separator (shaking table), melted and cast.\n2. Later, the §lMKI Assembler§r (with chemistry) will make components in bulk, twice as many as a bench: relays (silver foil, primitive plastic), resistors (coke), vacuum tube circuits on an etched board (solder): 2 per recipe.\n\n§6Rule of thumb§r: the circuit opens the deposit scanner, the induction furnace and chemistry. The dynamo and the solid combustion generator are still enough; liquid combustion generators, the gas turbine and the energy buffer come with chemistry (page “How much each generator makes”).",
      "links": [
       {
        "chapter": "components",
@@ -1509,7 +1509,7 @@
     {
      "title": "Goal of this age",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:gasket",
       "pioneers:industrial_casing_advanced",
       "pioneers:distillation_column",
@@ -1520,8 +1520,8 @@
      "flow": [
       [
        {
-        "label": "Seismograph",
-        "item": "pioneers:seismograph"
+        "label": "Scanner",
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pumping",
@@ -1571,11 +1571,11 @@
     {
      "title": "Step 1: finding and pumping oil",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:offshore_platform"
      ],
-     "text": "§6To do§r\n1. Grid: §lseismograph§r (steel plates, spyglass, 2 vacuum tube circuits, copper coil). Use it in a desert or on the ocean: it finds oil and gas deposits.\n2. On land: a §lpumpjack§r on the deposit (multiblock only: Shift + right-click its controller for the blueprint). At sea: the free-form §loffshore platform§r, with its risers and production tubing.\n3. Pressure drops as you pump: inject water to raise it again.",
+     "text": "§6To do§r\n1. Assembler (components): §lMKI deposit scanner§r (2 steel plates, vacuum tube circuit, copper coil, spyglass). Choose oil or gas: it finds the nearest one (deserts, oceans) and adds it to the map's Fluids layer.\n2. On land: a §lpumpjack§r on the deposit (multiblock only: Shift + right-click its controller for the blueprint). At sea: the free-form §loffshore platform§r, with its risers and production tubing.\n3. Pressure drops as you pump: inject water to raise it again.",
      "links": [
       {
        "chapter": "chemistry",
@@ -1597,7 +1597,7 @@
       "pioneers:offshore_platform"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack"
      ]
     },
@@ -1637,7 +1637,7 @@
       "pioneers:industrial_cracker"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:distillation_column",
       "pioneers:industrial_cracker"
@@ -14289,12 +14289,12 @@
     {
      "title": "Finding oil",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:tar_sand",
       "pioneers:oil_seep",
       "pioneers:raw_oil_bucket"
      ],
-     "text": "Oil and gas fields lie only under §ldeserts§r and §loceans§r; brine, anywhere. They are both §lreal§r and §lvirtual§r: above the field, the desert hides §6oil pools§r rimmed with §6tar sand§r, and the ocean floor §6seeps§r; below, a reserve of millions of mB that only wells can reach.\n\nThe §6seismograph§r (right-click) listens to the ground: under your feet it gives the field, its reserve and its pressure; otherwise the direction and distance of the nearest one (160 blocks). Tar sand, washed with steam in the §6centrifuge (decanting)§r, gives §lbitumen§r."
+     "text": "Oil and gas fields lie only under §ldeserts§r and §loceans§r; brine, anywhere. They are both §lreal§r and §lvirtual§r: above the field, the desert hides §6oil pools§r rimmed with §6tar sand§r, and the ocean floor §6seeps§r; below, a reserve of millions of mB that only wells can reach.\n\nThe §6deposit scanner§r (right-click, from MKI) also finds fluid deposits: choose oil, gas or brine; it gives the nearest one (up to 2,000 blocks at MKI) and adds it to the map's §lFluids§r layer (reserve and pressure on hover). Tar sand, washed with steam in the §6centrifuge (decanting)§r, gives §lbitumen§r."
     },
     {
      "title": "Wells and pressure",
@@ -14307,7 +14307,7 @@
       [
        {
         "label": "Find",
-        "item": "pioneers:seismograph"
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pump",

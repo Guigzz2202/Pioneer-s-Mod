@@ -49,6 +49,16 @@ public final class DepositInfo {
         return t == null ? Component.literal(id.getPath()) : Component.translatable(t.translationKey());
     }
 
+    /** Nom court (cases du scanner, filtre et liste de la carte) : « Petrole leger » plutot que « Gisement de petrole leger ». */
+    public static Component shortName(ResourceLocation id, boolean fluid) {
+        if (fluid) {
+            FluidDepositType t = fluid(id);
+            return t == null ? Component.literal(id.getPath())
+                  : Component.translatableWithFallback(t.translationKey() + ".short", Component.translatable(t.translationKey()).getString());
+        }
+        return name(id, fluid);
+    }
+
     public static int color(ResourceLocation id, boolean fluid) {
         if (fluid) {
             FluidDepositType t = fluid(id);

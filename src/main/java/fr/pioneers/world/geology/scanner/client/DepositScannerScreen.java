@@ -82,9 +82,9 @@ public class DepositScannerScreen extends Screen {
                     f.add(t);
                 }
             }
-            f.sort(Comparator.comparing(FluidDepositType::category).thenComparing(t -> Component.translatable(t.translationKey()).getString()));
+            f.sort(Comparator.comparing(FluidDepositType::category).thenComparing(t -> DepositInfo.shortName(t.id(), true).getString()));
             for (FluidDepositType t : f) {
-                fluids.add(new Choice(t.id(), true, Component.translatable(t.translationKey()), DepositInfo.icon(t), DepositInfo.extractor(t.id(), true)));
+                fluids.add(new Choice(t.id(), true, DepositInfo.shortName(t.id(), true), DepositInfo.icon(t), DepositInfo.extractor(t.id(), true)));
             }
         }
         section(Component.translatable("geology.pioneers.scanner.ores"), ores);
@@ -174,7 +174,8 @@ public class DepositScannerScreen extends Screen {
                 g.renderItem(t.icon(), cx + 1, cy);
                 TextFit.fit(g, font, t.name(), cx + 19, cy + 5, CELL_W - 21, on || last ? GREEN : 0xFF9FD8A8, 1F, hover);
                 if (on) {
-                    hover.tip(cx, cy, CELL_W, CELL_H, List.of(t.name(), t.extractor(), Component.translatable("geology.pioneers.scanner.tip_click")));
+                    hover.tip(cx, cy, CELL_W, CELL_H, List.of(DepositInfo.name(t.id(), t.fluid()), t.extractor(),
+                          Component.translatable("geology.pioneers.scanner.tip_click")));
                 }
             }
         }

@@ -17,5 +17,6 @@
   }
  ],
  "byproduct": "pioneers:sour_gas",
- "share": 0.15
+ "share": 0.15,
+ "color": "#6A6428"
 }

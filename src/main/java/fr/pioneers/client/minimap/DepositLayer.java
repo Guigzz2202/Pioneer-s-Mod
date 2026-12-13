@@ -108,8 +108,9 @@ public final class DepositLayer {
             return out;
         }
 
+        /** Nom court (filtre, liste, etiquettes de la carte). */
         Component name(ResourceLocation type) {
-            return DepositInfo.name(type, fluid);
+            return DepositInfo.shortName(type, fluid);
         }
 
         int color(ResourceLocation type) {

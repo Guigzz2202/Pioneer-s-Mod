@@ -19,5 +19,6 @@
    "biomes": "#minecraft:is_ocean",
    "weight": 3
   }
- ]
+ ],
+ "color": "#9FD4E0"
 }

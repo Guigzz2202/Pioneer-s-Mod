@@ -312,7 +312,8 @@ public final class WorldMapScreen extends RoboticsScreen {
         }
         Component d = Component.literal(DepositLayer.distance(e, px, pz) + " m");
         int dw = Math.round(font.width(d) * 0.62F);
-        GuiDraw.text(g, font, DepositLayer.name(e), x + 16, y + 2, 0.66F, live ? D_TEXT : D_FAINT, w - 16 - 15 - dw - 4);
+        GuiDraw.text(g, font, fr.pioneers.world.geology.DepositInfo.shortName(e.type(), e.fluid()), x + 16, y + 2, 0.66F, live ? D_TEXT : D_FAINT,
+              w - 16 - 15 - dw - 4);
         GuiDraw.right(g, font, d, x + w - 17, y + 2.5F, 0.62F, D_DIM);
         //reserve restante
         int bx = x + 16, bw = w - 16 - 17;

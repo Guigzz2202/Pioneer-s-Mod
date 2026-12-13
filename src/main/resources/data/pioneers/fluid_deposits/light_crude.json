@@ -21,5 +21,6 @@
   }
  ],
  "byproduct": "pioneers:natural_gas",
- "share": 0.1
+ "share": 0.1,
+ "color": "#6B4A2A"
 }
