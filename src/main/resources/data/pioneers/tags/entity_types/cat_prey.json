@@ -1,6 +1,7 @@
 {
  "replace": false,
  "values": [
-  "pioneers:rat"
+  "minecraft:silverfish",
+  "minecraft:endermite"
  ]
 }

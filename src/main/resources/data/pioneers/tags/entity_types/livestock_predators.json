@@ -2,7 +2,6 @@
  "replace": false,
  "values": [
   "minecraft:wolf",
-  "minecraft:fox",
-  "pioneers:gray_wolf"
+  "minecraft:fox"
  ]
 }

@@ -202,14 +202,6 @@
      "count": 8
     },
     {
-     "item": "pioneers:dried_game_meat",
-     "count": 8
-    },
-    {
-     "item": "pioneers:smoked_game_meat",
-     "count": 8
-    },
-    {
      "item": "pioneers:beef_jerky",
      "count": 4
     },
@@ -219,10 +211,6 @@
     },
     {
      "item": "pioneers:ham",
-     "count": 4
-    },
-    {
-     "item": "pioneers:game_pate",
      "count": 4
     },
     {
@@ -240,22 +228,6 @@
     {
      "item": "pioneers:grilled_pork",
      "count": 4
-    },
-    {
-     "item": "pioneers:cooked_bear_meat",
-     "count": 8
-    },
-    {
-     "item": "pioneers:cooked_big_game_meat",
-     "count": 8
-    },
-    {
-     "item": "pioneers:cooked_bison_meat",
-     "count": 8
-    },
-    {
-     "item": "pioneers:cooked_boar_meat",
-     "count": 8
     }
    ],
    "buys": [
@@ -264,13 +236,7 @@
     "minecraft:mutton",
     "minecraft:beef",
     "minecraft:porkchop",
-    "pioneers:raw_bear_meat",
-    "pioneers:raw_big_game_meat",
-    "pioneers:raw_bison_meat",
-    "pioneers:salt",
-    "pioneers:whale_blubber",
-    "pioneers:smoked_game_meat",
-    "pioneers:game_pate"
+    "pioneers:salt"
    ],
    "workshop_sells": [],
    "service": null
@@ -298,10 +264,6 @@
      "count": 4
     },
     {
-     "item": "pioneers:raw_bear_meat",
-     "count": 8
-    },
-    {
      "item": "pioneers:bacon",
      "count": 16
     },
@@ -314,24 +276,12 @@
      "count": 16
     },
     {
-     "item": "pioneers:whale_blubber",
-     "count": 8
-    },
-    {
      "item": "minecraft:egg",
      "count": 32
     },
     {
      "item": "pioneers:fertile_egg",
      "count": 32
-    },
-    {
-     "item": "pioneers:smoked_game_meat",
-     "count": 8
-    },
-    {
-     "item": "pioneers:game_pate",
-     "count": 4
     }
    ],
    "buys": [
@@ -340,15 +290,11 @@
     "minecraft:mutton",
     "minecraft:beef",
     "minecraft:porkchop",
-    "pioneers:raw_bear_meat",
     "pioneers:bacon",
     "pioneers:cured_bacon",
     "pioneers:smoked_bacon",
-    "pioneers:whale_blubber",
     "minecraft:egg",
-    "pioneers:fertile_egg",
-    "pioneers:smoked_game_meat",
-    "pioneers:game_pate"
+    "pioneers:fertile_egg"
    ],
    "workshop_sells": [],
    "service": null

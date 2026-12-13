@@ -7,8 +7,6 @@ import fr.pioneers.world.pet.PetDog;
 import fr.pioneers.world.pet.PetMaster;
 import fr.pioneers.world.pet.PetRules;
 import fr.pioneers.world.pet.PiPets;
-import fr.pioneers.world.wild.Deer;
-import fr.pioneers.world.wild.PiWild;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -70,7 +68,7 @@ public final class PatchP105Lot12Tests {
     public static void p105_12_regles_harpon_et_delais(GameTestHelper h) {
         Gt.Scope s = Gt.begin(h);
         ServerPlayer p = s.player("h12c", "Cesar", new BlockPos(3, 1, 3));
-        Deer deer = PatchP105Lot10Tests.add(s, PiWild.DEER.get(), new BlockPos(8, 1, 8));
+        net.minecraft.world.entity.animal.horse.Horse deer = PatchP105Lot10Tests.add(s, net.minecraft.world.entity.EntityType.HORSE, new BlockPos(8, 1, 8));
         Gt.check(!HarpoonEntity.anchors(p, true), "le harpon ne retient jamais un joueur, meme touche");
         Gt.check(HarpoonEntity.anchors(deer, true), "il retient une bete touchee");
         Gt.check(!HarpoonEntity.anchors(deer, false), "jamais une bete que le coup n'a pas touchee (protection, invulnerable)");

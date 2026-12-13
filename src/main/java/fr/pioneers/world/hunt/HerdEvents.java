@@ -14,8 +14,6 @@ import fr.pioneers.world.pet.HuntEvents;
 import fr.pioneers.world.pet.Pet;
 import fr.pioneers.world.pet.PetMode;
 import fr.pioneers.world.pet.PetRegistry;
-import fr.pioneers.world.wild.PiWild;
-import fr.pioneers.world.wild.WildAnimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -364,19 +362,16 @@ public final class HerdEvents {
         }
     }
 
-    /** Cri d'une bete du troupeau, entendu de loin. */
+    /** Cri d'une bete du troupeau (son de son espece). */
     static void call(ServerLevel level, LivingEntity m) {
-        SoundEvent s = m instanceof WildAnimal w ? PiWild.sound(w.kind, "ambient") : null;
-        if (s != null) {
-            level.playSound(null, m.getX(), m.getY(), m.getZ(), s, SoundSource.NEUTRAL, HuntRules.CALL_VOLUME, 0.9F + level.random.nextFloat() * 0.2F);
+        if (m instanceof net.minecraft.world.entity.Mob mob) {
+            mob.playAmbientSound();
         }
     }
 
     /** Une bete qui s'en va : elle fuit loin du centre du troupeau. */
     static void flee(LivingEntity m, Vec3 from, boolean first) {
-        if (m instanceof WildAnimal w) {
-            w.alarm(from, HuntRules.DISPERSE_TICKS, false);
-        } else if (m instanceof PathfinderMob pm && (first || pm.getNavigation().isDone())) {
+        if (m instanceof PathfinderMob pm && (first || pm.getNavigation().isDone())) {
             Vec3 to = DefaultRandomPos.getPosAway(pm, 24, 8, from);
             if (to != null) {
                 pm.getNavigation().moveTo(to.x, to.y, to.z, 1.4);

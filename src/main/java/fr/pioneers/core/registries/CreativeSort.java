@@ -616,10 +616,8 @@ public final class CreativeSort {
         //1.0.5-beta (lot 5) : niches (chiens) et paniers (chats), dans l'ordre des bois des meubles
         section(t, "niches et paniers").add(each(fr.pioneers.building.home.HomeWoods.ALL, "%s_dog_kennel")).add(each(fr.pioneers.building.home.HomeWoods.ALL,
               "%s_cat_basket"));
-        //1.0.5-beta (lot 7) : nichoirs a oiseaux (dans l'ordre des bois des meubles) et piege a rat
-        section(t, "nichoirs et pieges").add(each(fr.pioneers.building.home.HomeWoods.ALL, "%s_bird_house")).add("rat_trap");
-        //1.0.5-beta (lot 10) : porte-fusils (dans l'ordre des bois des meubles) et trophees de chasse
-        section(t, "chasse").add(each(fr.pioneers.building.home.HomeWoods.ALL, "%s_gun_rack")).add("deer_trophy", "bear_trophy", "shark_trophy");
+        //1.0.5-beta (lot 10) : porte-fusils (dans l'ordre des bois des meubles)
+        section(t, "chasse").add(each(fr.pioneers.building.home.HomeWoods.ALL, "%s_gun_rack"));
         //1.0.4-beta (lot 28) : poutres decoratives, dans l'ordre des bois des meubles, puis le bois traite
         section(t, "poutres").add(each(java.util.stream.Stream.concat(fr.pioneers.building.home.HomeWoods.ALL.stream(), java.util.stream.Stream.of("treated"))
               .toList(), "%s_timber_beam"));
@@ -718,12 +716,6 @@ public final class CreativeSort {
         section(t, "peche").add(only(FarmIds.FISHING, id -> !farmElsewhere(id))).add(FarmIds.FISH);
         section(t, "crustaces").add(each(List.of("green_crab", "lobster", "crayfish", "shrimp", "king_crab"), "raw_%s", "cooked_%s"))
               .add("seashell", "I:cooked_*", "crustacean_bucket");        //1.0.4-beta (lot 28) : seau de crustace (aquarium)
-        //1.0.5-beta (lot 6) : le gibier (viandes crues puis cuites, espece par espece, et le bois de cerf), avant le repli « cooked_* »
-        section(t, "gibier").add("raw_venison", "cooked_venison", "raw_boar_meat", "cooked_boar_meat", "raw_bison_meat", "cooked_bison_meat",
-              "raw_turkey", "cooked_turkey", "deer_antler", "raw_bear_meat", "cooked_bear_meat", "raw_pigeon", "cooked_pigeon",   //lot 7 : ours, pigeon
-              "raw_big_game_meat", "cooked_big_game_meat",                                                                           //lot 8 : gros gibier
-              "raw_whale_meat", "cooked_whale_meat", "whale_blubber", "raw_shark_meat", "cooked_shark_meat", "raw_ray_wing",       //lot 9 : la mer
-              "cooked_ray_wing", "raw_seal_meat", "cooked_seal_meat");
         section(t, "ingredients").add(FarmIds.INGREDIENTS).add(FarmIds.PREPARATIONS);
         section(t, "plats").add(FarmIds.DISHES);
         section(t, "contenants").add(only(FarmIds.CONTAINERS, id -> !farmElsewhere(id)));

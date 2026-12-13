@@ -299,7 +299,7 @@ public final class PatchP105Lot31Tests {
         Gt.equal(0, menu.get(PetMenu.HUNT_LIT), "sans troupeau : bouton Chasse eteint");
         double reach = HerdEvents.scentOf(dog, p) * HuntRules.TRAIL_FACTOR;
         BlockPos near = dog.blockPosition().offset((int) (reach * 0.5), 0, 0), far = dog.blockPosition().offset((int) (reach + 20), 0, 0);
-        HerdData.Herd herd = data.add(p.getUUID(), "pioneers:deer", near, s.level.getGameTime());
+        HerdData.Herd herd = data.add(p.getUUID(), "minecraft:horse", near, s.level.getGameTime());
         herd.members.add(UUID.randomUUID());
         s.onCleanup(() -> data.remove(herd.id));
         menu.recheckHunt();
@@ -308,7 +308,7 @@ public final class PatchP105Lot31Tests {
         menu.recheckHunt();
         Gt.equal(0, menu.get(PetMenu.HUNT_LIT), "troupeau en dispersion : eteint");
         data.remove(herd.id);
-        HerdData.Herd away = data.add(p.getUUID(), "pioneers:deer", far, s.level.getGameTime());
+        HerdData.Herd away = data.add(p.getUUID(), "minecraft:horse", far, s.level.getGameTime());
         away.members.add(UUID.randomUUID());
         s.onCleanup(() -> data.remove(away.id));
         menu.recheckHunt();

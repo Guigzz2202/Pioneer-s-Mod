@@ -21,8 +21,8 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * 1.0.5-beta (lot 10, specification « Le monde vivant » §6, §9, decisions 10 et 11) : registre de la CHASSE : armes (mousquet
  * {@link MusketItem}, revolver {@link RevolverItem}, harpon {@link HarpoonItem} + entite {@link HarpoonEntity}), munitions (balle de plomb,
- * cartouche), porte-fusil ({@link GunRackBlock}, 11 bois, tuile {@link GunRackTile}), trophees ({@link TrophyBlock} : cerf, ours, requin,
- * tuile {@link TrophyTile}). Evenement « troupeau » : {@link HerdEvents} ; competence Chasse : {@link HuntSkill} ; tir : {@link Firearms}.
+ * cartouche), porte-fusil ({@link GunRackBlock}, 11 bois, tuile {@link GunRackTile}) ; 1.0.7 : plus de trophees (faune
+ * sauvage retiree). Evenement « troupeau » : {@link HerdEvents} ; competence Chasse : {@link HuntSkill} ; tir : {@link Firearms}.
  * Ressources : tools/gc/hunt/hunt.py.
  */
 public final class PiHunt {
@@ -55,17 +55,6 @@ public final class PiHunt {
         }
     }
 
-    public static final BlockEntry<TrophyBlock> DEER_TROPHY = trophy(TrophyBlock.Kind.DEER);
-    public static final BlockEntry<TrophyBlock> BEAR_TROPHY = trophy(TrophyBlock.Kind.BEAR);
-    public static final BlockEntry<TrophyBlock> SHARK_TROPHY = trophy(TrophyBlock.Kind.SHARK);
-
-    private static BlockEntry<TrophyBlock> trophy(TrophyBlock.Kind k) {
-        return PiCoreRegistries.block(k.id(), () -> new TrophyBlock(k, BlockBehaviour.Properties.of().mapColor(k == TrophyBlock.Kind.BEAR ? MapColor.COLOR_BROWN
-                                                                                                                                            : MapColor.WOOD)
-              .strength(0.8F).sound(k == TrophyBlock.Kind.BEAR ? SoundType.WOOL : SoundType.WOOD).noOcclusion().ignitedByLava()),
-              b -> new DescribedBlockItem(b, new Item.Properties().rarity(Rarity.RARE), "description.pioneers." + k.id()));
-    }
-
     private static BlockBehaviour.Properties woodProps(String wood) {
         boolean nether = wood.equals("crimson") || wood.equals("warped");
         BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 2.0F)
@@ -77,8 +66,4 @@ public final class PiHunt {
     @SuppressWarnings("ConstantConditions")
     public static final RegistryObject<BlockEntityType<GunRackTile>> GUN_RACK_TILE = PiTileEntityTypes.VANILLA_TILES.register("gun_rack",
           () -> BlockEntityType.Builder.of(GunRackTile::new, GUN_RACKS.stream().map(BlockEntry::getBlock).toArray(Block[]::new)).build(null));
-
-    @SuppressWarnings("ConstantConditions")
-    public static final RegistryObject<BlockEntityType<TrophyTile>> TROPHY_TILE = PiTileEntityTypes.VANILLA_TILES.register("trophy",
-          () -> BlockEntityType.Builder.of(TrophyTile::new, DEER_TROPHY.getBlock(), BEAR_TROPHY.getBlock(), SHARK_TROPHY.getBlock()).build(null));
 }

@@ -592,12 +592,6 @@ public final class PiRemaps {
     }
 
     /**
-     * 1.0.5-beta (lot 28, retour 36 : « le requin gris a deux oeufs d'apparition ») : l'oeuf du POISSON requin gris (espece de peche seulement)
-     * est retire ; celui d'un monde existant devient l'oeuf du vrai requin gris.
-     */
-    public static final Map<String, String> P105_LOT28_ITEMS = Map.of("fish_gray_reef_shark_spawn_egg", "gray_reef_shark_spawn_egg");
-
-    /**
      * 1.0.6 : objets d'extrusion retires (demandes de Guillaume des 16 et 17/11/2026). La forme de l'anneau (Cintreuse) et la filiere
      * d'extrusion vierge (plus aucun usage) deviennent la forme tige ; la forme de l'engrenage devient celle de l'ebauche d'engrenage (5
      * lingots). Les formes de la plaque, du fil et de l'ebauche sont celles de la voie generique de l'extrudeuse.
@@ -611,10 +605,6 @@ public final class PiRemaps {
         String p106 = P106_ITEMS.get(path);
         if (p106 != null) {
             return p106;
-        }
-        String lot28 = P105_LOT28_ITEMS.get(path);
-        if (lot28 != null) {
-            return lot28;
         }
         String lot27 = P104_LOT27_ITEMS.get(path);
         if (lot27 != null) {
@@ -636,6 +626,82 @@ public final class PiRemaps {
                 yield block == null || block.isEmpty() ? null : block;
             }
         };
+    }
+
+    /**
+     * 1.0.7 (Guillaume, 11/12/2026 : « supprime tous les animaux sauvages ») : les 32 especes sauvages du mod, leurs viandes, les plats du
+     * gibier, le piege a rat, les nichoirs et les trophees de chasse sont retires. Dans un monde existant : viandes et plats -> l'equivalent
+     * vanilla le plus proche ; blocs poses -> air ; oeufs, trophees, entites, tuiles et sons -> oublies sans message.
+     */
+    public static final java.util.Set<String> P107_WILD_SPECIES = java.util.Set.of("bear", "bison", "blue_whale", "boar", "deer", "elephant",
+          "giraffe", "gray_reef_shark", "gray_wolf", "great_white_shark", "hammerhead_shark", "hare", "humpback_whale", "lion", "manta_ray",
+          "monkey", "orca", "penguin", "pigeon", "rat", "razorbill", "rhino", "sea_lion", "seagull", "seal", "snake", "sperm_whale", "tiger",
+          "tiger_shark", "turkey", "whale_shark", "woodpecker");
+    public static final Map<String, String> P107_WILD_ITEMS = Map.ofEntries(
+          Map.entry("raw_venison", "minecraft:beef"), Map.entry("cooked_venison", "minecraft:cooked_beef"),
+          Map.entry("raw_boar_meat", "minecraft:porkchop"), Map.entry("cooked_boar_meat", "minecraft:cooked_porkchop"),
+          Map.entry("raw_bison_meat", "minecraft:beef"), Map.entry("cooked_bison_meat", "minecraft:cooked_beef"),
+          Map.entry("raw_bear_meat", "minecraft:beef"), Map.entry("cooked_bear_meat", "minecraft:cooked_beef"),
+          Map.entry("raw_big_game_meat", "minecraft:beef"), Map.entry("cooked_big_game_meat", "minecraft:cooked_beef"),
+          Map.entry("raw_whale_meat", "minecraft:beef"), Map.entry("cooked_whale_meat", "minecraft:cooked_beef"),
+          Map.entry("raw_seal_meat", "minecraft:beef"), Map.entry("cooked_seal_meat", "minecraft:cooked_beef"),
+          Map.entry("raw_turkey", "minecraft:chicken"), Map.entry("cooked_turkey", "minecraft:cooked_chicken"),
+          Map.entry("raw_pigeon", "minecraft:chicken"), Map.entry("cooked_pigeon", "minecraft:cooked_chicken"),
+          Map.entry("raw_shark_meat", "minecraft:cod"), Map.entry("cooked_shark_meat", "minecraft:cooked_cod"),
+          Map.entry("raw_ray_wing", "minecraft:cod"), Map.entry("cooked_ray_wing", "minecraft:cooked_cod"),
+          Map.entry("deer_antler", "minecraft:bone"), Map.entry("whale_blubber", "minecraft:rotten_flesh"),
+          Map.entry("dried_game_meat", "minecraft:cooked_beef"), Map.entry("smoked_game_meat", "minecraft:cooked_beef"),
+          Map.entry("game_stew", "minecraft:rabbit_stew"), Map.entry("raw_game_skewers", "minecraft:beef"),
+          Map.entry("game_skewers", "minecraft:cooked_beef"), Map.entry("raw_stuffed_turkey", "minecraft:chicken"),
+          Map.entry("stuffed_turkey", "minecraft:cooked_chicken"), Map.entry("pigeon_with_peas", "minecraft:cooked_chicken"),
+          Map.entry("skate_with_butter", "minecraft:cooked_cod"), Map.entry("game_pate", "minecraft:cooked_beef"),
+          Map.entry("pate_sandwich", "minecraft:bread"));
+
+    /** 1.0.7 : bloc retire avec la faune sauvage (piege a rat, nichoirs, trophees). */
+    public static boolean p107WildBlock(String path) {
+        return path.equals("rat_trap") || path.endsWith("_bird_house") || path.equals("deer_trophy") || path.equals("bear_trophy")
+               || path.equals("shark_trophy");
+    }
+
+    /** 1.0.7 : objet retire sans remplacant (oeufs des especes sauvages, blocs retires). */
+    public static boolean p107WildDropped(String path) {
+        return path.endsWith("_spawn_egg") && P107_WILD_SPECIES.contains(path.substring(0, path.length() - "_spawn_egg".length())) || p107WildBlock(path);
+    }
+
+    @SubscribeEvent
+    public static void onMissingWild(MissingMappingsEvent event) {
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.ITEMS, Pioneers.MODID)) {
+            String path = mapping.getKey().getPath();
+            String to = P107_WILD_ITEMS.get(path);
+            Item item = to == null ? null : ForgeRegistries.ITEMS.getValue(new ResourceLocation(to));
+            if (item != null && item != Items.AIR) {
+                mapping.remap(item);
+            } else if (p107WildDropped(path)) {
+                mapping.ignore();
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.BLOCKS, Pioneers.MODID)) {
+            if (p107WildBlock(mapping.getKey().getPath())) {
+                mapping.remap(Blocks.AIR);
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.BLOCK_ENTITY_TYPES, Pioneers.MODID)) {
+            String path = mapping.getKey().getPath();
+            if (path.equals("trophy") || path.equals("bird_house") || path.equals("rat_trap")) {
+                mapping.ignore();
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.ENTITY_TYPES, Pioneers.MODID)) {
+            String path = mapping.getKey().getPath();
+            if (P107_WILD_SPECIES.contains(path) || path.equals("banana_peel")) {
+                mapping.ignore();
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.SOUND_EVENTS, Pioneers.MODID)) {
+            if (mapping.getKey().getPath().startsWith("wild.")) {
+                mapping.ignore();
+            }
+        }
     }
 
     @SubscribeEvent

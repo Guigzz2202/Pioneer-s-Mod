@@ -8912,7 +8912,7 @@
       "pioneers:gasoline_bucket",
       "pioneers:high_octane_gasoline_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lEthanol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Sulcus Straw: mixing → selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Compact Fermenter MKI, from Pear Sapling: forestry → fermentation.\n§lFuel Oil§r (7 routes; 3 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Whale Blubber: oil pressing → steam cracking.\n§lGasoline§r (3 routes):\n• §lRoute§r (MKI, 3 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Heavy Crude Oil: selective distillation → catalytic cracking.\n§lHigh-Octane Gasoline§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing → mixing.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lEthanol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Sulcus Straw: mixing → selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Compact Fermenter MKI, from Pear Sapling: forestry → fermentation.\n§lFuel Oil§r (7 routes; 3 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Industrial Cracker, from Fish Oil: steam cracking.\n§lGasoline§r (3 routes):\n• §lRoute§r (MKI, 3 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Heavy Crude Oil: selective distillation → catalytic cracking.\n§lHigh-Octane Gasoline§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing → mixing.",
      "flow": [
       [
        {
@@ -9973,7 +9973,7 @@
       "pioneers:basic_extractor",
       "pioneers:industrial_extractor"
      ],
-     "text": "The §lextractor§r pulls a substance out of its carrier with hot water, steam, a solvent or supercritical CO₂, and takes over the §6leaching§r of the former tank (acids and cyanide on crushed ores: metal solutions for the electrolyzer), the §lsolvent extraction§r of the former solvent extractor (uranium, nickel, cobalt, rare earths, platinum group) and the §loil pressing§r of the former press (seeds, fish, algae → oil and press cake; kitchen juices). Two item inputs and two outputs, two fluid tanks each way, one gas tank.\n§6Processes§r\n• §lExtraction§r (own recipes): 47 recipes\n• §lLeaching§r (former leaching tank): 30 recipes\n• §lSolvent extraction§r (former solvent extractor): 9 recipes\n• §lOil pressing§r (former oil press): 25 recipes\n§6Same inputs§r: press cake and naphtha. The machine's own recipe (otherwise the most complete one) goes first; for the other one, lock it in the §lRecipes§r tab.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age.",
+     "text": "The §lextractor§r pulls a substance out of its carrier with hot water, steam, a solvent or supercritical CO₂, and takes over the §6leaching§r of the former tank (acids and cyanide on crushed ores: metal solutions for the electrolyzer), the §lsolvent extraction§r of the former solvent extractor (uranium, nickel, cobalt, rare earths, platinum group) and the §loil pressing§r of the former press (seeds, fish, algae → oil and press cake; kitchen juices). Two item inputs and two outputs, two fluid tanks each way, one gas tank.\n§6Processes§r\n• §lExtraction§r (own recipes): 47 recipes\n• §lLeaching§r (former leaching tank): 30 recipes\n• §lSolvent extraction§r (former solvent extractor): 9 recipes\n• §lOil pressing§r (former oil press): 24 recipes\n§6Same inputs§r: press cake and naphtha. The machine's own recipe (otherwise the most complete one) goes first; for the other one, lock it in the §lRecipes§r tab.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age.",
      "flow": [
       [
        {
@@ -10808,7 +10808,7 @@
       "pioneers:basic_joinery",
       "pioneers:industrial_joinery"
      ],
-     "text": "The §lJoinery§r §6works wood and paper§r: it makes the automated copies of the §lcarpenter's bench§r and the §lluthier's bench§r (furniture, doors, fences, framing, chests, musical instruments) and the farm's woodwork (bird houses, baskets, kennels, hives). Six item inputs.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age."
+     "text": "The §lJoinery§r §6works wood and paper§r: it makes the automated copies of the §lcarpenter's bench§r and the §lluthier's bench§r (furniture, doors, fences, framing, chests, musical instruments) and the farm's woodwork (baskets, kennels, hives). Six item inputs.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age."
     },
     {
      "section": "Generic machines",
@@ -13852,12 +13852,10 @@
      "items": [
       "pioneers:calendar",
       "pioneers:greenhouse_regulator",
-      "pioneers:deer_antler",
-      "pioneers:whale_blubber",
       "pioneers:lead_ball",
-      "pioneers:game_stew"
+      "pioneers:lamp_oil"
      ],
-     "text": "Since 1.0.5, the world is §6alive§r: it changes with the seasons, its animals stay, breed and can be hunted. This chapter gathers everything, in the order you discover it while playing:\n• §lSeasons§r: a calendar of 4 seasons of 10 days; climate, colors and weather change, and so does what you can sow.\n• §lThe greenhouse§r: a closed room of greenhouse panes and its regulator; ideal climate in every season.\n• §lWildlife§r: animals no longer despawn; each 128-block zone repopulates away from players.\n• §lDogs and cats§r: breeds, owner by name tag, kennel and basket, modes, Recall key (§lG§r).\n• §lGame§r, §lpredators and small wildlife§r, §lsavanna and jungle§r, §lsea and shores§r: 32 wild species, each with its own habits.\n• §lHunting§r: herds, tracking dog, Hunting skill, musket, revolver, harpoon, trophies.\n• §lGame cooking§r: smoking, dishes, lamp oil.\n• §lServer settings§r: what the administrator can adjust.\nThe links below lead to the first page of each part.",
+     "text": "Since 1.0.5, the world is §6alive§r: it changes with the seasons, its animals stay, breed and can be hunted. This chapter gathers everything, in the order you discover it while playing:\n• §lSeasons§r: a calendar of 4 seasons of 30 days; climate, colors and weather change, and so does what you can sow.\n• §lThe greenhouse§r: a closed room of greenhouse panes and its regulator; ideal climate in every season.\n• §lWildlife§r: animals no longer despawn; each 128-block zone repopulates away from players.\n• §lDogs and cats§r: breeds, owner by name tag, kennel and basket, modes, Recall key (§lG§r).\n• §lHunting§r: herds, tracking dog, Hunting skill, musket, revolver, harpoon.\n• §lLamp oil§r: bottled fish oil, the fuel of lamps.\n• §lServer settings§r: what the administrator can adjust.\nThe links below lead to the first page of each part.",
      "flow": [
       [
        {
@@ -13867,7 +13865,7 @@
        },
        {
         "label": "Wildlife",
-        "item": "pioneers:deer_antler",
+        "item": "minecraft:sheep_spawn_egg",
         "next": true
        },
        {
@@ -13876,8 +13874,8 @@
         "next": true
        },
        {
-        "label": "Cooking",
-        "item": "pioneers:smoked_game_meat",
+        "label": "Lamp oil",
+        "item": "pioneers:lamp_oil",
         "next": true
        }
       ]
@@ -13909,23 +13907,7 @@
       },
       {
        "chapter": "living",
-       "page": 17
-      },
-      {
-       "chapter": "living",
-       "page": 19
-      },
-      {
-       "chapter": "living",
-       "page": 21
-      },
-      {
-       "chapter": "living",
-       "page": 24
-      },
-      {
-       "chapter": "living",
-       "page": 25
+       "page": 15
       }
      ]
     },
@@ -13937,7 +13919,7 @@
       "pioneers:tomato",
       "minecraft:snowball"
      ],
-     "text": "The world follows a §6calendar§r: 4 seasons of 10 days (server setting), one date for the whole server; sleeping moves the calendar forward. The §lminimap§r shows the season and the day on the climate line. The §lcalendar§r (carpenter's bench, saw: 3 paper, 1 lath, 1 plank, 1 peg) tells the date in hand; hung on a wall, its page follows the season and a §lcomparator§r reads it (1 spring, 2 summer, 3 fall, 4 winter).\n• §lClimate§r: each season shifts the temperature (summer / winter): temperate (plains, forests) +8 / -14 °C, cold (taiga, mountains) +6 / -12 °C, dry (desert, badlands) +6 / -8 °C, tropical +3 / -3 °C, oceans +3 / -4 °C, snowy +4 / -6 °C; humidity rises in spring and fall. The change is smooth over the last 2 days of a season and the first 2 of the next.\n• §lWeather§r: spring, frequent short rains; summer, dry weather, rare but violent storms; fall, long rains and morning mist; winter, §lreal snow§r in temperate and cold biomes (it does not put out fires, does not get you wet, fills cauldrons with powder snow and does not water fields), but with no snow layer or ice where it does not usually snow. Desert and badlands: never anything. Savanna: rain in spring and summer.\n• §lColors§r: grass and leaves change color: light green in spring, deep green in summer, broadleaf trees yellow, orange then red in the fall (birches yellow), dull brownish green in winter; conifers and jungle barely change, savanna and desert turn straw yellow in the dry season.\n• §lCrops§r: out of its climate, a plant stops growing at once and §lwithers after a whole day§r out of climate. The look card tells until when it grows (“Ideal climate until the end of summer”) or how long before it withers. Fruit trees never die: their fruit just waits.\n• §lUnderground§r (no sky, below layer 50): fixed climate of 8 °C, humidity 0.5, no seasons, mushrooms included. Above layer 50, a cellar follows the outside climate. A greenhouse (a closed room of greenhouse blocks, with a regulator) stays ideal in every season.",
+     "text": "The world follows a §6calendar§r: 4 seasons of 30 days (server setting), one date for the whole server; sleeping moves the calendar forward. The §lminimap§r shows the season and the day on the climate line. The §lcalendar§r (carpenter's bench, saw: 3 paper, 1 lath, 1 plank, 1 peg) tells the date in hand; hung on a wall, its page follows the season and a §lcomparator§r reads it (1 spring, 2 summer, 3 fall, 4 winter).\n• §lClimate§r: each season shifts the temperature (summer / winter): temperate (plains, forests) +8 / -14 °C, cold (taiga, mountains) +6 / -12 °C, dry (desert, badlands) +6 / -8 °C, tropical +3 / -3 °C, oceans +3 / -4 °C, snowy +4 / -6 °C; humidity rises in spring and fall. The change is smooth over the last 2 days of a season and the first 2 of the next.\n• §lWeather§r: spring, frequent short rains; summer, dry weather, rare but violent storms; fall, long rains and morning mist; winter, §lreal snow§r in temperate and cold biomes (it does not put out fires, does not get you wet, fills cauldrons with powder snow and does not water fields), but with no snow layer or ice where it does not usually snow. Desert and badlands: never anything. Savanna: rain in spring and summer.\n• §lColors§r: grass and leaves change color: light green in spring, deep green in summer, broadleaf trees yellow, orange then red in the fall (birches yellow), dull brownish green in winter; conifers and jungle barely change, savanna and desert turn straw yellow in the dry season.\n• §lCrops§r: out of its climate, a plant stops growing at once and §lwithers after a whole day§r out of climate. The look card tells until when it grows (“Ideal climate until the end of summer”) or how long before it withers. Fruit trees never die: their fruit just waits.\n• §lUnderground§r (no sky, below layer 50): fixed climate of 8 °C, humidity 0.5, no seasons, mushrooms included. Above layer 50, a cellar follows the outside climate. A greenhouse (a closed room of greenhouse blocks, with a regulator) stays ideal in every season.",
      "flow": [
       [
        {
@@ -14052,7 +14034,7 @@
       "pioneers:european_tabby_cat_spawn_egg",
       "pioneers:maine_coon_cat_spawn_egg"
      ],
-     "text": "The wolf has become the §6wild dog§r: a shaggy mongrel. Tame it with bones as before: it instantly becomes a §ldog of a random breed§r.\n• §l8 dog breeds§r: German Shepherd, Labrador, Border Collie, Husky, Beagle, Saint Bernard, Pointer, Dachshund. Each has its own silhouette and §laptitudes§r: §lnose§r (tracking range when hunting, 24 to 64 blocks), §lspeed§r, §lstrength§r (16 to 30 health and bite), §lcold endurance§r (a chilly dog slows down in the cold, the Husky never does).\n• §l8 cat breeds§r: European Tabby, Siamese, Persian, Maine Coon, Chartreux, Bengal, Norwegian Forest Cat, Sphynx. Village strays take the breed of their coat. Aptitudes: §lfishing§r, §lrat hunting§r, §lindependence§r (an independent cat comes to see you less often).\n• Two parents of the same breed have puppies or kittens of that breed; of different breeds, one of the two.\n• Your old tamed wolves have become breed dogs: same owner, same collar, same name.",
+     "text": "The wolf has become the §6wild dog§r: a shaggy mongrel. Tame it with bones as before: it instantly becomes a §ldog of a random breed§r.\n• §l8 dog breeds§r: German Shepherd, Labrador, Border Collie, Husky, Beagle, Saint Bernard, Pointer, Dachshund. Each has its own silhouette and §laptitudes§r: §lnose§r (tracking range when hunting, 24 to 64 blocks), §lspeed§r, §lstrength§r (16 to 30 health and bite), §lcold endurance§r (a chilly dog slows down in the cold, the Husky never does).\n• §l8 cat breeds§r: European Tabby, Siamese, Persian, Maine Coon, Chartreux, Bengal, Norwegian Forest Cat, Sphynx. Village strays take the breed of their coat. Aptitudes: §lfishing§r, §lvermin hunting§r, §lindependence§r (an independent cat comes to see you less often).\n• Two parents of the same breed have puppies or kittens of that breed; of different breeds, one of the two.\n• Your old tamed wolves have become breed dogs: same owner, same collar, same name.",
      "flow": [
       [
        {
@@ -14094,7 +14076,7 @@
       "pioneers:birch_cat_basket",
       "minecraft:lead"
      ],
-     "text": "The §6kennel§r (dog) and the §6basket§r (cat) are made at the §lAgricultural Bench§r with a saw, in every furniture wood. Bring your animal §lon a lead§r and right-click the block (or “Link” in its interface): it switches to §lAutonomous§r mode.\n• It lives in a §l30-block territory§r around its home and never leaves it. §lAt night§r, and sometimes during the day, it goes home to sleep: lying in front of its kennel, §lcurled up§r in its basket.\n• Now and then it §lcomes to see you§r if you are in or near the territory, stays a few minutes by your side, then leaves.\n• §lThe dog§r barks at monsters and predators entering the territory and §ldefends livestock§r: it rushes at once (in under a second) at wild dogs, foxes and real wolves. In §lFollow§r or §lHunt§r mode it also defends you: a wolf or a predator within 16 blocks of you or of it.\n• §lThe cat§r hunts the territory's rats. In the daytime, every 3 to 8 minutes, it goes §lfishing§r in the water closest to its basket (a pond will do) and §lbrings the fish back into its basket§r (3 slots). Right-click the basket with an empty hand, or put a hopper below, to collect them.\n• If the kennel or the basket is broken, the animal follows you again.",
+     "text": "The §6kennel§r (dog) and the §6basket§r (cat) are made at the §lAgricultural Bench§r with a saw, in every furniture wood. Bring your animal §lon a lead§r and right-click the block (or “Link” in its interface): it switches to §lAutonomous§r mode.\n• It lives in a §l30-block territory§r around its home and never leaves it. §lAt night§r, and sometimes during the day, it goes home to sleep: lying in front of its kennel, §lcurled up§r in its basket.\n• Now and then it §lcomes to see you§r if you are in or near the territory, stays a few minutes by your side, then leaves.\n• §lThe dog§r barks at monsters and predators entering the territory and §ldefends livestock§r: it rushes at once (in under a second) at wild dogs, foxes and real wolves. In §lFollow§r or §lHunt§r mode it also defends you: a wolf or a predator within 16 blocks of you or of it.\n• §lThe cat§r hunts the territory's vermin (silverfish, endermites). In the daytime, every 3 to 8 minutes, it goes §lfishing§r in the water closest to its basket (a pond will do) and §lbrings the fish back into its basket§r (3 slots). Right-click the basket with an empty hand, or put a hopper below, to collect them.\n• If the kennel or the basket is broken, the animal follows you again.",
      "flow": [
       [
        {
@@ -14156,331 +14138,20 @@
      ]
     },
     {
-     "section": "Game",
-     "title": "Game",
-     "items": [
-      "pioneers:boar_spawn_egg",
-      "pioneers:deer_spawn_egg",
-      "pioneers:turkey_spawn_egg",
-      "pioneers:hare_spawn_egg",
-      "pioneers:bison_spawn_egg"
-     ],
-     "text": "Five §6game§r species live in forests and plains. They are born with the world and come back through repopulation, like other animals; they share the room of game (the world does not hold more).\n• §lWild boar§r (forests, dark forests, taiga): it flees at 8 blocks, but §lcharges§r if you get §lwithin 4 blocks§r or wound it. Tusked boar, sow, striped boarlets. When hungry, it sometimes §lroots up and destroys a few crops§r: a field surrounded by §lfences, walls or fence gates§r, or inside a claim, is safe.\n• §lStag and hind§r (forests, birch forests, meadows): §lherds of 3 to 6§r, very shy (16 blocks); the whole herd flees together, §lin leaps§r. The stag wears antlers; spotted fawns.\n• §lWild turkey§r (forests, meadows): groups of 3 to 6; in spring, the tom §lfans its tail§r.\n• §lHare§r (plains, meadows, snow): bigger than a rabbit, very fast, it §lzigzags§r as it flees; §lwhite in winter§r.\n• §lBison§r (plains, savanna plateaus): §lherds of 4 to 10§r, peaceful; but §lthe whole herd fights back§r if you attack one of them.\n• Approach §lcrouching§r: animals let you come twice as close. A dog in §lHunt§r mode tracks them.\n• They can be fed and bred like livestock (two sexes): carrots and potatoes (boar), wheat and apples (deer), seeds (turkey), carrots and dandelions (hare), wheat (bison).",
-     "flow": [
-      [
-       {
-        "label": "Herd of 3 to 6",
-        "item": "pioneers:deer_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Crouch: ½ distance",
-        "item": "minecraft:leather_boots",
-        "next": true
-       },
-       {
-        "label": "Venison, leather",
-        "item": "pioneers:raw_venison",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Game",
-     "title": "Game through the seasons",
-     "items": [
-      "pioneers:deer_antler",
-      "pioneers:hare_spawn_egg",
-      "pioneers:turkey_spawn_egg",
-      "minecraft:wheat"
-     ],
-     "text": "Game lives to the rhythm of the §6seasons§r.\n• The §lstag sheds its antlers§r between late autumn and midwinter (each at its own time); they §lgrow back in spring§r. At shedding time, a §6deer antler§r sometimes stays on the ground: look for it in forests. A stag wearing its antlers drops one (sometimes two).\n• The §lhare§r turns §lwhite in winter§r; in a snowy biome, it is white all year long.\n• The turkey mostly struts in §lspring§r; the stag mostly bellows in §lautumn§r.\n• Births in your livestock pens stay §lfree in every season§r.\n• §6Wild breeding§r: a hunted but not emptied zone (between a quarter and its starting population) slowly refills by itself: now and then a young one is born near an adult, §lout of sight and more than 32 blocks§r from any player, never in a claim nor beyond the starting population. A forest left alone gets its game back §lwithin a few days§r.",
-     "flow": [
-      [
-       {
-        "label": "Antlers: spring → autumn",
-        "item": "pioneers:deer_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Shedding: antler on the ground",
-        "item": "pioneers:deer_antler",
-        "next": true
-       },
-       {
-        "label": "White hare in winter",
-        "item": "pioneers:hare_spawn_egg"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Game",
-     "title": "Game meat",
-     "items": [
-      "pioneers:raw_venison",
-      "pioneers:cooked_venison",
-      "pioneers:raw_boar_meat",
-      "pioneers:cooked_boar_meat",
-      "pioneers:raw_bison_meat",
-      "pioneers:cooked_bison_meat",
-      "pioneers:raw_turkey",
-      "pioneers:cooked_turkey"
-     ],
-     "text": "Game gives its own §6meats§r: §lvenison§r (deer), §lboar meat§r, §lbison meat§r (the most filling), §lturkey§r; the hare gives rabbit meat and hide. Boars, deer and bison also give §lleather§r, turkeys give §lfeathers§r. Young ones give nothing.\n• They §lcook§r in a furnace, a smoker and on a campfire, like livestock meat; an animal that burns drops its meat already cooked.\n• Like any raw poultry, raw turkey may cause hunger.\n• They count as §lraw meat§r for baskets and farm storage. Smoking, minced meat and game dishes: see the “Game cooking” page.",
-     "links": [
-      {
-       "chapter": "living",
-       "page": 24
-      }
-     ]
-    },
-    {
-     "section": "Predators and small wildlife",
-     "title": "Predators",
-     "items": [
-      "pioneers:gray_wolf_spawn_egg",
-      "pioneers:bear_spawn_egg",
-      "pioneers:snake_spawn_egg",
-      "minecraft:torch"
-     ],
-     "text": "Three wild animals are §6dangerous§r.\n• §lGray wolf§r (taiga, snowy forests, mountains): not to be confused with the §lwild dog§r. It lives in §lpacks of 3 to 5§r; §lat night§r, it attacks §llivestock§r and §llone players§r (no other player within 24 blocks); by day, it only attacks a lone player who comes within 6 blocks. The whole pack follows the prey. It §lfears fire§r: a §6torch§r or lantern in hand keeps it at bay (10 blocks), and so does a lit campfire. It cannot be tamed. An autonomous §ldog§r defends livestock against it. Gray, white (snow) or black; leather and bones.\n• §lBear§r (forests, taiga, wooded mountains): §lvery dangerous§r, it charges anyone who comes §lwithin 6 blocks§r; a sow with cubs charges at 12 blocks. It is drawn to the mod's §6apiaries§r, which it §lbreaks§r to feast; inside a §lclaim§r, it rears up and roars to threaten, but breaks nothing. It stays active in winter. Lots of meat and leather; a dog in Hunt mode tracks it.\n• §lSnake§r (plains, forests, savanna, jungle, desert): it §lhunts rats§r and §lbites§r if you come §lwithin 2 blocks§r or attack it: §lmild poison§r. Its coat depends on the biome (grass snake, sand viper, green tree snake, banded snake). Slimeball.",
-     "flow": [
-      [
-       {
-        "label": "Pack at night",
-        "item": "pioneers:gray_wolf_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Torch: it flees",
-        "item": "minecraft:torch",
-        "next": true
-       },
-       {
-        "label": "Bear: < 6 blocks",
-        "item": "pioneers:bear_spawn_egg",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Predators and small wildlife",
-     "title": "Small wildlife",
-     "items": [
-      "pioneers:woodpecker_spawn_egg",
-      "pioneers:pigeon_spawn_egg",
-      "pioneers:rat_spawn_egg",
-      "minecraft:feather"
-     ],
-     "text": "• §lGreen woodpecker§r (forests): it flies from tree to tree, §lclings to trunks§r and §ldrums§r: you can hear it from far away. The male has a red moustache, the female a black one. Feathers.\n• §lPigeon§r (everywhere, drawn to buildings): in flocks, it §lperches on rooftops§r, pecks and §lcoos§r with a puffed-up chest. Feathers, sometimes a pigeon to roast.\n• Woodpeckers and pigeons are §lfewer in winter§r; they fly off when approached (crouching: twice as close).\n• §lRat§r (everywhere, mostly §lnear buildings§r): now and then it §lsteals an item§r (food first) from an §lunprotected chest or barrel§r — never from a §6warehouse crate§r, a machine, a locked chest or a clan claim — and carries it off: kill it to get it back. It §lslowly breeds§r near food stores. Counter it with a §6rat trap§r, a §lcat§r (it hunts rats) and a §lsnake§r. The server can turn theft off (setting §lfauna.ratTheft§r).\n• Rats and pigeons also come back near villages and in claims: that is where they live.",
-     "flow": [
-      [
-       {
-        "label": "Open chest: theft",
-        "item": "pioneers:rat_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Trap, cat, snake",
-        "item": "pioneers:rat_trap",
-        "next": true
-       },
-       {
-        "label": "Rooftops, cooing",
-        "item": "pioneers:pigeon_spawn_egg"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Predators and small wildlife",
-     "title": "Rat trap and bird house",
-     "items": [
-      "pioneers:rat_trap",
-      "pioneers:oak_bird_house",
-      "pioneers:nest_box",
-      "pioneers:wheat_seeds"
-     ],
-     "text": "• The §6rat trap§r (farming bench, saw: a plank, two copper wires, a peg): §lbait§r it with §lseeds§r or §lcheese§r by right-clicking. Once set, it §llures rats within 8 blocks§r and §lcatches the first one§r that touches the bait. One rat per bait: §lright-click to empty it§r, then set it again.\n• The §6bird house§r (farming bench, saw: three planks, a lath, a peg; one per wood): place it §lagainst a wall§r or §lon a post§r (fence, wall, log). It §ldraws pigeons and woodpeckers§r: when there are few around, a bird arrives from afar and settles near it. Now and then, a §lfeather falls below§r.\n• Not to be confused with the §6nesting box§r (the hens' former \"nest box\"), where hens come to lay.",
-     "flow": [
-      [
-       {
-        "label": "Bait",
-        "item": "pioneers:wheat_seeds",
-        "done": true
-       },
-       {
-        "label": "One rat caught",
-        "item": "pioneers:rat_trap",
-        "next": true
-       },
-       {
-        "label": "Birds, feathers",
-        "item": "pioneers:oak_bird_house"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Savanna and jungle",
-     "title": "The savanna",
-     "items": [
-      "pioneers:giraffe_spawn_egg",
-      "pioneers:lion_spawn_egg",
-      "pioneers:rhino_spawn_egg",
-      "pioneers:elephant_spawn_egg"
-     ],
-     "text": "Four large animals roam the §6savannas§r.\n• §lGiraffe§r (savannas and plateaus): peaceful, it §lbrowses the tops of acacias§r, neck stretched up to the leaves (nothing is broken). It flees if you come within 10 blocks; §lstruck up close, it kicks§r (a hoof blow that knocks you back), then runs off. Big game meat.\n• §lLion and lioness§r: §llazy§r, lying down most of the time. If you §llinger within 6 blocks§r, the lion gets up and §lgrowls§r; stay longer and it §lattacks§r. Back away and it goes back to rest. The §llioness hunts§r savanna game (wild horses, donkeys and llamas, bison, giraffe calves) from late afternoon to dawn, once a day, with the other lionesses. Meat.\n• §lRhinoceros§r: it §lcharges anything it sees within 8 blocks§r; a wall hides you. Very §ltough§r (armored hide), its blow §lsends you flying§r. Lots of bones, meat.\n• §lElephant§r: §lfamily herds§r. Do not come within 5 blocks of a §lcalf§r, and never strike an elephant: §lthe whole herd charges§r. It only gives §lbones§r: no ivory.\n• Large animals step up one block without jumping and never break blocks. Giraffe, rhinoceros and elephant are §lgame§r (a dog in Hunt mode tracks them); lions are §lpredators§r.",
-     "flow": [
-      [
-       {
-        "label": "Lion: < 6 blocks",
-        "item": "pioneers:lion_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Rhino: < 8 blocks",
-        "item": "pioneers:rhino_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "The herd defends",
-        "item": "pioneers:elephant_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Big game",
-        "item": "pioneers:raw_big_game_meat"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Savanna and jungle",
-     "title": "The jungle",
-     "items": [
-      "pioneers:monkey_spawn_egg",
-      "pioneers:tiger_spawn_egg",
-      "pioneers:banana",
-      "minecraft:torch"
-     ],
-     "text": "• §lMonkey§r (jungles, sparse jungles, bamboo jungles): it lives in troops, §lclimbs trees§r and §lpicks ripe bananas§r from the mod's §6banana trees§r (the branch goes back to rest); in the wild jungle, it finds some in the canopy. Sitting down, it §lpeels§r its banana, §leats§r it and §ltosses the peel§r, which soon vanishes. Beware: it §lsometimes steals the banana in your hand§r — just one, never anything else. The server can turn theft off (setting §lfauna.monkeyTheft§r). A banana in hand draws it in; feed it some to breed it. Bananas. A hunting dog does not track it.\n• §lTiger§r (jungles): solitary, it §lhunts players on sight§r. §lLying in wait§r, crouched in tall grass, it creeps closer, then §lpounces§r from 5 blocks. Like the wolf, it §lfears fire§r: a §6torch§r or lantern in hand keeps it 6 blocks away, and so does a lit campfire. Bengal tiger, rarely white. Leather, big game meat.\n• §lBig game meat§r roasts in a furnace, a smoker or on a campfire.",
-     "flow": [
-      [
-       {
-        "label": "Banana in hand",
-        "item": "pioneers:banana",
-        "done": true
-       },
-       {
-        "label": "The monkey steals it",
-        "item": "pioneers:monkey_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Stalk, pounce",
-        "item": "pioneers:tiger_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Torch: it flees",
-        "item": "minecraft:torch"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Sea and shores",
-     "title": "The sea",
-     "items": [
-      "pioneers:blue_whale_spawn_egg",
-      "pioneers:orca_spawn_egg",
-      "pioneers:great_white_shark_spawn_egg",
-      "pioneers:manta_ray_spawn_egg"
-     ],
-     "text": "The §6oceans§r have their giants. They are born in open, deep water, never in rivers.\n• §lWhales§r: the §lblue whale§r (nearly 15 blocks, deep and cold oceans), the §lhumpback whale§r (long white flippers), the §lsperm whale§r (huge square head, deep oceans; very rarely white). They §lsurface to breathe§r and §lblow a spout of spray§r, then dive again (the humpback shows its tail). Peaceful and §lvery long to bring down§r; the sperm whale rams whoever attacks it. Lots of §lblubber§r and §lwhale meat§r.\n• §lOrca§r (cold and frozen oceans): hunts §lseals, sea lions, penguins, razorbills and sharks§r in pods; it leaves players alone unless attacked.\n• §lSharks§r: the §lgreat white§r and the §ltiger shark§r attack swimmers within 16 blocks; the §lhammerhead§r and the §lgray reef shark§r only attack if you are §lbleeding§r (under half health, or hurt less than 10 seconds ago); the §lwhale shark§r, a spotted giant of warm seas, is harmless. Sharks also hunt fish, never in a claim nor the ones you released. Shark meat.\n• §lManta ray§r (warm seas): glides in schools, harmless. Ray wings.\n• Stay in a boat above sharks: they only go after swimmers.",
-     "flow": [
-      [
-       {
-        "label": "Blows at the surface",
-        "item": "pioneers:blue_whale_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Blubber, meat",
-        "item": "pioneers:whale_blubber",
-        "next": true
-       },
-       {
-        "label": "White, tiger: on sight",
-        "item": "pioneers:great_white_shark_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Hammerhead, gray: if bleeding",
-        "item": "pioneers:hammerhead_shark_spawn_egg"
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Sea and shores",
-     "title": "Shores and pack ice",
-     "items": [
-      "pioneers:seal_spawn_egg",
-      "pioneers:sea_lion_spawn_egg",
-      "pioneers:seagull_spawn_egg",
-      "pioneers:penguin_spawn_egg"
-     ],
-     "text": "• §lSeal§r (rocky and snowy shores, pack ice) and §lsea lion§r (beaches and rocky shores): they §lbask§r on rocks, sand and ice (the sea lion props itself up and barks), and §ldive as soon as you come near§r (sneak up to see them closer). They swim, surface to breathe and come back ashore. Seal meat, leather (and a little blubber). The seal pup is pure white.\n• §lSeagull§r (beaches, shores, harbors): it also settles near coastal buildings. Cheeky, it §lsometimes steals a food item from your hotbar§r — never the item in your hand nor your armor. It keeps its loot in its beak: shoot it down to get it back. The server can turn theft off (setting §lfauna.seagullTheft§r). Feathers.\n• §lPenguin§r (frozen oceans, pack ice, snowy beaches) and §lrazorbill§r (cold, rocky coasts): they live in §lcolonies§r, waddle, slide on their bellies, call each other. Now and then they §ldive to fish§r and come back with §la fish in their beak§r, which they swallow a little later. Fish.\n• Seals, sea lions, penguins and razorbills are §lorca prey§r when they swim.\n• Sea meats (whale, shark, ray, seal) cook in a furnace, a smoker or on a campfire; whale blubber gives lamp oil (see the “Game cooking” page).",
-     "flow": [
-      [
-       {
-        "label": "Dives when approached",
-        "item": "pioneers:seal_spawn_egg",
-        "done": true
-       },
-       {
-        "label": "Steals food",
-        "item": "pioneers:seagull_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Catches a fish",
-        "item": "pioneers:penguin_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "In its beak",
-        "item": "minecraft:cod"
-       }
-      ]
-     ],
-     "links": [
-      {
-       "chapter": "living",
-       "page": 24
-      }
-     ]
-    },
-    {
      "section": "Hunting",
      "title": "Herds and tracking dogs",
      "items": [
-      "pioneers:deer_spawn_egg",
-      "pioneers:bison_spawn_egg",
+      "minecraft:sheep_spawn_egg",
+      "minecraft:horse_spawn_egg",
       "pioneers:labrador_dog_spawn_egg",
-      "pioneers:deer_trophy"
+      "pioneers:lead_ball"
      ],
-     "text": "Now and then (at most once every §l3 to 6 game days§r), a §6herd§r of §l4 to 10 animals§r arrives near you, §l48 to 96 blocks§r away, out of your sight, never in a village or a claim. Its species follows the biome and the season: §ldeer§r in forests and taigas, §lbison§r on plains, §lboars§r in dark forests and taigas, §lturkeys§r in meadows, §lhares§r in winter, §lgiraffes§r and §lelephants§r in savannas.\n• §lSigns§r: §ltracks§r on the ground lead to the herd, you hear §ldistant calls§r.\n• §lThe dog§r: autonomous near its kennel, it §lgrowls§r then §lcomes to fetch you§r. Shift + right-click on it: the §lHunt§r button glows §lonly when a herd is within its scent range§r (otherwise it is grayed: “No hunt in range”). In Hunt mode it leaves its territory, follows the herd's §ltrail§r (up to twice its scent range), waits for you, points and barks toward the animal. It goes back to autonomous mode when the herd is over.\n• If nobody comes near within §lone game day§r, the herd §lscatters and disappears§r. Once found (a player within 24 blocks), it stays; a day later, the survivors leave when nobody is near them anymore. Herd animals do not count for repopulation and do not breed.\n• §lHunting skill§r (17th in the Notebook): XP for each game animal killed (§ldouble§r from afar, 24 blocks or more, and double again for a dangerous animal), for a herd found, and for §lskinning§r (each hide or leather in the loot). At level 10: §l+30%§r meat and leather, trophies §l5% → 10%§r, reloading §l−25%§r, spread §l−30%§r, dog scent §l+50%§r. The §lScout§r has Hunting as an affinity, on top of Combat and Salvage.",
+     "text": "Now and then (at most once every §l3 to 6 game days§r), a §6herd§r of §l4 to 10 animals§r arrives near you, §l48 to 96 blocks§r away, out of your sight, never in a village or a claim. Its species follows the biome and the season: §lsheep§r in forests and taigas, §lcows§r and §lhorses§r on plains, §lpigs§r in dark forests and taigas, §lgoats§r in meadows and mountains (except in winter), §lrabbits§r in winter, §lhorses§r and §lllamas§r in savannas.\n• §lSigns§r: §ltracks§r on the ground lead to the herd, you hear §ldistant calls§r.\n• §lThe dog§r: autonomous near its kennel, it §lgrowls§r then §lcomes to fetch you§r. Shift + right-click on it: the §lHunt§r button glows §lonly when a herd is within its scent range§r (otherwise it is grayed: “No hunt in range”). In Hunt mode it leaves its territory, follows the herd's §ltrail§r (up to twice its scent range), waits for you, points and barks toward the animal. It goes back to autonomous mode when the herd is over.\n• If nobody comes near within §lone game day§r, the herd §lscatters and disappears§r. Once found (a player within 24 blocks), it stays; a day later, the survivors leave when nobody is near them anymore. Herd animals do not count for repopulation and do not breed.\n• §lHunting skill§r (17th in the Notebook): XP for each game animal killed (§ldouble§r from afar, 24 blocks or more, and double again for a dangerous animal), for a herd found, and for §lskinning§r (each hide or leather in the loot). At level 10: §l+30%§r meat and leather, reloading §l−25%§r, spread §l−30%§r, dog scent §l+50%§r. The §lScout§r has Hunting as an affinity, on top of Combat and Salvage.",
      "flow": [
       [
        {
         "label": "Herd out of sight",
-        "item": "pioneers:deer_spawn_egg",
+        "item": "minecraft:horse_spawn_egg",
         "done": true
        },
        {
@@ -14494,8 +14165,8 @@
         "next": true
        },
        {
-        "label": "XP, trophy",
-        "item": "pioneers:deer_trophy"
+        "label": "Hunting XP",
+        "item": "pioneers:lead_ball"
        }
       ]
      ]
@@ -14536,14 +14207,12 @@
     },
     {
      "section": "Hunting",
-     "title": "Harpoon, gun rack and trophies",
+     "title": "Harpoon and gun rack",
      "items": [
       "pioneers:harpoon",
-      "pioneers:oak_gun_rack",
-      "pioneers:bear_trophy",
-      "pioneers:shark_trophy"
+      "pioneers:oak_gun_rack"
      ],
-     "text": "• §6Harpoon§r (bronze age, Metalworker's Bench): hold right-click then release to §lthrow§r it, §leven underwater§r. It stays §ltied to a rope§r (32 blocks): the harpooned animal is §lslowed§r and §lpulled toward you§r when the rope tightens (sea giants, too big, are only slowed). Right-click: you §lreel the rope in§r and the harpoon comes back to your hand. Damage §l×2.5 against sea creatures§r: the weapon for whales and sharks (you can aim at a whale's head or tail).\n• §6Gun rack§r (11 woods, Carpenter's Bench): a wall board with §lthree rows§r. Right-click with a musket, a revolver or a harpoon: the weapon goes up, lying on its pegs; empty hand: take it back.\n• §6Trophies§r: §l5%§r chance (10% at Hunting level 10) when you kill a §lstag carrying its antlers§r (wall-mounted deer head), a §lbear§r (bear rug on the floor) or a §lshark§r (wall-mounted shark, not the whale shark). They are real mounted animals: same model and coat as the animal.",
+     "text": "• §6Harpoon§r (bronze age, Metalworker's Bench): hold right-click then release to §lthrow§r it, §leven underwater§r. It stays §ltied to a rope§r (32 blocks): the harpooned animal is §lslowed§r and §lpulled toward you§r when the rope tightens. Right-click: you §lreel the rope in§r and the harpoon comes back to your hand. Damage §l×2.5 against sea creatures§r (fish, squids, dolphins).\n• §6Gun rack§r (11 woods, Carpenter's Bench): a wall board with §lthree rows§r. Right-click with a musket, a revolver or a harpoon: the weapon goes up, lying on its pegs; empty hand: take it back.",
      "flow": [
       [
        {
@@ -14553,57 +14222,30 @@
        },
        {
         "label": "Rope: slowed, pulled",
-        "item": "pioneers:whale_blubber",
+        "item": "minecraft:lead",
         "next": true
        },
        {
         "label": "3 weapons on the wall",
-        "item": "pioneers:oak_gun_rack",
-        "next": true
-       },
-       {
-        "label": "Trophies 5%",
-        "item": "pioneers:shark_trophy"
+        "item": "pioneers:oak_gun_rack"
        }
       ]
      ]
     },
     {
      "section": "The living world",
-     "title": "Game cooking",
+     "title": "Lamp oil",
      "items": [
-      "pioneers:smoked_game_meat",
-      "pioneers:game_stew",
-      "pioneers:game_skewers",
-      "pioneers:stuffed_turkey",
-      "pioneers:pigeon_with_peas",
-      "pioneers:skate_with_butter",
-      "pioneers:game_pate",
-      "pioneers:lamp_oil"
+      "pioneers:fruit_press",
+      "pioneers:lamp_oil",
+      "pioneers:bronze_wall_sconce"
      ],
-     "text": "Hunting loot goes through the mod's §6kitchen stations§r, like livestock.\n• §lSmoking§r: any raw game meat (venison, boar, bison, bear, big game, whale, seal, turkey, pigeon) dries on the §ldrying rack§r (dried game meat), then goes into the §lsmokehouse§r: §lsmoked game meat§r, filling and long-lasting. §lShark§r meat and §lray§r wings are fish: fillets, dried then smoked fish, fish soups and skewers.\n• §lMinced meat§r: red game meat can be minced on the cutting board; chili, lasagna, stuffed peppers and sausages take it.\n• §lDishes§r: §lgame stew§r (cooking pot: 2 meats, mushrooms, onion, carrot, wine), §lgame skewers§r (mixing bowl then frying pan), §lstuffed turkey§r (mixing bowl: turkey, bread, onion, cranberries, butter; then bread oven), §lpigeon with peas§r and §lskate wing with butter§r (cooking pot), §lgame pâté§r in a jar (preserve).\n• §lLamp oil§r: 2 whale blubbers in the §lfruit press§r give 250 mB of fish oil; an §lempty bottle§r in the press's “Fill” slot fills it. It fuels the §loil sconce§r and the §loil lantern§r (instead of beeswax) and burns in a furnace.\n• §lTallow candles§r: whale blubber + string → 2 candles (Carpenter's Bench, knife).\n• §lDeer antler§r: ground at the millstone (4 bone meal) or in a mortar (2); it also makes a §lknife handle§r instead of a stick.\n• Cooked and smoked meats and dishes §lsell§r to villagers like livestock products.",
+     "text": "• §6Lamp oil§r: 4 fish in the §lfruit press§r give 250 mB of fish oil; an §lempty bottle§r in the press's “Fill” slot fills it. It fuels the §loil sconce§r and the §loil lantern§r (instead of beeswax) and burns in a furnace.",
      "flow": [
       [
        {
-        "label": "Raw meat",
-        "item": "pioneers:raw_venison",
-        "done": true
-       },
-       {
-        "label": "Drying rack",
-        "item": "pioneers:dried_game_meat",
-        "next": true
-       },
-       {
-        "label": "Smokehouse",
-        "item": "pioneers:smoked_game_meat",
-        "next": true
-       }
-      ],
-      [
-       {
-        "label": "Blubber",
-        "item": "pioneers:whale_blubber",
+        "label": "Fish",
+        "item": "minecraft:cod",
         "done": true
        },
        {
@@ -14629,11 +14271,10 @@
      "title": "Server settings",
      "items": [
       "pioneers:calendar",
-      "pioneers:rat_trap",
       "pioneers:musket",
       "minecraft:command_block"
      ],
-     "text": "The living world is set in the server's §6common configuration§r (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r, §lpets§r and §lhunt§r. Every setting is commented and bounded.\n• §lseasons§r: length of a season (1 to 30 days, 10 by default), seasonal weather.\n• §lfauna§r: persistent wildlife (on / off), repopulation period (10 min), threshold (25%), distances to players (64) and villages (48), lighter AI beyond 48 blocks, wild breeding, thieves (§lratTheft§r, §lmonkeyTheft§r, §lseagullTheft§r), herds (every 1 to 2 days, 48 to 96 blocks, 4 to 10 animals) and §lcaps per zone§r of 128 × 128 blocks: game 48, predators 8, birds 24, sea creatures 16, fish 48.\n• §lpets§r: recall cooldown, territory radius, protection of animals that have an owner, cat fishing.\n• §lhunt§r: firearm damage against players (§lfirearmPvpFactor§r, 0.5).\nBudget: at most §l144 wild animals per zone§r, plus one herd of at most 10 animals per player or group of nearby players; far from players, animals make decisions 4 times less often. Operator commands: §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
+     "text": "The living world is set in the server's §6common configuration§r (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r, §lpets§r and §lhunt§r. Every setting is commented and bounded.\n• §lseasons§r: length of a season (1 to 120 days, 30 by default; the world keeps its season when the length changes), seasonal weather.\n• §lfauna§r: persistent wildlife (on / off), repopulation period (10 min), threshold (25%), distances to players (64) and villages (48), lighter AI beyond 48 blocks, wild breeding, herds (delay, distance, size) and §lcaps per zone§r of 128 × 128 blocks.\n• §lpets§r: recall cooldown, territory radius, protection of animals that have an owner, cat fishing.\n• §lhunt§r: firearm damage against players (§lfirearmPvpFactor§r, 0.5).\nFar from players, animals make decisions 4 times less often. Operator commands: §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
     }
    ]
   },
@@ -17246,7 +16887,7 @@
       "pioneers:tuna",
       "pioneers:coelacanth"
      ],
-     "text": "§l55 species§r live in nine habitats: cold, temperate or warm fresh water, swamps, underground waters, cold, temperate or warm sea, and the deep sea (oceans, below y 30). Cod, salmon, pufferfish and tropical fish remain Minecraft's items.\nSome have a §lproperty§r: venom (piranha, lionfish, pufferfish), sight in the dark (lanternfish, anglerfish), a shock when caught (§6electric eel§r), strength (swordfish), caviar roe (§6sturgeon§r). The §6coelacanth§r, the §6oarfish§r and the §6arapaima§r are §llegendary§r. The §6gray reef shark§r can be §lcaught§r in warm seas (rare, strength 9): it gives its item like the others (4 shark meats on the cutting board); released, it is the real shark.\nWild fish despawn far from players, like Minecraft's (which no longer spawn); a fish released from a bucket or named stays. A water bucket catches them with their species and size. Each species is an §lanimal of its own§r (its spawn egg), at its size: from 0.3 block (cavefish) to 0.9 block (pike) and up to 3 blocks (oarfish).\nRight-click water with a §lraw fish§r (or a crustacean's raw meat): it is §lreleased alive§r, at its size, and stays; Shift + right-click on the side of a block sets it down there alive (out of water, it flops). Shift + right-click on the §ltop§r of a block lays it out on the stall, next to the others of its species."
+     "text": "§l55 species§r live in nine habitats: cold, temperate or warm fresh water, swamps, underground waters, cold, temperate or warm sea, and the deep sea (oceans, below y 30). Cod, salmon, pufferfish and tropical fish remain Minecraft's items.\nSome have a §lproperty§r: venom (piranha, lionfish, pufferfish), sight in the dark (lanternfish, anglerfish), a shock when caught (§6electric eel§r), strength (swordfish), caviar roe (§6sturgeon§r). The §6coelacanth§r, the §6oarfish§r and the §6arapaima§r are §llegendary§r. The §6gray reef shark§r can be §lcaught§r in warm seas (rare, strength 9): it gives its item like the others (4 fish fillets on the cutting board).\nWild fish despawn far from players, like Minecraft's (which no longer spawn); a fish released from a bucket or named stays. A water bucket catches them with their species and size. Each species is an §lanimal of its own§r (its spawn egg), at its size: from 0.3 block (cavefish) to 0.9 block (pike) and up to 3 blocks (oarfish).\nRight-click water with a §lraw fish§r (or a crustacean's raw meat): it is §lreleased alive§r, at its size, and stays; Shift + right-click on the side of a block sets it down there alive (out of water, it flops). Shift + right-click on the §ltop§r of a block lays it out on the stall, next to the others of its species."
     },
     {
      "section": "Farm and kitchen",
@@ -17686,10 +17327,9 @@
       "pioneers:salmon_sandwich",
       "pioneers:veggie_sandwich",
       "pioneers:chicken_sandwich",
-      "pioneers:pate_sandwich",
       "pioneers:panini"
      ],
-     "text": "A sandwich is put together in the §6mixing bowl§r: §lbread§r and toppings from the kitchen; each batch makes §l2 sandwiches§r. They can be placed on the table like other dishes.\n• §6cheese sandwich§r (cheese, butter) and §6pâté sandwich§r (game pâté, butter);\n• §6tuna sandwich§r (grilled tuna steak, tomato, mayo; water breathing) and §6club sandwich§r (roast chicken, bacon, lettuce, tomato, mayo: the most filling, a little strength);\n• §6egg mayo sandwich§r, §6chicken sandwich§r, §6smoked salmon sandwich§r (cream, cucumber);\n• §6veggie sandwich§r (lettuce, tomato, cucumber; regeneration);\n• §6panini§r: baguette, tomato, cheese and pesto in the mixing bowl, then §ltoasted in the frying pan§r.\nKitchen robots and the food processor make them too.",
+     "text": "A sandwich is put together in the §6mixing bowl§r: §lbread§r and toppings from the kitchen; each batch makes §l2 sandwiches§r. They can be placed on the table like other dishes.\n• §6cheese sandwich§r (cheese, butter);\n• §6tuna sandwich§r (grilled tuna steak, tomato, mayo; water breathing) and §6club sandwich§r (roast chicken, bacon, lettuce, tomato, mayo: the most filling, a little strength);\n• §6egg mayo sandwich§r, §6chicken sandwich§r, §6smoked salmon sandwich§r (cream, cucumber);\n• §6veggie sandwich§r (lettuce, tomato, cucumber; regeneration);\n• §6panini§r: baguette, tomato, cheese and pesto in the mixing bowl, then §ltoasted in the frying pan§r.\nKitchen robots and the food processor make them too.",
      "flow": [
       [
        {

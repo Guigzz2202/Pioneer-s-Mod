@@ -9,11 +9,6 @@
    "unit": "pct"
   },
   {
-   "key": "hunting.trophy",
-   "value": 1.0,
-   "unit": "pct"
-  },
-  {
    "key": "hunting.reload",
    "value": -0.25,
    "unit": "pct"

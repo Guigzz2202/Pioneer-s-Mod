@@ -17,8 +17,13 @@ import net.minecraft.world.level.Level;
  */
 public final class Seasons {
 
-    /** Duree d'une saison par defaut (jours de jeu), bornes de la config. */
-    public static final int DEFAULT_LENGTH = 10, MIN_LENGTH = 1, MAX_LENGTH = 30;
+    /**
+     * Duree d'une saison par defaut (jours de jeu), bornes de la config. 1.0.7 (Guillaume, 11/12/2026 : « allonge largement les saisons :
+     * 30 jours par defaut ») : 30 jours (avant 10, {@link #LEGACY_LENGTH}), jusqu'a 120.
+     */
+    public static final int DEFAULT_LENGTH = 30, MIN_LENGTH = 1, MAX_LENGTH = 120;
+    /** Duree des saisons des mondes d'avant la 1.0.7 (aucune duree gardee dans {@link SeasonData}). */
+    public static final int LEGACY_LENGTH = 10;
     /** Un jour de jeu (ticks). */
     public static final long DAY = 24_000L;
     /** Paliers d'une saison (teintes du lot 2, page du calendrier). */
@@ -130,6 +135,18 @@ public final class Seasons {
 
     public static int clampLength(int length) {
         return Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, length));
+    }
+
+    /**
+     * 1.0.7 : nouveau decalage quand la duree des saisons passe de {@code oldLength} a {@code newLength} : meme annee, meme saison, meme
+     * avancee dans la saison (jour mis a l'echelle), meme heure. Le monde ne saute pas de saison quand la config change.
+     */
+    public static long rescale(long dayTime, long offset, int oldLength, int newLength) {
+        Date was = date(dayTime, offset, oldLength);
+        int ol = clampLength(oldLength), nl = clampLength(newLength);
+        int day = (int) Math.max(0, Math.min(nl - 1, Math.floor((was.dayOfSeason() - 1 + 0.5) * nl / ol)));
+        long target = (was.year() - 1) * 4L * nl + (long) was.season().ordinal() * nl + day;
+        return Math.floorDiv(dayTime, DAY) * DAY - target * DAY + Math.floorMod(offset, DAY);
     }
 
     /** Decalage qui fait de l'instant {@code dayTime} le jour {@code dayOfSeason} (1..) de {@code season}, la meme annee, meme heure. */

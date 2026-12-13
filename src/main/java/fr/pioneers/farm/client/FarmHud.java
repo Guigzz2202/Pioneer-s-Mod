@@ -156,10 +156,6 @@ public final class FarmHud {
         if (remote != null) {
             return remote;
         }
-        //1.0.5-beta (lot 7) : piege a rat (etat lu dans le bloc)
-        if (state.getBlock() instanceof fr.pioneers.world.wild.RatTrapBlock trap) {
-            return trap.card(state);
-        }
         if (state.getBlock() instanceof CheeseWheelBlock wheel) {
             return wheel.card(level, pos, state);
         }

@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "pioneers:item/wild/raw_big_game_meat"
- }
-}

@@ -6,8 +6,6 @@ import fr.pioneers.society.clan.territory.Protection;
 import fr.pioneers.world.fauna.FaunaGroup;
 import fr.pioneers.world.fauna.FaunaRegistry;
 import fr.pioneers.world.fauna.FaunaSpecies;
-import fr.pioneers.world.wild.WildAnimal;
-import fr.pioneers.world.wild.WildRules;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -134,28 +132,44 @@ public final class Firearms {
         }
     }
 
-    /** Bruit d'un coup de feu : le gibier (betes sauvages, betes du groupe GIBIER) fuit dans un rayon de 32 blocs. */
+    /** Bruit d'un coup de feu : le gibier (betes du groupe GIBIER du socle de faune) fuit dans un rayon de 32 blocs. */
     public static int scare(ServerLevel level, @Nullable Entity shooter, Vec3 from) {
         int r = HuntRules.SCARE_RADIUS, n = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(r, 16, r),
               e -> e.isAlive() && e.position().distanceToSqr(from) < r * r)) {
-            if (e instanceof WildAnimal w) {
-                if (w.species().flee() > 0) {
-                    w.alarm(from, WildRules.ALARM_TICKS * 2, false);
-                    n++;
-                }
-            } else if (e instanceof Animal a && !(a instanceof TamableAnimal t && t.isTame()) && !a.isLeashed() && !a.hasCustomName()) {
+            if (e instanceof Animal a && !(a instanceof TamableAnimal t && t.isTame()) && !a.isLeashed() && !a.hasCustomName()) {
                 FaunaSpecies s = FaunaRegistry.of(a);
                 if (s != null && s.group == FaunaGroup.GAME) {
-                    PathfinderMob pm = a;
-                    Vec3 to = DefaultRandomPos.getPosAway(pm, 16, 7, from);
-                    if (to != null) {
-                        pm.getNavigation().moveTo(to.x, to.y, to.z, 1.6);
+                    if (flee(a, from)) {
                         n++;
                     }
                 }
             }
         }
         return n;
+    }
+
+    /**
+     * 1.0.7 : la bete fuit le tir : un point au hasard loin du tireur (plusieurs essais), sinon tout droit a l'oppose ; vrai si un
+     * chemin est pris (le tirage seul echouait parfois sur un terrain etroit : la bete restait plantee).
+     */
+    static boolean flee(PathfinderMob pm, Vec3 from) {
+        for (int i = 0; i < 4; i++) {
+            Vec3 to = DefaultRandomPos.getPosAway(pm, 16, 7, from);
+            if (to != null && pm.getNavigation().moveTo(to.x, to.y, to.z, 1.6)) {
+                return true;
+            }
+        }
+        Vec3 away = pm.position().subtract(from).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1.0E-4) {
+            away = new Vec3(1, 0, 0);
+        }
+        for (double d = 12; d >= 3; d -= 3) {
+            Vec3 to = pm.position().add(away.normalize().scale(d));
+            if (pm.getNavigation().moveTo(to.x, to.y, to.z, 1.6)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -14,9 +14,6 @@ import fr.pioneers.world.pet.PetRegistry;
 import fr.pioneers.world.pet.PiPets;
 import fr.pioneers.world.season.SeasonData;
 import fr.pioneers.world.season.SeasonEvents;
-import fr.pioneers.world.wild.GrayWolf;
-import fr.pioneers.world.wild.PiWild7;
-import fr.pioneers.world.wild.PiWild9;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -73,7 +70,7 @@ public final class PatchP105Lot28Tests {
         PetDog dog = add(s, PiPets.DOGS.get(1).get(), h.absolutePos(new BlockPos(5, 1, 5)));
         dog.tame(p);
         dog.setMode(PetMode.FOLLOW);
-        GrayWolf wolf = add(s, PiWild7.GRAY_WOLF.get(), h.absolutePos(new BlockPos(11, 1, 5)));
+        net.minecraft.world.entity.animal.Wolf wolf = add(s, net.minecraft.world.entity.EntityType.WOLF, h.absolutePos(new BlockPos(11, 1, 5)));
         long start = s.level.getGameTime();
         h.succeedWhen(() -> {
             Gt.check(dog.getTarget() == wolf, "le chien a pris le loup pour cible");
@@ -128,26 +125,4 @@ public final class PatchP105Lot28Tests {
         });
     }
 
-    // ------------------------------------------------------------------ 3. un seul oeuf du requin gris
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_28_egg", timeoutTicks = 20)
-    public static void p105_28_un_seul_oeuf_du_requin_gris(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        Gt.check(!ForgeRegistries.ITEMS.containsKey(ResourceLocation.parse("pioneers:fish_gray_reef_shark_spawn_egg")),
-              "l'oeuf du poisson requin gris n'est plus enregistre");
-        int eggs = 0;
-        for (Item it : ForgeRegistries.ITEMS.getValues()) {
-            if (it instanceof ForgeSpawnEggItem egg) {
-                EntityType<?> t = egg.getType(null);
-                if (t == PiWild9.GRAY_REEF_SHARK.get() || t == PiFishing.speciesType(PiFishing.SPECIES_TYPES.size() - 1)) {
-                    eggs++;
-                }
-            }
-        }
-        Gt.equal(1, eggs, "oeufs d'apparition du requin gris");
-        Gt.check(!FarmIds.FISH_EGGS.contains("fish_gray_reef_shark_spawn_egg"), "plus dans l'onglet des oeufs de poissons");
-        Gt.equal("gray_reef_shark_spawn_egg", PiRemaps.simplifiedItem("fish_gray_reef_shark_spawn_egg"), "ancien oeuf remappe vers le vrai requin");
-        Gt.check(PiFishing.speciesOf(PiFishing.speciesType(PiFishing.SPECIES_TYPES.size() - 1)) >= 0, "l'entite poisson requin reste enregistree");
-        s.done();
-    }
 }

@@ -59,11 +59,10 @@ public final class GeneratedServing {
           "lobster_roll", "burger_deluxe", "croque_monsieur", "fish_burger", "chicken_with_mushrooms", "royal_omelette",
           "stuffed_mushrooms", "mushroom_pie", "sauteed_mushrooms", "champagne", "sparkling_cider", "baguette",
           "brioche", "chocolate_croissant", "raisin_swirl", "madeleines", "brownies", "pound_cake",
-          "kouign_amann", "pretzel", "apple_turnover", "smoked_game_meat", "game_stew", "game_skewers",
-          "stuffed_turkey", "pigeon_with_peas", "skate_with_butter", "game_pate", "cheese_sandwich", "tuna_sandwich",
-          "club_sandwich", "egg_sandwich", "salmon_sandwich", "veggie_sandwich", "chicken_sandwich", "pate_sandwich",
-          "panini", "barley_sugar", "butter_caramels", "fruit_jellies", "marshmallows", "nougat",
-          "lollipop", "sour_drops", "chocolate_truffles",
+          "kouign_amann", "pretzel", "apple_turnover", "cheese_sandwich", "tuna_sandwich", "club_sandwich",
+          "egg_sandwich", "salmon_sandwich", "veggie_sandwich", "chicken_sandwich", "panini", "barley_sugar",
+          "butter_caramels", "fruit_jellies", "marshmallows", "nougat", "lollipop", "sour_drops",
+          "chocolate_truffles",
     };
     public static final byte[] BASE = {
           2, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
@@ -78,8 +77,7 @@ public final class GeneratedServing {
           0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 2, 2, 2, 2, 0, 0, 2, 0,
           2, 2, 2, 2, 0, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 2, 0, 2, 2, 2, 0, 0, 0,
           2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 1,
-          0, 0, 0, 1, 2, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-          0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
     };
     public static final byte[] BITES = {
           3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -94,8 +92,7 @@ public final class GeneratedServing {
           3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
           3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
           3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 3, 3, 3, 3, 3, 3, 3,
-          3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-          3, 3, 3,
+          3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
     };
     public static final byte[] HEIGHT = {
           8, 4, 6, 4, 4, 3, 7, 7, 3, 5, 5, 6, 7, 5, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
@@ -110,7 +107,6 @@ public final class GeneratedServing {
           4, 7, 4, 3, 12, 8, 6, 7, 4, 6, 13, 8, 5, 5, 4, 3, 8, 8, 5, 5, 4, 4, 8, 5,
           5, 8, 8, 12, 4, 8, 12, 6, 4, 4, 4, 3, 8, 8, 8, 6, 8, 4, 8, 8, 8, 4, 6, 13,
           8, 4, 4, 12, 8, 4, 5, 8, 5, 8, 4, 5, 5, 4, 4, 14, 14, 4, 6, 4, 4, 6, 6, 6,
-          4, 3, 4, 6, 8, 3, 6, 8, 8, 8, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 6, 6, 6, 3,
-          3, 6, 5,
+          4, 3, 4, 5, 5, 5, 5, 5, 5, 5, 5, 3, 6, 6, 6, 3, 3, 6, 5,
     };
 }

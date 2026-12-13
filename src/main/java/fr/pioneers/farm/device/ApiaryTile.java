@@ -102,23 +102,6 @@ public class ApiaryTile extends FarmDeviceTile {
         super.itemsChanged();
     }
 
-    /** 1.0.5-beta (lot 7) : la ruche s'inscrit au registre des sites (l'ours la trouve sans balayer le monde). */
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        if (level != null) {
-            DeviceSites.add(level, worldPosition, DeviceSites.Kind.APIARY);
-        }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (level != null) {
-            DeviceSites.remove(level, worldPosition, DeviceSites.Kind.APIARY);
-        }
-    }
-
     public boolean colony() {
         return colony;
     }
