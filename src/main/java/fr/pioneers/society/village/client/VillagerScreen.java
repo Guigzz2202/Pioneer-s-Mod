@@ -51,6 +51,10 @@ public class VillagerScreen extends Screen {
     private VillageClient.Visit visit;
     /** Defilement du dialogue en lignes depuis le bas (0 = la derniere replique visible). */
     private int scroll;
+    /** 1.1.0 (lot 1) : volet de l'Habitant (role, age, etat, humeur, besoins, traits, famille), a droite de la fiche. */
+    static final int HAB_W = 128, HAB_GAP = 4;
+    @javax.annotation.Nullable
+    private CompoundTag habitant;
 
     public VillagerScreen(CompoundTag t) {
         super(Component.translatable("village.pioneers.screen"));
@@ -76,6 +80,7 @@ public class VillagerScreen extends Screen {
         hasVillage = t.contains("village");
         village = t.getInt("village");
         hostile = t.getBoolean("hostile");
+        habitant = t.contains("habitant") ? t.getCompound("habitant") : null;
         visit = VillageClient.visit(entity);
         if (t.contains("message")) {
             VillageClient.add(visit, new VillageClient.Line(null, Component.translatable(t.getString("message")), true));
@@ -94,7 +99,7 @@ public class VillagerScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - (hostile ? HOSTILE_W : W)) / 2;
+        left = (width - (hostile ? HOSTILE_W : W + (habitant != null ? HAB_GAP + HAB_W : 0))) / 2;
         top = (height - (hostile ? HOSTILE_H : H)) / 2;
     }
 
@@ -152,6 +157,9 @@ public class VillagerScreen extends Screen {
         if (!canTrade && !refusal.getString().isEmpty()) {
             GuiDraw.text(g, font, refusal, bx, by + 34, 0.7F, WARN, bw);
         }
+        if (habitant != null) {
+            habitantPanel(g, left + W + HAB_GAP, top);
+        }
         //panneau de dialogue
         dialogue(g, left + DLG_X, top + DLG_Y, W - 2 * DLG_X, DLG_H, visit.lines, Component.translatable("village.pioneers.dialogue.empty"));
         //actions : Echanger et Parler dans la meme fiche
@@ -165,6 +173,54 @@ public class VillagerScreen extends Screen {
             TooltipLayer.text(font, refusal, mx, my);
         }
         super.render(g, mx, my, pt);
+    }
+
+    private static final String[] NEEDS = {"food", "sleep", "safety", "comfort", "work"};
+
+    /** 1.1.0 (lot 1) : volet de l'Habitant. */
+    private void habitantPanel(GuiGraphics g, int x0, int y0) {
+        CompoundTag h = habitant;
+        GuiDraw.panel(g, x0, y0, HAB_W, H);
+        int x = x0 + 8, w = HAB_W - 16, y = y0 + 10;
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.role." + h.getString("role")), x, y, 1, TEXT, w);
+        y += 12;
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.age." + h.getString("age")), x, y, 0.8F, DIM, w);
+        y += 10;
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.state." + h.getString("state")), x, y, 0.8F, ACCENT, w);
+        y += 14;
+        int mood = Mth.clamp(h.getInt("mood"), 0, 10);
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.mood", mood), x, y, 0.8F, TEXT, w);
+        y += 9;
+        bar(g, x, y, w, mood * 10);
+        y += 9;
+        int[] needs = h.getIntArray("needs");
+        for (int i = 0; i < NEEDS.length && i < needs.length; i++) {
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.need." + NEEDS[i]), x, y, 0.7F, DIM, w / 2F);
+            bar(g, x + w / 2, y + 1, w / 2, needs[i]);
+            y += 9;
+        }
+        y += 5;
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.traits"), x, y, 0.8F, TEXT, w);
+        y += 10;
+        var traits = h.getList("traits", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < traits.size(); i++) {
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.trait." + traits.getString(i)), x + 4, y, 0.7F, DIM, w - 4);
+            y += 8;
+        }
+        y += 5;
+        if (h.contains("spouse")) {
+            Component sp = Component.Serializer.fromJson(h.getString("spouse"));
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.spouse", sp == null ? Component.literal("?") : sp), x, y, 0.7F, DIM, w);
+            y += 8;
+        }
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.children", h.getInt("children")), x, y, 0.7F, DIM, w);
+    }
+
+    /** Jauge de 0 a 100 : vert au-dessus de 60, ambre de 30 a 60, rouge en dessous. */
+    private static void bar(GuiGraphics g, int x, int y, int w, int v) {
+        v = Mth.clamp(v, 0, 100);
+        g.fill(x, y, x + w, y + 5, 0xFF14181C);
+        g.fill(x, y, x + Math.round(w * v / 100F), y + 5, v >= 60 ? GOOD : v >= 30 ? WARN : BAD);
     }
 
     /** Court ecran de refus : nom, metier, l'insulte dans le panneau de dialogue, Partir. */

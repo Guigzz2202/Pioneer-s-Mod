@@ -321,6 +321,10 @@ public final class Villagers {
         if (reply != null) {
             t.putString("reply", Component.Serializer.toJson(reply));
         }
+        //1.1.0 (lot 1) : role, age, etat, humeur, besoins, traits et famille de l'Habitant
+        if (v instanceof fr.pioneers.society.habitant.HabitantEntity h) {
+            t.put("habitant", fr.pioneers.society.habitant.HabitantView.tag(level, h));
+        }
         RpNet.send(player, RpActions.VILLAGER_VIEW, t);
     }
 

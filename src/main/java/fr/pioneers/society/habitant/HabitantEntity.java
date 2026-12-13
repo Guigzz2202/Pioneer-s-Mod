@@ -81,6 +81,10 @@ public class HabitantEntity extends Villager {
             if (data.bornDay < 0) {
                 init(sl);
             }
+            //reveil hors des heures de sommeil (habitant recharge endormi : aucun but ne le reveillerait)
+            if (isSleeping() && HabitantSchedule.phase(sl.getDayTime(), data.has(HabitantData.Trait.EARLY_BIRD)) != HabitantSchedule.Phase.SLEEP) {
+                stopSleeping();
+            }
             if (now >= nextNeeds) {
                 nextNeeds = now + 1000;
                 updateNeeds(sl);
