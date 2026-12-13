@@ -57,7 +57,7 @@ public final class PatchP107InterfacesTests {
         Gt.begin(h);
         BlockPos at = new BlockPos(1, 1, 1);
         List<String> kept = new ArrayList<>(), removed = new ArrayList<>();
-        Boolean column = null, assembler = null;
+        Boolean column = null, assembler = null, distillery = null;
         for (MachineSpec spec : MachineRegistry.all()) {
             if (!spec.selector()) {
                 continue;
@@ -74,6 +74,8 @@ public final class PatchP107InterfacesTests {
                         column = needed;
                     } else if ("basic_assembler".equals(id)) {
                         assembler = needed;
+                    } else if ("basic_distillery".equals(id)) {
+                        distillery = needed;
                     }
                 }
                 h.setBlock(at, Blocks.AIR.defaultBlockState());
@@ -83,6 +85,7 @@ public final class PatchP107InterfacesTests {
         LOGGER.info("SELECTEUR bilan : {} garde(s), {} retire(s) : {}", kept.size(), removed.size(), removed);
         Gt.check(Boolean.FALSE.equals(column), "colonne de distillation : chaque recette est unique, pas de selecteur (" + column + ")");
         Gt.check(Boolean.TRUE.equals(assembler), "assembleur : une meme piece sert a plusieurs recettes, selecteur garde (" + assembler + ")");
+        Gt.check(Boolean.TRUE.equals(distillery), "distillerie compacte : une recette par fraction du meme liquide, selecteur garde (" + distillery + ")");
         h.succeed();
     }
 }
