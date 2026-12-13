@@ -1,0 +1,54 @@
+package fr.pioneers.society.habitant;
+
+import java.util.Locale;
+
+/**
+ * 1.1.0 (lot 1) : BESOINS et HUMEUR (regles pures). Cinq besoins de 0 a 100 ; l'humeur (0..10) en est la moyenne. Au lot 1, Dormir,
+ * Surete et Travail sont calcules ; Manger et Confort restent neutres (70) jusqu'aux lots des repas (6) et des maisons (2).
+ */
+public final class HabitantNeeds {
+
+    public enum Need {
+        FOOD, SLEEP, SAFETY, COMFORT, WORK;
+
+        public String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public static final int NEUTRAL = 70;
+
+    private HabitantNeeds() {
+    }
+
+    /** Dormir : 100 s'il a dormi la nuit derniere, -35 par nuit manquee. */
+    public static int sleep(long today, long sleptDay) {
+        if (sleptDay < 0) {
+            return NEUTRAL;
+        }
+        long missed = Math.max(0, today - sleptDay - 1);
+        return (int) Math.max(0, 100 - 35 * missed);
+    }
+
+    /** Surete : faible apres une blessure (3 jours), tres faible pendant un raid. */
+    public static int safety(long today, long hurtDay, boolean raid) {
+        if (raid) {
+            return 10;
+        }
+        return today - hurtDay < 3 ? 30 : 90;
+    }
+
+    /** Travail : un poste = 85, un niais = 60, sans emploi = 40. */
+    public static int work(boolean hasJob, boolean nitwit) {
+        return hasJob ? 85 : nitwit ? 60 : 40;
+    }
+
+    /** Humeur 0..10 : moyenne des besoins. */
+    public static int mood(int[] needs) {
+        int s = 0;
+        for (int n : needs) {
+            s += n;
+        }
+        return Math.round(s / (float) needs.length / 10F);
+    }
+}

@@ -115,7 +115,7 @@ public final class VillageClient {
     public static void layers(EntityRenderersEvent.AddLayers event) {
         LivingEntityRenderer<Villager, VillagerModel<Villager>> r = event.getRenderer(EntityType.VILLAGER);
         if (r != null) {
-            r.addLayer(new MarkLayer(r));
+            r.addLayer(new MarkLayer<>(r));
         }
     }
 
@@ -125,14 +125,15 @@ public final class VillageClient {
     }
 
     /** Echarpe ou ruban aux couleurs du peuple, par-dessus la tenue du villageois. */
-    static final class MarkLayer extends RenderLayer<Villager, VillagerModel<Villager>> {
+    public static final class MarkLayer<T extends Villager, M extends net.minecraft.client.model.EntityModel<T>> extends RenderLayer<T, M> {
 
-        MarkLayer(RenderLayerParent<Villager, VillagerModel<Villager>> parent) {
+        /** 1.1.0 (lot 1) : la meme marque sur l'Habitant (son modele garde les coordonnees de texture du villageois). */
+        public MarkLayer(RenderLayerParent<T, M> parent) {
             super(parent);
         }
 
         @Override
-        public void render(@NotNull PoseStack pose, @NotNull MultiBufferSource buffers, int light, @NotNull Villager v, float limb, float limbAmount,
+        public void render(@NotNull PoseStack pose, @NotNull MultiBufferSource buffers, int light, @NotNull T v, float limb, float limbAmount,
               float pt, float age, float yaw, float pitch) {
             String people = PEOPLE.get(v.getId());
             if (people == null || v.isInvisible() || people.isEmpty()) {
