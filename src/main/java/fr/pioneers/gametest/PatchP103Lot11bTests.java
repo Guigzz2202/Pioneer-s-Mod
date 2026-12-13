@@ -74,8 +74,10 @@ public final class PatchP103Lot11bTests {
         }
         Gt.check(lime, "poudre gris clair : chaux vive comme liant");
         Gt.check(loaded(s, "pioneers:vanilla/red_concrete_powder"), "poudre rouge (poudre gris clair + colorant) chargee");
-        Gt.check(loaded(s, "pioneers:industry/mixer/concrete_from_powder_red") && loaded(s, "pioneers:bronze/steam/mixer/concrete_from_powder_white"),
-              "betons du melangeur industriel charges");
+        //1.0.7 : plus de beton colore direct au melangeur industriel (5 entrees) : poudre de beton puis prise, recette de la famille du
+        //melangeur (faite aussi par le melangeur industriel)
+        Gt.check(loaded(s, "pioneers:bronze/steam/mixer/concrete_from_powder_red") && loaded(s, "pioneers:bronze/steam/mixer/concrete_from_powder_white")
+              && !loaded(s, "pioneers:industry/mixer/concrete_red"), "betons du melangeur charges (par la poudre)");
         //melangeur a vapeur : avec eau -> beton rouge ; sans eau -> poudre gris clair
         BlockPos wet = new BlockPos(2, 2, 2), dry = new BlockPos(5, 2, 2);
         for (BlockPos p : List.of(wet, dry)) {
