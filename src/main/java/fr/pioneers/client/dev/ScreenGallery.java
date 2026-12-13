@@ -105,6 +105,7 @@ public final class ScreenGallery {
                     mc.setScreen(null);
                 }
                 multi = false;
+                tries = 0;
                 server.execute(() -> multi = place(server, mc, id));
                 phase = 1;
                 wait = 10;
@@ -118,9 +119,18 @@ public final class ScreenGallery {
                 server.execute(() -> open(server, mc, id));
                 phase = 3;
                 wait = 25;
-                tries = 0;
             }
             case 3 -> {
+                //ecran parasite par-dessus (identite du joueur, carnet...) : ferme, puis l'interface est rouverte (3 essais)
+                if (mc.screen != null && !(mc.screen instanceof AbstractContainerScreen<?>) && tries < 120) {
+                    mc.setScreen(null);
+                    tries += 40;
+                    phase = 2;
+                    wait = 5;
+                    return;
+                }
+                //curseur dans le coin : aucune infobulle sur la capture
+                org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 1, 1);
                 if (mc.screen instanceof AbstractContainerScreen<?> s) {
                     Pioneers.LOGGER.info("GALERIE {} {} {} {} {} {}", id, s.getGuiLeft(), s.getGuiTop(), s.getXSize(), s.getYSize(),
                           mc.getWindow().getGuiScale());
@@ -128,7 +138,7 @@ public final class ScreenGallery {
                     });
                     phase = 4;
                     wait = 2;
-                } else if (++tries > 40) {
+                } else if (++tries % 40 == 0) {
                     Pioneers.LOGGER.info("GALERIE {} SANS ECRAN ({})", id, mc.screen == null ? "aucun" : mc.screen.getClass().getSimpleName());
                     phase = 4;
                 }
@@ -185,6 +195,11 @@ public final class ScreenGallery {
         if (p == null || block == null || block == Blocks.AIR) {
             Pioneers.LOGGER.info("GALERIE {} BLOC INCONNU", id);
             return false;
+        }
+        //joueur deja « initie » : l'ecran de creation d'identite ne s'ouvre pas pendant la galerie
+        fr.pioneers.core.profile.PioneerProfile profile = fr.pioneers.core.profile.PioneerCap.find(p);
+        if (profile != null) {
+            profile.initiated = true;
         }
         ServerLevel level = p.serverLevel();
         BlockPos pos = spot(p);
