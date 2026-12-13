@@ -167,6 +167,7 @@ public class Pioneers {
         PiNaval.init();
         PiGear.init();
         PiElectricGear.init();               //1.0.3-beta (lot 9) : set Voltaique, jetpack a hydrogene, lance-flammes
+        fr.pioneers.world.geology.scanner.PiScanners.init();   //1.0.7 : scanners de gisements MKI a MKIV
         fr.pioneers.equipment.cosmetic.PiCosmetics.init();      //1.12.0 (lot E4) : les 80 pieces cosmetiques
         fr.pioneers.core.profile.RpBootstrap.init(modEventBus); //1.9 : MAJ RP (pionnier, ruines, economie, villages, clans)
         PiTriggers.init();

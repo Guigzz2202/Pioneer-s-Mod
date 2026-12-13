@@ -422,6 +422,17 @@ public final class PiNetwork {
               .decoder(fr.pioneers.building.home.bag.PacketBag::decode)
               .consumerMainThread(fr.pioneers.building.home.bag.PacketBag::handle)
               .add();
+        //1.0.7 : scanner de gisements (demande de balayage, avancement et resultat) ; ajoutes EN FIN
+        CHANNEL.messageBuilder(fr.pioneers.world.geology.scanner.PacketDepositScan.Request.class, id++, NetworkDirection.PLAY_TO_SERVER)
+              .encoder(fr.pioneers.world.geology.scanner.PacketDepositScan.Request::encode)
+              .decoder(fr.pioneers.world.geology.scanner.PacketDepositScan.Request::decode)
+              .consumerMainThread(fr.pioneers.world.geology.scanner.PacketDepositScan.Request::handle)
+              .add();
+        CHANNEL.messageBuilder(fr.pioneers.world.geology.scanner.PacketDepositScan.Result.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+              .encoder(fr.pioneers.world.geology.scanner.PacketDepositScan.Result::encode)
+              .decoder(fr.pioneers.world.geology.scanner.PacketDepositScan.Result::decode)
+              .consumerMainThread(fr.pioneers.world.geology.scanner.PacketDepositScan.Result::handle)
+              .add();
     }
 
     public static void sendToServer(Object packet) {

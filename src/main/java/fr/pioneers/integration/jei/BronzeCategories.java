@@ -289,8 +289,11 @@ final class BronzeCategories {
             fitted(graphics, Component.translatable(recipe.translationKey()), 82, 2, SMALL, TEXT, cw() - 82);
             fitted(graphics, Component.translatable("jei.pioneers.deposit.tier", recipe.tier()), 82, 11, SMALL, TEXT_LIGHT, cw() - 82);
             //1.0.3-beta (correctif) : noms exacts des biomes dans la langue du jeu (tags deplies), astre traduit ; liste complete au survol
-            block(graphics, List.of(new Note(Component.translatable("jei.pioneers.deposit.where", JeiBiomes.joined(JeiBiomes.names(recipe, recipe.biomes())),
-                  JeiBiomes.dimension(recipe.dimension())), TEXT)), 0, 22, SMALL, cw(), ch() - 1);
+            //1.0.7 : biomes favoris (liste) ; partout ailleurs dans sa dimension, plus rarement (poids « anywhere »)
+            Note where = new Note(Component.translatable("jei.pioneers.deposit.where", JeiBiomes.joined(JeiBiomes.names(recipe, recipe.biomes())),
+                  JeiBiomes.dimension(recipe.dimension())), TEXT);
+            block(graphics, recipe.anywhere() > 0 ? List.of(where, new Note(Component.translatable("jei.pioneers.deposit.anywhere"), TEXT_LIGHT))
+                  : List.of(where), 0, 22, SMALL, cw(), ch() - 1);
         }
     }
 

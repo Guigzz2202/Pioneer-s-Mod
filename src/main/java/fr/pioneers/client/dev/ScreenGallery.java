@@ -58,6 +58,12 @@ public final class ScreenGallery {
     private static boolean created;
     private static int index, phase, wait, tries;
     private static volatile boolean multi;
+    /** 1.0.7 : objet a ecran ({@code item:<objet>}, ou {@code item:<objet>:scan} : premier choix clique avant la capture). */
+    private static boolean clicked;
+
+    private static boolean item(String id) {
+        return id.startsWith("item:");
+    }
 
     private ScreenGallery() {
     }
@@ -117,12 +123,32 @@ public final class ScreenGallery {
             }
             case 2 -> {
                 cursorCorner(mc);
-                server.execute(() -> open(server, mc, id));
+                if (item(id)) {
+                    clicked = false;
+                    mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+                } else {
+                    server.execute(() -> open(server, mc, id));
+                }
                 phase = 3;
                 wait = 25;
             }
             case 3 -> {
                 //ecran parasite par-dessus (identite du joueur, carnet...) : ferme, puis l'interface est rouverte (3 essais)
+                if (item(id) && mc.screen != null) {
+                    if (id.endsWith(":scan") && !clicked && mc.screen instanceof fr.pioneers.world.geology.scanner.client.DepositScannerScreen sc) {
+                        clicked = true;
+                        sc.galleryClick(0);
+                        wait = 100;
+                        return;
+                    }
+                    String name = id.replace(':', '_');
+                    Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.screen.width, mc.screen.height, mc.getWindow().getGuiScale());
+                    Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {
+                    });
+                    phase = 4;
+                    wait = 2;
+                    return;
+                }
                 if (mc.screen != null && !(mc.screen instanceof AbstractContainerScreen<?>) && tries < 120) {
                     mc.setScreen(null);
                     tries += 40;
@@ -203,6 +229,18 @@ public final class ScreenGallery {
     /** Pose le bloc (et la structure de son premier plan) ; vrai si c'est un multibloc. */
     private static boolean place(MinecraftServer server, Minecraft mc, String id) {
         ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+        if (item(id) && p != null) {
+            String name = id.substring(5).replace(":scan", "");
+            net.minecraft.world.item.Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Pioneers.MODID, name));
+            fr.pioneers.core.profile.PioneerProfile profile = fr.pioneers.core.profile.PioneerCap.find(p);
+            if (profile != null) {
+                profile.initiated = true;
+            }
+            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(it);
+            fr.pioneers.equipment.gear.electric.ElectricCharge.setEnergy(stack, fr.pioneers.equipment.gear.electric.ElectricCharge.capacity(stack) * 3 / 4);
+            p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            return false;
+        }
         Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(Pioneers.MODID, id));
         if (p == null || block == null || block == Blocks.AIR) {
             Pioneers.LOGGER.info("GALERIE {} BLOC INCONNU", id);

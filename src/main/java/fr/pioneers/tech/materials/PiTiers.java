@@ -72,11 +72,19 @@ public final class PiTiers {
         return DEFS.get(id);
     }
 
-    /** Portee du marteau de prospecteur : 64 blocs jusqu'au tier 2, puis 128, 160, 192. */
+    /**
+     * Portee du marteau de prospecteur par tier du materiau. 1.0.7 (Guillaume : « largement plus fortes ») : 192 blocs (cuivre, fer,
+     * bronze), 320 (aciers, laiton), 512 (titane, inox, duralumin, or), 768 (carbure de tungstene, acier au vanadium, stellite), 1 024
+     * (osmiridium, aluminure de titane, nitinol) ; avant : 64 a 192.
+     */
+    private static final int[] PROSPECTOR_RANGES = {128, 192, 320, 512, 768, 1024};
+    /** Portee a partir de laquelle le marteau donne les coordonnees des gisements (tier 2). */
+    public static final int PROSPECTOR_COORDINATES = 320;
+
     public static int prospectorRange(String id) {
         GeneratedMaterials.TierDef def = DEFS.get(id);
         int tier = def == null ? 0 : def.tier();
-        return tier <= 2 ? 64 : 64 + 32 * (tier - 1);
+        return PROSPECTOR_RANGES[Math.max(0, Math.min(PROSPECTOR_RANGES.length - 1, tier))];
     }
 
     static void init() {
