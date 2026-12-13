@@ -105,8 +105,12 @@ public final class HabitantGoals {
         return h.level() instanceof ServerLevel sl ? sl : null;
     }
 
+    /** Marche jusqu'a un bloc ou a cote (un lit, un poste sont des blocs pleins : le chemin vise une case voisine). */
     static void walkTo(HabitantEntity h, BlockPos p, double speed) {
-        h.getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, speed);
+        net.minecraft.world.level.pathfinder.Path path = h.getNavigation().createPath(p, 1);
+        if (path != null) {
+            h.getNavigation().moveTo(path, speed);
+        }
     }
 
     // ------------------------------------------------------------------ fuite

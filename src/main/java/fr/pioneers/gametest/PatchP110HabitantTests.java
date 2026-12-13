@@ -41,7 +41,7 @@ public final class PatchP110HabitantTests {
     private static HabitantEntity spawn(GameTestHelper h, BlockPos rel) {
         ServerLevel level = h.getLevel();
         HabitantEntity e = HabitantTypes.HABITANT.get().create(level);
-        BlockPos abs = h.absolutePos(rel);
+        BlockPos abs = Gt.standing(level, h.absolutePos(rel));
         e.moveTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5, 0, 0);
         level.addFreshEntity(e);
         return e;
@@ -59,7 +59,7 @@ public final class PatchP110HabitantTests {
         Gt.begin(h);
         ServerLevel level = h.getLevel();
         Villager v = EntityType.VILLAGER.create(level);
-        BlockPos abs = h.absolutePos(new BlockPos(4, 1, 4));
+        BlockPos abs = h.absolutePos(new BlockPos(4, 2, 4));
         v.moveTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5, 0, 0);
         v.setVillagerData(v.getVillagerData().setProfession(VillagerProfession.FARMER));
         v.setCustomName(Component.literal("Testeur"));
@@ -81,8 +81,8 @@ public final class PatchP110HabitantTests {
     public static void p110_dort_la_nuit(GameTestHelper h) {
         Gt.begin(h);
         h.getLevel().setDayTime(18000L);
-        BlockPos head = bed(h, new BlockPos(6, 1, 6));
-        HabitantEntity e = spawn(h, new BlockPos(2, 1, 2));
+        BlockPos head = bed(h, new BlockPos(6, 2, 6));
+        HabitantEntity e = spawn(h, new BlockPos(2, 2, 2));
         h.succeedWhen(() -> {
             Gt.check(e.isSleeping(), "endormi dans son lit");
             Gt.equal(head, e.getBrain().getMemory(MemoryModuleType.HOME).map(GlobalPos::pos).orElse(null), "lit retenu");
@@ -95,8 +95,8 @@ public final class PatchP110HabitantTests {
     public static void p110_se_leve_le_matin(GameTestHelper h) {
         Gt.begin(h);
         h.getLevel().setDayTime(18000L);
-        BlockPos head = bed(h, new BlockPos(6, 1, 6));
-        HabitantEntity e = spawn(h, new BlockPos(6, 1, 5));
+        BlockPos head = bed(h, new BlockPos(6, 2, 6));
+        HabitantEntity e = spawn(h, new BlockPos(6, 2, 5));
         e.startSleeping(head);
         h.runAfterDelay(5, () -> h.getLevel().setDayTime(1000L));
         h.succeedWhen(() -> {
@@ -110,9 +110,9 @@ public final class PatchP110HabitantTests {
         Gt.begin(h);
         ServerLevel level = h.getLevel();
         level.setDayTime(2000L);
-        h.setBlock(new BlockPos(7, 1, 7), Blocks.COMPOSTER);
-        BlockPos site = h.absolutePos(new BlockPos(7, 1, 7));
-        HabitantEntity e = spawn(h, new BlockPos(1, 1, 1));
+        h.setBlock(new BlockPos(7, 2, 7), Blocks.COMPOSTER);
+        BlockPos site = h.absolutePos(new BlockPos(7, 2, 7));
+        HabitantEntity e = spawn(h, new BlockPos(1, 2, 1));
         e.setVillagerData(e.getVillagerData().setProfession(VillagerProfession.FARMER));
         e.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(level.dimension(), site));
         h.succeedWhen(() -> {
@@ -125,8 +125,8 @@ public final class PatchP110HabitantTests {
     @GameTest(template = Gt.SMALL, batch = "pioneers_p110_famille", timeoutTicks = 20)
     public static void p110_enfant_habitant(GameTestHelper h) {
         Gt.begin(h);
-        HabitantEntity a = spawn(h, new BlockPos(2, 1, 2));
-        HabitantEntity b = spawn(h, new BlockPos(3, 1, 2));
+        HabitantEntity a = spawn(h, new BlockPos(2, 2, 2));
+        HabitantEntity b = spawn(h, new BlockPos(3, 2, 2));
         Villager baby = a.getBreedOffspring(h.getLevel(), b);
         Gt.check(baby instanceof HabitantEntity, "l'enfant est un Habitant");
         HabitantEntity child = (HabitantEntity) baby;
