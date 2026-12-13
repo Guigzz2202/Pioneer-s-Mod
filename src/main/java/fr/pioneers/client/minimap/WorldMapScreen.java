@@ -222,6 +222,9 @@ public final class WorldMapScreen extends RoboticsScreen {
     }
 
     // ------------------------------------------------------------------ filons (1.0.7)
+    /** 1.0.7 : hauteur du contenu de l'onglet Filons / Fluides (image d'avant), pour borner son defilement. */
+    private int depositsHeight;
+
     private void deposits(GuiGraphics g, int mx, int my, int x0, int x, int y, int w, DepositLayer.Kind kind) {
         String k = kind.fluid ? "minimap.pioneers.fluids." : "minimap.pioneers.deposits.";
         List<fr.pioneers.world.geology.known.PacketKnownDeposits.Entry> all = MinimapClient.S.dim.equals(DepositLayer.dim) ? kind.entries
@@ -230,17 +233,25 @@ public final class WorldMapScreen extends RoboticsScreen {
             wrapped(g, Component.translatable(k + "empty"), x, y + 2, 0.7F, D_DIM, w, 6);
             return;
         }
+        //tout l'onglet defile d'un bloc (molette sur la barre laterale) : filtre, types, liste ; seuls les elements entierement visibles
+        //sont cliquables
+        int top = y, bottom = height - 4;
+        listScroll = Math.max(0, Math.min(Math.max(0, depositsHeight - (bottom - top)), listScroll));
+        beginClip(g, x0 + 1, top, width, bottom);
+        y = top - listScroll;
         //filtre : epuises, tous, aucun
-        boolean ex = kind.exhaustedShown();
-        toggle(g, mx, my, x, y + 2, w / 2 - 2, Component.translatable("minimap.pioneers.deposits.exhausted"), ex,
-              () -> {
-                  MinimapConfig.set(kind.exhaustedValue(), !ex);
-                  MinimapConfig.save();
-              });
-        int bw = w / 4 - 2;
-        button(g, mx, my, x + w / 2, y, bw, 11, Component.translatable("minimap.pioneers.deposits.all"), true, () -> kind.setAllHidden(false));
-        button(g, mx, my, x + w / 2 + bw + 3, y, bw, 11, Component.translatable("minimap.pioneers.deposits.none"), true,
-              () -> kind.setAllHidden(true));
+        if (y >= top - 2 && y + 12 <= bottom) {
+            boolean ex = kind.exhaustedShown();
+            toggle(g, mx, my, x, y + 2, w / 2 - 2, Component.translatable("minimap.pioneers.deposits.exhausted"), ex,
+                  () -> {
+                      MinimapConfig.set(kind.exhaustedValue(), !ex);
+                      MinimapConfig.save();
+                  });
+            int bw = w / 4 - 2;
+            button(g, mx, my, x + w / 2, y, bw, 11, Component.translatable("minimap.pioneers.deposits.all"), true, () -> kind.setAllHidden(false));
+            button(g, mx, my, x + w / 2 + bw + 3, y, bw, 11, Component.translatable("minimap.pioneers.deposits.none"), true,
+                  () -> kind.setAllHidden(true));
+        }
         y += 15;
         //types (pastilles a cocher, deux colonnes)
         y = section(g, x, y, w, Component.translatable(k + "types"));
@@ -248,6 +259,10 @@ public final class WorldMapScreen extends RoboticsScreen {
         int col = w / 2, i = 0;
         for (java.util.Map.Entry<net.minecraft.resources.ResourceLocation, Integer> e : kind.counts().entrySet()) {
             int lx = x + (i % 2) * col, ly = y + (i / 2) * 11;
+            i++;
+            if (ly - 1 < top || ly + 9 > bottom) {
+                continue;
+            }
             boolean on = !hidden.contains(e.getKey().toString());
             int rgb = kind.color(e.getKey());
             boolean hover = over(mx, my, lx, ly - 1, col - 2, 10);
@@ -264,10 +279,9 @@ public final class WorldMapScreen extends RoboticsScreen {
             click(lx, ly - 1, col - 2, 10, () -> kind.setHidden(type, on));
             tooltip(mx, my, lx, ly - 1, col - 2, 10, kind.name(type),
                   Component.translatable(on ? "minimap.pioneers.deposits.hide" : "minimap.pioneers.deposits.show"));
-            i++;
         }
         y += (i + 1) / 2 * 11 + 3;
-        //filons du plus proche au plus lointain (filtre applique)
+        //gisements du plus proche au plus lointain (filtre applique)
         y = section(g, x, y, w, Component.translatable(k + "list"));
         double px = minecraft.player.getX(), pz = minecraft.player.getZ();
         List<fr.pioneers.world.geology.known.PacketKnownDeposits.Entry> list = new java.util.ArrayList<>();
@@ -277,22 +291,26 @@ public final class WorldMapScreen extends RoboticsScreen {
             }
         }
         list.sort(java.util.Comparator.comparingInt(e -> DepositLayer.distance(e, px, pz)));
-        int listTop = y, listBottom = height - 6, rowH = 14;
-        int maxScroll = Math.max(0, list.size() * rowH - (listBottom - listTop));
-        listScroll = Math.max(0, Math.min(maxScroll, listScroll));
+        int rowH = 14;
         if (list.isEmpty()) {
-            wrapped(g, Component.translatable("minimap.pioneers.deposits.filtered"), x, y + 2, 0.7F, D_DIM, w, 4);
-            return;
+            y += wrapped(g, Component.translatable("minimap.pioneers.deposits.filtered"), x, y + 2, 0.7F, D_DIM, w, 4) + 4;
         }
-        beginClip(g, x0 + 1, listTop, width, listBottom);
-        int ry = listTop - listScroll;
         for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : list) {
-            if (ry + rowH >= listTop && ry <= listBottom) {
-                depositRow(g, mx, my, x, ry, w, e, px, pz);
+            if (y >= top && y + 13 <= bottom) {
+                depositRow(g, mx, my, x, y, w, e, px, pz);
             }
-            ry += rowH;
+            y += rowH;
         }
         endClip(g);
+        depositsHeight = y + listScroll - top;
+        //barre de defilement
+        int view = bottom - top;
+        if (depositsHeight > view) {
+            int knob = Math.max(10, view * view / depositsHeight);
+            int ky = top + (view - knob) * listScroll / Math.max(1, depositsHeight - view);
+            g.fill(width - 3, top, width - 1, bottom, 0xFF182028);
+            g.fill(width - 3, ky, width - 1, ky + knob, 0xFF4A5A68);
+        }
     }
 
     private void depositRow(GuiGraphics g, int mx, int my, int x, int y, int w, fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e,
