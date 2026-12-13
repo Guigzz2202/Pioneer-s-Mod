@@ -29,8 +29,14 @@ public class HabitantEntity extends Villager {
 
     public static final String KEY = "pioneers_habitant";
 
+    /** Ancien (cheveux gris) : la seule donnee d'apparence envoyee au client ; le reste vient de l'UUID ({@link HabitantLook}). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> ELDER = net.minecraft.network.syncher.SynchedEntityData
+          .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
     private final HabitantData data = new HabitantData();
     private long nextNeeds;
+    @Nullable
+    private HabitantLook look;
 
     public HabitantEntity(EntityType<? extends HabitantEntity> type, Level level) {
         super(type, level);
@@ -42,6 +48,21 @@ public class HabitantEntity extends Villager {
 
     public HabitantData data() {
         return data;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(ELDER, false);
+    }
+
+    /** Apparence (tiree de l'UUID ; recalculee si l'habitant devient ancien). */
+    public HabitantLook look() {
+        boolean elder = entityData.get(ELDER);
+        if (look == null || (look.hairColor() == HabitantLook.GRAY || look.hairColor() == HabitantLook.WHITE) != elder) {
+            look = HabitantLook.of(getUUID(), elder);
+        }
+        return look;
     }
 
     public HabitantRole role() {
@@ -110,6 +131,10 @@ public class HabitantEntity extends Villager {
         data.needs[HabitantNeeds.Need.COMFORT.ordinal()] = HabitantNeeds.NEUTRAL;
         data.needs[HabitantNeeds.Need.WORK.ordinal()] = HabitantNeeds.work(hasJob,
               getVillagerData().getProfession() == VillagerProfession.NITWIT);
+        boolean elder = "elder".equals(ageStage());
+        if (entityData.get(ELDER) != elder) {
+            entityData.set(ELDER, elder);
+        }
     }
 
     /** Age affiche : enfant, adulte, ancien (60 jours de jeu et plus). */

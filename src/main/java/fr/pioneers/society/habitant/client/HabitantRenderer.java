@@ -1,35 +1,72 @@
 package fr.pioneers.society.habitant.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import fr.pioneers.Pioneers;
 import fr.pioneers.society.habitant.HabitantEntity;
+import fr.pioneers.society.habitant.HabitantLook;
+import fr.pioneers.society.habitant.HabitantRole;
 import fr.pioneers.society.village.client.VillageClient;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
-import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 1.1.0 (lot 1) : rendu de l'Habitant : peau du villageois vanilla, couches de biome et de metier ({@link VillagerProfessionLayer}),
- * marque du peuple, tete portee, objet en main ; meme echelle que le villageois (enfant a moitie).
+ * 1.1.0 (lot 1) : rendu de l'HABITANT par couches (le modele est dessine plusieurs fois, chaque couche avec sa texture et sa teinte) :
+ * peau (teinte de peau), yeux, tenue (linge, cuir, pantalon), vetement principal (teinte du role melee a celle du peuple), cheveux et
+ * sourcils, barbe (teinte des cheveux), puis les volumes de l'atlas : chapeaux et outils, chapeaux teints, cheveux et barbe en volume.
+ * Apparence : {@link HabitantLook} (UUID) ; tenue : role tire du metier ({@link HabitantRole}). Le rendu de base (une seule texture) est
+ * coupe ({@link #getRenderType} rend null) : tout passe par {@link Layers}.
  */
 public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<HabitantEntity>> {
 
-    private static final ResourceLocation SKIN = new ResourceLocation("textures/entity/villager/villager.png");
+    static final String DIR = "textures/entity/habitant/";
+    private static final ResourceLocation GEAR = Pioneers.rl(DIR + "gear.png");
+    private static final Map<String, ResourceLocation> TEX = new HashMap<>();
+    /** Couleur du vetement de chaque role (melee a 45 % a celle du peuple). */
+    private static final Map<HabitantRole, Integer> ROLE_TINT = Map.of(HabitantRole.FARMER, 0x54688C, HabitantRole.FISHER, 0xCEA63C,
+          HabitantRole.QUARRYMAN, 0x806852, HabitantRole.MERCHANT, 0x802C2C, HabitantRole.UNEMPLOYED, 0x9C8868);
+    /** Couleurs des trois peuples de villageois ({@code data/pioneers/peoples/*.json}). */
+    private static final Map<String, Integer> PEOPLE = Map.of("restorers", 0x2F4B8C, "bare_hands", 0x8C8A84, "peddlers", 0x4E8F7E);
 
     public HabitantRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new HabitantModel<>(ctx.bakeLayer(HabitantClient.LAYER)), 0.5F);
+        addLayer(new Layers(this));
         addLayer(new CustomHeadLayer<>(this, ctx.getModelSet(), ctx.getItemInHandRenderer()));
-        addLayer(new VillagerProfessionLayer<>(this, ctx.getResourceManager(), "villager"));
-        addLayer(new VillageClient.MarkLayer<>(this));
         addLayer(new ItemInHandLayer<>(this, ctx.getItemInHandRenderer()));
+    }
+
+    static ResourceLocation tex(String name) {
+        return TEX.computeIfAbsent(name, n -> Pioneers.rl(DIR + n + ".png"));
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull HabitantEntity e) {
-        return SKIN;
+        return tex("skin_" + (e.look().female() ? "f" : "m"));
+    }
+
+    @Override
+    protected @Nullable RenderType getRenderType(@NotNull HabitantEntity e, boolean visible, boolean ghost, boolean glowing) {
+        return null;
+    }
+
+    @Override
+    public void render(@NotNull HabitantEntity e, float yaw, float partial, @NotNull PoseStack pose, @NotNull MultiBufferSource buffers,
+          int light) {
+        getModel().slim(e.look().female());
+        super.render(e, yaw, partial, pose, buffers, light);
     }
 
     @Override
@@ -42,5 +79,115 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
             shadowRadius = 0.5F;
         }
         pose.scale(f, f, f);
+    }
+
+    static int mix(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return (r << 16) | (g << 8) | bl;
+    }
+
+    static int clothTint(HabitantEntity e, HabitantRole role) {
+        Integer people = PEOPLE.get(VillageClient.people(e.getId()));
+        int base = ROLE_TINT.getOrDefault(role, 0x9C8868);
+        return people == null ? base : mix(base, people, 0.45F);
+    }
+
+    /** Toutes les couches de l'Habitant, dans l'ordre. */
+    static final class Layers extends RenderLayer<HabitantEntity, HabitantModel<HabitantEntity>> {
+
+        private final Set<String> shown = new HashSet<>();
+
+        Layers(RenderLayerParent<HabitantEntity, HabitantModel<HabitantEntity>> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(@NotNull PoseStack pose, @NotNull MultiBufferSource buffers, int light, @NotNull HabitantEntity e, float limb,
+              float amount, float partial, float age, float yaw, float pitch) {
+            if (e.isInvisible()) {
+                return;
+            }
+            HabitantModel<HabitantEntity> m = getParentModel();
+            HabitantLook look = e.look();
+            HabitantRole role = e.isBaby() ? HabitantRole.UNEMPLOYED : e.role();
+            String sex = look.female() ? "f" : "m";
+            int overlay = LivingEntityRenderer.getOverlayCoords(e, 0F);
+            int hair = look.hairColor();
+            int cloth = clothTint(e, role);
+            m.body();
+            pass(m, pose, buffers, light, overlay, tex("skin_" + sex), HabitantLook.TONES[look.tone()]);
+            pass(m, pose, buffers, light, overlay, tex("eyes_" + sex + "_" + look.eyes()), 0xFFFFFF);
+            boolean skirt = look.female() && (role == HabitantRole.MERCHANT || role == HabitantRole.UNEMPLOYED);
+            pass(m, pose, buffers, light, overlay, tex("outfit_" + role.id() + (skirt ? "_f" : "") + "_detail"), 0xFFFFFF);
+            pass(m, pose, buffers, light, overlay, tex("outfit_" + role.id() + "_cloth"), cloth);
+            pass(m, pose, buffers, light, overlay, tex("hair_" + look.hair()), hair);
+            if (look.beard() != null) {
+                pass(m, pose, buffers, light, overlay, tex("beard_" + look.beard()), hair);
+            }
+            //volumes : non teints (paille, cuir, outils), teints du vetement (casquette, bob, feutre), teints des cheveux
+            if (!e.isBaby()) {
+                gearPass(m, pose, buffers, light, overlay, plain(role), 0xFFFFFF);
+                gearPass(m, pose, buffers, light, overlay, dyed(role), cloth);
+            }
+            shown.clear();
+            if (look.bun()) {
+                shown.add("bun");
+            }
+            if (look.braid()) {
+                shown.add("braid");
+            }
+            if (look.longHair()) {
+                shown.add("long_hair");
+            }
+            if (look.fullBeard()) {
+                shown.add("beard");
+            }
+            gearPass(m, pose, buffers, light, overlay, shown, hair);
+            m.body();
+        }
+
+        private static final Set<String> FARMER = Set.of("straw_crown", "straw_brim", "tool");
+        private static final Set<String> FISHER = Set.of("satchel");
+        private static final Set<String> QUARRY = Set.of("apron", "hammer_handle", "hammer_head");
+        private static final Set<String> MERCHANT = Set.of("satchel");
+        private static final Set<String> FISHER_HAT = Set.of("bucket_crown", "bucket_brim");
+        private static final Set<String> QUARRY_HAT = Set.of("cap_crown", "cap_visor");
+        private static final Set<String> MERCHANT_HAT = Set.of("felt_crown", "felt_brim");
+
+        private static Set<String> plain(HabitantRole role) {
+            return switch (role) {
+                case FARMER -> FARMER;
+                case FISHER -> FISHER;
+                case QUARRYMAN -> QUARRY;
+                case MERCHANT -> MERCHANT;
+                default -> Set.of();
+            };
+        }
+
+        private static Set<String> dyed(HabitantRole role) {
+            return switch (role) {
+                case FISHER -> FISHER_HAT;
+                case QUARRYMAN -> QUARRY_HAT;
+                case MERCHANT -> MERCHANT_HAT;
+                default -> Set.of();
+            };
+        }
+
+        private static void gearPass(HabitantModel<HabitantEntity> m, PoseStack pose, MultiBufferSource buffers, int light, int overlay,
+              Set<String> parts, int rgb) {
+            if (parts.isEmpty()) {
+                return;
+            }
+            m.gear(parts);
+            pass(m, pose, buffers, light, overlay, GEAR, rgb);
+        }
+
+        private static void pass(HabitantModel<HabitantEntity> m, PoseStack pose, MultiBufferSource buffers, int light, int overlay,
+              ResourceLocation tex, int rgb) {
+            m.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(tex)), light, overlay, ((rgb >> 16) & 255) / 255F,
+                  ((rgb >> 8) & 255) / 255F, (rgb & 255) / 255F, 1F);
+        }
     }
 }

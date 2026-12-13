@@ -180,6 +180,12 @@ public final class VillageClient {
         }
     }
 
+    /** 1.1.0 (lot 1) : peuple d'un villageois connu du client (rendu de l'Habitant), ou vide. */
+    public static String people(int entityId) {
+        String p = PEOPLE.get(entityId);
+        return p == null ? "" : p;
+    }
+
     static void clear() {
         PEOPLE.clear();
         VISIT.entity = -1;
