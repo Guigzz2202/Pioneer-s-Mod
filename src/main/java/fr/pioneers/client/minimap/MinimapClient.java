@@ -167,6 +167,7 @@ public final class MinimapClient {
         S.level = null;
         S.queue.clear();
         ClaimLayer.clear();
+        DepositLayer.clear();
         EntityMarkers.clear();
         ClanMapAccess.clear();
     }

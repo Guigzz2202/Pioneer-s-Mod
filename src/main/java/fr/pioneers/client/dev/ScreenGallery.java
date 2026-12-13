@@ -62,7 +62,12 @@ public final class ScreenGallery {
     private static boolean clicked;
 
     private static boolean item(String id) {
-        return id.startsWith("item:");
+        return id.startsWith("item:") || map(id);
+    }
+
+    /** 1.0.7 : {@code map:deposits} : carte plein ecran, onglet Filons, avec les filons proches connus. */
+    private static boolean map(String id) {
+        return id.startsWith("map:");
     }
 
     private ScreenGallery() {
@@ -123,7 +128,11 @@ public final class ScreenGallery {
             }
             case 2 -> {
                 cursorCorner(mc);
-                if (item(id)) {
+                if (map(id)) {
+                    fr.pioneers.client.minimap.MinimapConfig.set(fr.pioneers.client.minimap.MinimapConfig.MAP_ZOOM, 1);
+                    fr.pioneers.client.minimap.WorldMapScreen.depositsTab(true);
+                    mc.setScreen(new fr.pioneers.client.minimap.WorldMapScreen(null));
+                } else if (item(id)) {
                     clicked = false;
                     mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
                 } else {
@@ -229,6 +238,19 @@ public final class ScreenGallery {
     /** Pose le bloc (et la structure de son premier plan) ; vrai si c'est un multibloc. */
     private static boolean place(MinecraftServer server, Minecraft mc, String id) {
         ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+        if (map(id) && p != null) {
+            fr.pioneers.core.profile.PioneerProfile profile = fr.pioneers.core.profile.PioneerCap.find(p);
+            if (profile != null) {
+                profile.initiated = true;
+            }
+            java.util.List<fr.pioneers.world.geology.Deposits.Deposit> found = new java.util.ArrayList<>();
+            for (fr.pioneers.world.geology.Deposits.Nearest n : fr.pioneers.world.geology.Deposits.nearestTypes(p.serverLevel(), p.blockPosition(), 900,
+                  14, false)) {
+                found.add(n.deposit());
+            }
+            fr.pioneers.world.geology.known.KnownDeposits.discover(p, p.serverLevel(), found);
+            return false;
+        }
         if (item(id) && p != null) {
             String name = id.substring(5).replace(":scan", "");
             net.minecraft.world.item.Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Pioneers.MODID, name));

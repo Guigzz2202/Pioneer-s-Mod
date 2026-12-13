@@ -433,6 +433,22 @@ public final class PiNetwork {
               .decoder(fr.pioneers.world.geology.scanner.PacketDepositScan.Result::decode)
               .consumerMainThread(fr.pioneers.world.geology.scanner.PacketDepositScan.Result::handle)
               .add();
+        //1.0.7 : filons connus du joueur (liste de la dimension, demande a l'ouverture de la carte, oubli) ; ajoutes EN FIN
+        CHANNEL.messageBuilder(fr.pioneers.world.geology.known.PacketKnownDeposits.Sync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+              .encoder(fr.pioneers.world.geology.known.PacketKnownDeposits.Sync::encode)
+              .decoder(fr.pioneers.world.geology.known.PacketKnownDeposits.Sync::decode)
+              .consumerMainThread(fr.pioneers.world.geology.known.PacketKnownDeposits.Sync::handle)
+              .add();
+        CHANNEL.messageBuilder(fr.pioneers.world.geology.known.PacketKnownDeposits.Request.class, id++, NetworkDirection.PLAY_TO_SERVER)
+              .encoder(fr.pioneers.world.geology.known.PacketKnownDeposits.Request::encode)
+              .decoder(fr.pioneers.world.geology.known.PacketKnownDeposits.Request::decode)
+              .consumerMainThread(fr.pioneers.world.geology.known.PacketKnownDeposits.Request::handle)
+              .add();
+        CHANNEL.messageBuilder(fr.pioneers.world.geology.known.PacketKnownDeposits.Forget.class, id++, NetworkDirection.PLAY_TO_SERVER)
+              .encoder(fr.pioneers.world.geology.known.PacketKnownDeposits.Forget::encode)
+              .decoder(fr.pioneers.world.geology.known.PacketKnownDeposits.Forget::decode)
+              .consumerMainThread(fr.pioneers.world.geology.known.PacketKnownDeposits.Forget::handle)
+              .add();
     }
 
     public static void sendToServer(Object packet) {

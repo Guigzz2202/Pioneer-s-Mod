@@ -7,6 +7,8 @@ import fr.pioneers.world.geology.DepositType;
 import fr.pioneers.world.geology.DepositTypes;
 import fr.pioneers.world.geology.Deposits;
 import fr.pioneers.world.geology.ProspectorHammerItem;
+import fr.pioneers.world.geology.known.KnownDeposits;
+import fr.pioneers.world.geology.known.PacketKnownDeposits;
 import fr.pioneers.world.geology.scanner.DepositLocator;
 import fr.pioneers.world.geology.scanner.DepositScannerItem;
 import fr.pioneers.world.geology.scanner.PiScanners;
@@ -21,6 +23,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -163,6 +166,30 @@ public final class PatchP107GisementsTests {
                 Gt.check(found != null, id + " : trouve a moins de 2000 blocs");
             }
         }
+        h.succeed();
+    }
+
+    @GameTest(template = Gt.SMALL, batch = "pioneers_p107_filons", timeoutTicks = 60)
+    public static void p107_filons_connus(GameTestHelper h) {
+        Gt.Scope s = Gt.begin(h);
+        ServerPlayer p = s.player("gtfilon", "Prospecteur", new BlockPos(1, 2, 1));
+        ServerLevel level = s.level;
+        BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
+        List<Deposits.Nearest> near = Deposits.nearestTypes(level, at, 1024, 3, false);
+        Gt.check(near.size() >= 2, "deux filons a moins de 1 024 blocs");
+        Deposits.Deposit a = near.get(0).deposit(), b = near.get(1).deposit();
+        Gt.equal(2, KnownDeposits.discover(p, level, List.of(a, b, a)), "deux filons nouveaux (doublon ecarte)");
+        Gt.equal(0, KnownDeposits.discover(p, level, List.of(a)), "filon deja connu");
+        List<PacketKnownDeposits.Entry> entries = KnownDeposits.entries(p);
+        Gt.equal(2, entries.size(), "filons connus");
+        PacketKnownDeposits.Entry e = entries.get(0);
+        Gt.equal(a.type().id(), e.type(), "minerai du filon");
+        Gt.equal(a.reserve(), e.reserve(), "reserve du filon");
+        Gt.check(e.x0() <= near.get(0).x() && near.get(0).x() < e.x1() && e.z0() <= near.get(0).z() && near.get(0).z() < e.z1(), "etendue du filon");
+        KnownDeposits.forget(p, a.region());
+        Gt.check(!KnownDeposits.knows(p, a.region()) && KnownDeposits.knows(p, b.region()), "filon oublie");
+        KnownDeposits.forget(p, b.region());
+        s.done();
         h.succeed();
     }
 }

@@ -60,6 +60,10 @@ public final class MinimapConfig {
     // calques
     public static ForgeConfigSpec.BooleanValue L_CLAIMS, L_RAIL, L_STATIONS, L_SEA, L_ROADS, L_ROBOTICS, L_POINTS, L_WAYPOINTS, L_ENTITIES, L_PLAYERS,
           L_MATES, L_GRID;
+    /** 1.0.7 : filons connus (calque), filons epuises montres. */
+    public static ForgeConfigSpec.BooleanValue L_DEPOSITS, D_EXHAUSTED;
+    /** 1.0.7 : minerais masques sur les cartes (identifiants des gisements). */
+    public static ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> D_HIDDEN;
     // entites
     public static ForgeConfigSpec.BooleanValue E_HOSTILE, E_PASSIVE, E_ITEMS, E_VEHICLES, E_ROBOTS, E_NAMES, E_PLAYER_NAMES;
     public static ForgeConfigSpec.IntValue E_RADIUS, E_HEIGHT;
@@ -113,6 +117,12 @@ public final class MinimapConfig {
         L_PLAYERS = b.comment("Joueurs.").define("players", true);
         L_MATES = b.comment("Membres de ton clan hors de portee (position envoyee par le serveur toutes les 5 s).").define("mates", true);
         L_GRID = b.comment("Grille des chunks.").define("grid", false);
+        L_DEPOSITS = b.comment("Filons connus (trouves au marteau de prospecteur ou au scanner de gisements).").define("deposits", true);
+        b.pop();
+        b.push("deposits");
+        D_EXHAUSTED = b.comment("Filons epuises (en gris).").define("exhausted", true);
+        D_HIDDEN = b.comment("Minerais masques sur les cartes (identifiants des gisements, ex. pioneers:magnetite).")
+              .defineListAllowEmpty(java.util.List.of("hidden"), java.util.List::of, o -> o instanceof String);
         b.pop();
         b.push("entities");
         E_HOSTILE = b.define("hostile", true);

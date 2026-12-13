@@ -228,6 +228,8 @@ public final class DepositLocator {
                     level.getChunkSource().randomState());
         int dist = (int) Math.round(Math.sqrt(player.blockPosition().distSqr(new BlockPos(c.getX(), player.getBlockY(), c.getZ()))));
         level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
+        //le filon trouve rejoint les filons connus du joueur (carte et minimap)
+        fr.pioneers.world.geology.known.KnownDeposits.discover(player, level, java.util.List.of(best.deposit()));
         PacketDepositScan.send(player, new PacketDepositScan.Result(PacketDepositScan.FOUND, s.type.id(), 100, c.getX(), y, c.getZ(), dist, s.range));
     }
 

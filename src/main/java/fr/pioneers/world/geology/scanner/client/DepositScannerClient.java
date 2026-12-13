@@ -1,8 +1,5 @@
 package fr.pioneers.world.geology.scanner.client;
 
-import fr.pioneers.client.minimap.Icons;
-import fr.pioneers.client.minimap.Waypoint;
-import fr.pioneers.client.minimap.Waypoints;
 import fr.pioneers.core.Texts;
 import fr.pioneers.world.geology.DepositType;
 import fr.pioneers.world.geology.DepositTypes;
@@ -10,7 +7,6 @@ import fr.pioneers.world.geology.ProspectorHammerItem;
 import fr.pioneers.world.geology.scanner.PacketDepositScan;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -18,16 +14,14 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 1.0.7 : cote client du scanner de gisements : ouvre l'ecran ({@link DepositScannerScreen}) et recoit l'avancement et le resultat du
- * balayage. Un gisement trouve devient un point de la minimap (« Gisement : Magnetite », un seul par minerai et par dimension : le
- * balayage suivant le deplace) et une ligne du tchat. Le dernier etat reste affiche a la reouverture de l'ecran.
+ * balayage. Un gisement trouve rejoint les filons connus du joueur (serveur : J:world/geology/known/KnownDeposits ; calque « Filons » de la
+ * minimap et de la carte) et donne une ligne du tchat. Le dernier etat reste affiche a la reouverture de l'ecran.
  */
 public final class DepositScannerClient {
 
     private DepositScannerClient() {
     }
 
-    /** Icone « pioche » des points de la minimap. */
-    private static final int PICKAXE = Math.max(0, java.util.Arrays.asList(Icons.WAYPOINT).indexOf("pickaxe"));
     /** Balayage en cours (en attente du resultat) ; oublie sans nouvelles du serveur depuis 3 s (balayage abandonne). */
     private static boolean busy;
     private static long heard;
@@ -81,8 +75,7 @@ public final class DepositScannerClient {
                 String dir = ProspectorHammerItem.direction(mc.player.blockPosition(), r.x(), r.z());
                 status = Component.translatable("geology.pioneers.scanner.found", name, Texts.grouped(r.distance()),
                       Component.translatable("geology.pioneers.dir." + dir));
-                boolean marked = waypoint(r);
-                detail = Component.translatable(marked ? "geology.pioneers.scanner.at_marked" : "geology.pioneers.scanner.at", r.x(), r.y(), r.z());
+                detail = Component.translatable("geology.pioneers.scanner.at_marked", r.x(), r.y(), r.z());
                 statusColor = DepositScannerScreen.GREEN;
                 mc.player.displayClientMessage(Component.translatable("geology.pioneers.scanner.chat_found", name, Texts.grouped(r.distance()),
                       Component.translatable("geology.pioneers.dir." + dir), r.x(), r.y(), r.z()).withStyle(ChatFormatting.AQUA), false);
@@ -114,32 +107,6 @@ public final class DepositScannerClient {
                 statusColor = DepositScannerScreen.RED;
             }
         }
-    }
-
-    /** Point de la minimap du gisement trouve (remplace celui du meme minerai dans cette dimension) ; faux sans minimap ouverte. */
-    private static boolean waypoint(PacketDepositScan.Result r) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !Waypoints.ready()) {
-            return false;
-        }
-        DepositType type = type(r.type());
-        String dim = mc.level.dimension().location().toString();
-        String label = I18n.get("geology.pioneers.scanner.waypoint", I18n.get(type == null ? r.type().toString() : type.translationKey()));
-        int color = type == null ? 0xF2D45C : type.color() & 0xFFFFFF;
-        Waypoint w = new Waypoint(label, r.x(), r.y() + 1, r.z(), dim, color, PICKAXE);
-        Waypoint old = null;
-        for (Waypoint e : Waypoints.in(dim)) {
-            if (e.name.equals(label)) {
-                old = e;
-                break;
-            }
-        }
-        if (old != null) {
-            Waypoints.replace(old, w);
-        } else {
-            Waypoints.add(w);
-        }
-        return true;
     }
 
     @Nullable

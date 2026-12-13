@@ -73,6 +73,18 @@ public class ProspectorHammerItem extends PickaxeItem {
         for (Component line : report(server, pos, range, coordinates)) {
             player.displayClientMessage(line, false);
         }
+        //1.0.7 : les filons nommes rejoignent les filons connus du joueur (carte et minimap)
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            List<Deposits.Deposit> found = new ArrayList<>();
+            Deposits.Deposit here = Deposits.at(server, pos.getX() >> 4, pos.getZ() >> 4);
+            if (here != null) {
+                found.add(here);
+            }
+            for (Deposits.Nearest n : Deposits.nearestTypes(server, pos, range, here == null ? SHOWN : SHOWN - 1, true)) {
+                found.add(n.deposit());
+            }
+            fr.pioneers.world.geology.known.KnownDeposits.discover(sp, server, found);
+        }
         context.getItemInHand().hurtAndBreak(1, player, p -> p.broadcastBreakEvent(context.getHand()));
         player.getCooldowns().addCooldown(this, 20);
         BronzeEvents.award(server, pos, "prospect");

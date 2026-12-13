@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * 1.0.7 (Guillaume, 13/12/2026 : « un scanneur qui fonctionne un peu comme un /locate pour la veine que le joueur cherche, MK1 a 4, portee
  * 2000, 4000, 8000, 16000 blocs ») : scanner de gisements electrique. Clic droit : un ecran liste les gisements de la dimension ; un clic
  * sur l'un d'eux lance le balayage ({@link DepositLocator}, etale sur plusieurs ticks) qui rend le plus proche encore exploitable : ses
- * coordonnees, sa distance, sa direction, et un point sur la minimap. Chaque balayage coute {@link #scanCost()} FE ; recharge comme le set
+ * coordonnees, sa distance, sa direction ; il rejoint les filons connus de la carte. Chaque balayage coute {@link #scanCost()} FE ; recharge comme le set
  * Voltaique (buffer d'energie, etabli de modulation, chargeurs).
  */
 public class DepositScannerItem extends Item implements PoweredItem {
