@@ -1,7 +1,7 @@
 {
  "display": {
   "icon": {
-   "item": "pioneers:seismograph"
+   "item": "pioneers:deposit_scanner_mk1"
   },
   "title": {
    "translate": "advancements.pioneers.chemistry.seismic.title"

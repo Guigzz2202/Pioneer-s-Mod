@@ -36,22 +36,12 @@
  ],
  "fluid_results": [
   {
-   "fluid": "pioneers:gasoline",
-   "amount": 200
-  },
-  {
-   "fluid": "pioneers:diesel",
-   "amount": 150
+   "fluid": "pioneers:synthetic_crude",
+   "amount": 350
   },
   {
    "fluid": "minecraft:water",
    "amount": 250
-  }
- ],
- "gas_results": [
-  {
-   "gas": "pioneers:refinery_gas",
-   "amount": 80
   }
  ],
  "industrial": true,

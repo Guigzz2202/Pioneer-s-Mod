@@ -672,6 +672,14 @@ public final class PiRemaps {
     public static void onMissingWild(MissingMappingsEvent event) {
         for (var mapping : event.getMappings(ForgeRegistries.Keys.ITEMS, Pioneers.MODID)) {
             String path = mapping.getKey().getPath();
+            //1.0.7 : le sismographe est fusionne dans le scanner de gisements : un ancien sismographe devient un scanner MKI
+            if (path.equals("seismograph")) {
+                Item scanner = ForgeRegistries.ITEMS.getValue(Pioneers.rl("deposit_scanner_mk1"));
+                if (scanner != null && scanner != Items.AIR) {
+                    mapping.remap(scanner);
+                }
+                continue;
+            }
             String to = P107_WILD_ITEMS.get(path);
             Item item = to == null ? null : ForgeRegistries.ITEMS.getValue(new ResourceLocation(to));
             if (item != null && item != Items.AIR) {

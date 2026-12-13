@@ -146,9 +146,9 @@
       "pioneers:wrench",
       "pioneers:collier_pole",
       "pioneers:upgrade_kit_advanced",
-      "pioneers:seismograph"
+      "pioneers:deposit_scanner_mk1"
      ],
-     "text": "• §lShift + right-click, empty hand, on a controller§r (multiblock, firebox, drill, blast furnace): shows the blueprint; click again for the next variant, then to hide it.\n• §lWrench on a cable§r: the targeted side goes neutral → input → output → off.\n• §lWrench on a multiblock port§r: input ↔ output, nothing else: the port sorts each resource by itself (an open stack first, one tank per fluid, cooling first) and an output ejects to its neighbors on its own.\n• §lShift + right-click with the wrench§r on a mechanical part: speed, torque, network load.\n• §lUpgrade kit§r: right-click a placed machine or buffer, nothing is lost.\n• §lCollier pole§r on a pile: progress, leaks, yield.\n• §lSeismograph§r: fluid deposit under your feet or direction of the nearest.\n• §lComparator§r against a controller: a tank's fill level, or 15 while the machine runs.\n• §lShift + right-click with a pneumatic tool§r on a block holding compressed air: refill."
+     "text": "• §lShift + right-click, empty hand, on a controller§r (multiblock, firebox, drill, blast furnace): shows the blueprint; click again for the next variant, then to hide it.\n• §lWrench on a cable§r: the targeted side goes neutral → input → output → off.\n• §lWrench on a multiblock port§r: input ↔ output, nothing else: the port sorts each resource by itself (an open stack first, one tank per fluid, cooling first) and an output ejects to its neighbors on its own.\n• §lShift + right-click with the wrench§r on a mechanical part: speed, torque, network load.\n• §lUpgrade kit§r: right-click a placed machine or buffer, nothing is lost.\n• §lCollier pole§r on a pile: progress, leaks, yield.\n• §lDeposit scanner§r: the nearest deposit of the chosen ore or fluid, added to the map.\n• §lComparator§r against a controller: a tank's fill level, or 15 while the machine runs.\n• §lShift + right-click with a pneumatic tool§r on a block holding compressed air: refill."
     },
     {
      "section": "The pioneer",
@@ -1477,7 +1477,7 @@
       "pioneers:relay",
       "pioneers:circuit_mk1"
      ],
-     "text": "§6To do§r\n1. §lSilver§r: argentite from the drill (step 8), or silver dust from gold on the ore separator (shaking table), melted and cast.\n2. Later, the §lMKI Assembler§r (with chemistry) will make components in bulk, twice as many as a bench: relays (silver foil, primitive plastic), resistors (coke), vacuum tube circuits on an etched board (solder): 2 per recipe.\n\n§6Rule of thumb§r: the circuit opens the seismograph, the induction furnace and chemistry. The dynamo and the solid combustion generator are still enough; liquid combustion generators, the gas turbine and the energy buffer come with chemistry (page “How much each generator makes”).",
+     "text": "§6To do§r\n1. §lSilver§r: argentite from the drill (step 8), or silver dust from gold on the ore separator (shaking table), melted and cast.\n2. Later, the §lMKI Assembler§r (with chemistry) will make components in bulk, twice as many as a bench: relays (silver foil, primitive plastic), resistors (coke), vacuum tube circuits on an etched board (solder): 2 per recipe.\n\n§6Rule of thumb§r: the circuit opens the deposit scanner, the induction furnace and chemistry. The dynamo and the solid combustion generator are still enough; liquid combustion generators, the gas turbine and the energy buffer come with chemistry (page “How much each generator makes”).",
      "links": [
       {
        "chapter": "components",
@@ -1509,7 +1509,7 @@
     {
      "title": "Goal of this age",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:gasket",
       "pioneers:industrial_casing_advanced",
       "pioneers:distillation_column",
@@ -1520,8 +1520,8 @@
      "flow": [
       [
        {
-        "label": "Seismograph",
-        "item": "pioneers:seismograph"
+        "label": "Scanner",
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pumping",
@@ -1571,11 +1571,11 @@
     {
      "title": "Step 1: finding and pumping oil",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:offshore_platform"
      ],
-     "text": "§6To do§r\n1. Grid: §lseismograph§r (steel plates, spyglass, 2 vacuum tube circuits, copper coil). Use it in a desert or on the ocean: it finds oil and gas deposits.\n2. On land: a §lpumpjack§r on the deposit (multiblock only: Shift + right-click its controller for the blueprint). At sea: the free-form §loffshore platform§r, with its risers and production tubing.\n3. Pressure drops as you pump: inject water to raise it again.",
+     "text": "§6To do§r\n1. Assembler (components): §lMKI deposit scanner§r (2 steel plates, vacuum tube circuit, copper coil, spyglass). Choose oil or gas: it finds the nearest one (deserts, oceans) and adds it to the map's Fluids layer.\n2. On land: a §lpumpjack§r on the deposit (multiblock only: Shift + right-click its controller for the blueprint). At sea: the free-form §loffshore platform§r, with its risers and production tubing.\n3. Pressure drops as you pump: inject water to raise it again.",
      "links": [
       {
        "chapter": "chemistry",
@@ -1597,7 +1597,7 @@
       "pioneers:offshore_platform"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack"
      ]
     },
@@ -1637,7 +1637,7 @@
       "pioneers:industrial_cracker"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:distillation_column",
       "pioneers:industrial_cracker"
@@ -3493,7 +3493,7 @@
       "pioneers:drill_crown",
       "pioneers:drill_port"
      ],
-     "text": "The world is cut into 8×8-chunk regions; 7 in 10 hide a §6deposit§r of 3×3 to 5×5 chunks whose ore depends on the biome (mountains: iron and copper; deserts: copper, gold, hematite; jungles: zinc, gold; swamps: lead, zinc, coal; forests and plains: iron, tin, coal; cold: lead, tin; Nether: gold). Each holds a §lreserve§r of 16,000 to 180,000 ores depending on the metal (doubled in 1.0.4); colored §6outcrops§r on the surface give them away.\n\n§6Prospector’s hammer§r (right-click the ground): direction and distance of the nearest; on site, its ore and reserve.\n§6Steam drill§r (Guillaume's shape): itself in the middle of the front of a 3 × 3 base (7 §6bases§r, one a §lport§r: steam and output), the §6bronze drill string§r 4 blocks high in the center, a tower of §6derricks§r in a cross around it and the §6crown§r on top. One ore every 3 s for 24 mB/t of steam; the deposit runs out."
+     "text": "The world is cut into 8×8-chunk regions; 7 in 10 hide a §6deposit§r of 3×3 to 5×5 chunks whose ore mostly depends on the biome (mountains: iron and copper; deserts: copper, gold, hematite; jungles: zinc, gold; swamps: lead, zinc, coal; forests and plains: iron, tin, coal; cold: lead, tin; Nether: gold); since 1.0.7 every ore can also turn up elsewhere, more rarely. Each holds a §lreserve§r of 16,000 to 180,000 ores depending on the metal (doubled in 1.0.4); colored §6outcrops§r on the surface give them away.\n\n§6Prospector’s hammer§r (right-click the ground): on site, its ore and reserve; then the three nearest deposits with their ore, distance and direction (192 blocks in copper, up to 1,024 late game; coordinates from steel on). In the electric age, the §6deposit scanner§r (MKI to MKIV) finds the nearest deposit of the chosen ore within 2,000, 4,000, 8,000 or 16,000 blocks. Named or found deposits join the map: the §lDeposits§r layer, and in the full-screen map the Deposits tab (filter by ore, exhausted ones, list from nearest to farthest).\n§6Steam drill§r (Guillaume's shape): itself in the middle of the front of a 3 × 3 base (7 §6bases§r, one a §lport§r: steam and output), the §6bronze drill string§r 4 blocks high in the center, a tower of §6derricks§r in a cross around it and the §6crown§r on top. One ore every 3 s for 24 mB/t of steam; the deposit runs out."
     },
     {
      "section": "The Industrial Age",
@@ -5546,7 +5546,7 @@
       "pioneers:advanced_ore_separator",
       "pioneers:basic_chemical_reactor"
      ],
-     "text": "§lTitanium§r: 4 routes. JEI: “Process” page, §lR§r on the product. Each route, from the starting material to the product:\n• §lComplex route§r (MKII, 8 steps) — Kroll in a sealed retort (first route): crushing → fine grinding → magnetic sorting → chemical reaction → stripping → Kroll process → compacting → vacuum remelting. §6+§r the first titanium: the test that opens MKIII; §6−§r magnesium and chlorine, slow. First route: the test that opens the tier.\n• §lSimple route§r (MKIII, 3 steps) — Vacuum remelting of baled offcuts: compacting → vacuum remelting. §6+§r simple, chlorine-free; bales melt at 95% and twice as fast; §6−§r depends on offcuts and ruin scrap. Alongside: vacuum remelting (Titanium Ingot).\n• §lSimple route§r (MKIII, 4 steps) — Titanium slag and direct oxide electrolysis: crushing → magnetic sorting → melting → direct oxide electrolysis. §6+§r four steps, no chlorine or magnesium, more metal per ore than Kroll; §6−§r commercial (impure) titanium: not pure enough for the aluminide, nitinol or niobium-titanium.\n• §lVery complex route§r (MKIII, 10 steps) — Chlorinated slag in a fluidized bed, magnesium-chlorine loop: crushing → fine grinding → magnetic sorting → melting → fluidized bed chlorination → distillation → Kroll process → compacting → vacuum remelting. §6+§r twice as much titanium per ore, pig iron as a coproduct, magnesium and chlorine recycled; §6−§r argon, vacuum, fluidized bed. Alongside: electrolysis (Crude Magnesium).",
+     "text": "§lTitanium§r: 4 routes. JEI: “Process” page, §lR§r on the product. Each route, from the starting material to the product:\n• §lComplex route§r (MKII, 8 steps) — Kroll in a sealed retort (first route): crushing → fine grinding → magnetic sorting → chemical reaction → distillation → Kroll process → compacting → vacuum remelting. §6+§r the first titanium: the test that opens MKIII; §6−§r magnesium and chlorine, slow. First route: the test that opens the tier.\n• §lSimple route§r (MKIII, 3 steps) — Vacuum remelting of baled offcuts: compacting → vacuum remelting. §6+§r simple, chlorine-free; bales melt at 95% and twice as fast; §6−§r depends on offcuts and ruin scrap. Alongside: vacuum remelting (Titanium Ingot).\n• §lSimple route§r (MKIII, 4 steps) — Titanium slag and direct oxide electrolysis: crushing → magnetic sorting → melting → direct oxide electrolysis. §6+§r four steps, no chlorine or magnesium, more metal per ore than Kroll; §6−§r commercial (impure) titanium: not pure enough for the aluminide, nitinol or niobium-titanium.\n• §lVery complex route§r (MKIII, 10 steps) — Chlorinated slag in a fluidized bed, magnesium-chlorine loop: crushing → fine grinding → magnetic sorting → melting → fluidized bed chlorination → distillation → Kroll process → compacting → vacuum remelting. §6+§r twice as much titanium per ore, pig iron as a coproduct, magnesium and chlorine recycled; §6−§r argon, vacuum, fluidized bed. Alongside: electrolysis (Crude Magnesium).",
      "flow": [
       [
        {
@@ -8471,7 +8471,7 @@
       "pioneers:polypropylene_pellets",
       "pioneers:polystyrene_pellets"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lPolyethylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Natural Gas: membrane separation → steam cracking → polymerization.\n§lPolypropylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Natural Gas: gas compression → steam cracking → polymerization.\n§lPolystyrene Pellets§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Chemical Reactor MKI, from Natural Gas: gas compression → steam cracking → catalysis → polymerization.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lPolyethylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Natural Gas: membrane separation → steam cracking → polymerization.\n§lPolypropylene Pellets§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Heavy Crude Oil: selective distillation → steam cracking → polymerization.\n§lPolystyrene Pellets§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Chemical Reactor MKI, from Natural Gas: gas compression → steam cracking → catalysis → polymerization.",
      "flow": [
       [
        {
@@ -8497,11 +8497,12 @@
         "label": "Polypropylene Pellets"
        },
        {
-        "label": "Natural Gas"
+        "label": "Heavy Crude Oil",
+        "item": "pioneers:heavy_crude_oil_bucket"
        },
        {
-        "label": "gas compression",
-        "item": "pioneers:gas_condensate_bucket"
+        "label": "selective distillation",
+        "item": "pioneers:lpg_bucket"
        },
        {
         "label": "Propylene"
@@ -8814,7 +8815,7 @@
       "pioneers:creosote_bucket",
       "pioneers:diesel_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lBenzol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKII, 2 steps) — via Industrial Gas Separator, from Raw Oil: selective distillation → gas processing.\n§lBiodiesel§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Brine: membrane electrolysis → drying → chemical reaction.\n§lCreosote§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKI, 1 step) — via Coke Oven Battery, from : coking.\n§lDiesel§r (8 routes; 4 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKII, 3 steps) — via Compact Mixer MKI, from beef: extraction → hydrocracking → mixing.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lBenzol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKII, 2 steps) — via Industrial Gas Separator, from Raw Oil: selective distillation → gas processing.\n§lBiodiesel§r (1 route):\n• §lRoute§r (MKI, 3 steps) — via Compact Chemical Reactor MKI, from Brine: membrane electrolysis → drying → chemical reaction.\n§lCreosote§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Coal: pyrolysis → selective distillation.\n• §lRoute§r (MKI, 1 step) — via Coke Oven Battery, from : coking.\n§lDiesel§r (8 routes; 4 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKII, 1 step) — via Compact Distillery MKII, from Raw Oil: selective distillation.",
      "flow": [
       [
        {
@@ -8912,7 +8913,7 @@
       "pioneers:gasoline_bucket",
       "pioneers:high_octane_gasoline_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lEthanol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Sulcus Straw: mixing → selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Compact Fermenter MKI, from Pear Sapling: forestry → fermentation.\n§lFuel Oil§r (7 routes; 3 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Industrial Cracker, from Fish Oil: steam cracking.\n§lGasoline§r (3 routes):\n• §lRoute§r (MKI, 3 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Heavy Crude Oil: selective distillation → catalytic cracking.\n§lHigh-Octane Gasoline§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing → mixing.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lEthanol§r (3 routes):\n• §lRoute§r (MKI, 2 steps) — via Compact Distillery MKI, from Sulcus Straw: mixing → selective distillation.\n• §lRoute§r (MKI, 2 steps) — via Compact Fermenter MKI, from Pear Sapling: forestry → fermentation.\n§lFuel Oil§r (7 routes; 3 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Industrial Cracker, from Fish Oil: steam cracking.\n§lGasoline§r (2 routes):\n• §lRoute§r (MKI, 3 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing.\n• §lRoute§r (MKI, 2 steps) — via Industrial Cracker, from Heavy Crude Oil: selective distillation → catalytic cracking.\n§lHigh-Octane Gasoline§r (1 route):\n• §lRoute§r (MKI, 4 steps) — via Compact Mixer MKI, from Natural Gas: gas compression → catalytic reforming → mixing → mixing.",
      "flow": [
       [
        {
@@ -9016,7 +9017,7 @@
       "pioneers:light_oil_bucket",
       "pioneers:lpg_bucket"
      ],
-     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lHydrolox§r (1 route):\n• §lRoute§r (MKIII, 3 steps) — via Compact Propellant Plant MKIII, from water: electrolysis → chilling → propellant blending.\n§lKerosene§r (4 routes):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.\n§lLight Oil§r (2 routes):\n• §lRoute§r (MKII, 1 step) — via Compact Distillery MKII, from Raw Oil: selective distillation.\n• §lRoute§r (MKII, 1 step) — via Distillation Column, from Raw Oil: distillation.\n§lLiquefied Petroleum Gas§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.",
+     "text": "One row per material (its first route); every route is in JEI (“Process” page, §lR§r on the product).\n§lHydrolox§r (1 route):\n• §lRoute§r (MKIII, 3 steps) — via Compact Propellant Plant MKIII, from water: electrolysis → chilling → propellant blending.\n§lKerosene§r (3 routes):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.\n§lLight Oil§r (2 routes):\n• §lRoute§r (MKII, 1 step) — via Compact Distillery MKII, from Raw Oil: selective distillation.\n• §lRoute§r (MKII, 1 step) — via Distillation Column, from Raw Oil: distillation.\n§lLiquefied Petroleum Gas§r (5 routes; 1 more routes in JEI):\n• §lRoute§r (MKI, 1 step) — via Compact Distillery MKI, from Heavy Crude Oil: selective distillation.\n• §lRoute§r (MKI, 1 step) — via Distillation Column, from Heavy Crude Oil: atmospheric distillation.",
      "flow": [
       [
        {
@@ -9964,7 +9965,7 @@
      "items": [
       "pioneers:distillation_column"
      ],
-     "text": "The §ldistillation column§r (multiblock only, formerly the atmospheric column: each fraction leaves through the port tier at its height) distills crude oils and takes over the §6rectification§r of the former tower (alcohols, benzol, tar, liquid air), §lvacuum distillation§r (residues → vacuum gas oil, base oils, paraffin) and the §lstripping§r of the former stripping column (sour gas and water, Girdler heavy water, spirits from the still). A compact stripping column already placed becomes the column's controller (its contents do not follow).\n§6Processes§r\n• §lAtmospheric distillation§r (own recipes): 8 recipes\n• §lRectification§r (former distillation tower; multiblock only): 8 recipes\n• §lVacuum distillation§r (former vacuum column; multiblock only): 8 recipes\n• §lStripping§r (former stripping column): 12 recipes\n§6Same inputs§r: bitumen, heavy crude oil, raw oil, synthetic crude, coal tar, crude titanium tetrachloride. The machine's own recipe (otherwise the most complete one) goes first; for the other one, lock it in the §lRecipes§r tab.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age."
+     "text": "The §ldistillation column§r (multiblock only, formerly the atmospheric column: each fraction leaves through the port tier at its height) distills crude oils and takes over the §6rectification§r of the former tower (alcohols, benzol, tar, liquid air), §lvacuum distillation§r (residues → vacuum gas oil, base oils, paraffin) and the §lstripping§r of the former stripping column (sour gas and water, Girdler heavy water, spirits from the still). A compact stripping column already placed becomes the column's controller (its contents do not follow).\n§6Processes§r\n• §lAtmospheric distillation§r (own recipes): 7 recipes\n• §lRectification§r (former distillation tower; multiblock only): 8 recipes\n• §lVacuum distillation§r (former vacuum column; multiblock only): 4 recipes\n• §lStripping§r (former stripping column): 11 recipes\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age."
     },
     {
      "section": "Generic machines",
@@ -10746,7 +10747,7 @@
       "pioneers:basic_assembler",
       "pioneers:industrial_assembler"
      ],
-     "text": "The §lAssembler§r builds parts and components. It takes over §6all§r the recipes of the former component assembler (frames, motors, bearings, pumps, circuits, computers, at the same tiers), the logistics parts bench copies of the former logistics assembler (rockets, spaceport, rail, harbors, robotics) and the §larc welding§r of the former welder (tanks, hulls, welded tubes, casings, under argon from MKII). Nine inputs, two outputs, one fluid and one gas tank.\n§6Processes§r\n• §lAssembly§r (own recipes): 16 recipes\n• §lComponents§r (former component assembler): 195 recipes\n• §lLogistics parts§r (former logistics assembler): no recipe (its copies duplicated other machines)\n• §lArc welding§r (former arc welder): 15 recipes\n§6Same inputs§r: steel plates (armor or welded beam), steel plates, rods and screws (wrench or welded frame). The machine's own recipe (otherwise the most complete one) goes first; for the other one, lock it in the §lRecipes§r tab.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age.",
+     "text": "The §lAssembler§r builds parts and components. It takes over §6all§r the recipes of the former component assembler (frames, motors, bearings, pumps, circuits, computers, at the same tiers), the logistics parts bench copies of the former logistics assembler (rockets, spaceport, rail, harbors, robotics) and the §larc welding§r of the former welder (tanks, hulls, welded tubes, casings, under argon from MKII). Nine inputs, two outputs, one fluid and one gas tank.\n§6Processes§r\n• §lAssembly§r (own recipes): 16 recipes\n• §lComponents§r (former component assembler): 199 recipes\n• §lLogistics parts§r (former logistics assembler): no recipe (its copies duplicated other machines)\n• §lArc welding§r (former arc welder): 15 recipes\n§6Same inputs§r: steel plates (armor or welded beam), steel plates, rods and screws (wrench or welded frame). The machine's own recipe (otherwise the most complete one) goes first; for the other one, lock it in the §lRecipes§r tab.\nJEI: one page per machine, steam and mechanical recipes included; each recipe's watermark gives its age.",
      "flow": [
       [
        {
@@ -14288,12 +14289,12 @@
     {
      "title": "Finding oil",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:tar_sand",
       "pioneers:oil_seep",
       "pioneers:raw_oil_bucket"
      ],
-     "text": "Oil and gas fields lie only under §ldeserts§r and §loceans§r; brine, anywhere. They are both §lreal§r and §lvirtual§r: above the field, the desert hides §6oil pools§r rimmed with §6tar sand§r, and the ocean floor §6seeps§r; below, a reserve of millions of mB that only wells can reach.\n\nThe §6seismograph§r (right-click) listens to the ground: under your feet it gives the field, its reserve and its pressure; otherwise the direction and distance of the nearest one (160 blocks). Tar sand, washed with steam in the §6centrifuge (decanting)§r, gives §lbitumen§r."
+     "text": "Oil and gas fields lie only under §ldeserts§r and §loceans§r; brine, anywhere. They are both §lreal§r and §lvirtual§r: above the field, the desert hides §6oil pools§r rimmed with §6tar sand§r, and the ocean floor §6seeps§r; below, a reserve of millions of mB that only wells can reach.\n\nThe §6deposit scanner§r (right-click, from MKI) also finds fluid deposits: choose oil, gas or brine; it gives the nearest one (up to 2,000 blocks at MKI) and adds it to the map's §lFluids§r layer (reserve and pressure on hover). Tar sand, washed with steam in the §6centrifuge (decanting)§r, gives §lbitumen§r."
     },
     {
      "title": "Wells and pressure",
@@ -14306,7 +14307,7 @@
       [
        {
         "label": "Find",
-        "item": "pioneers:seismograph"
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pump",

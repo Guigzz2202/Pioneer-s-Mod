@@ -1,0 +1,31 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "gas_separator",
+ "family": "gas_processing_plant",
+ "tier": 0,
+ "time": 160,
+ "gases": [
+  {
+   "gas": "pioneers:cracked_gas",
+   "amount": 1000
+  }
+ ],
+ "gas_results": [
+  {
+   "gas": "pioneers:ethylene",
+   "amount": 450
+  },
+  {
+   "gas": "pioneers:propylene",
+   "amount": 250
+  },
+  {
+   "gas": "pioneers:butadiene",
+   "amount": 100
+  },
+  {
+   "gas": "pioneers:refinery_gas",
+   "amount": 200
+  }
+ ]
+}

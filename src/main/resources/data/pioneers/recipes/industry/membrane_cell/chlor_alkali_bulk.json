@@ -10,21 +10,11 @@
    "amount": 4000
   }
  ],
- "results": [
-  {
-   "item": "pioneers:salt",
-   "count": 1,
-   "chance": 0.5
-  }
- ],
+ "results": [],
  "fluid_results": [
   {
    "fluid": "pioneers:caustic_soda",
    "amount": 2000
-  },
-  {
-   "fluid": "minecraft:water",
-   "amount": 1000
   }
  ],
  "gas_results": [

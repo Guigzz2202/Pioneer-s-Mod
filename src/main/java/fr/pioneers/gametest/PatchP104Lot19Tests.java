@@ -143,9 +143,10 @@ public final class PatchP104Lot19Tests {
                 Gt.check(!ir.industrialOnly(), ir.getId() + " : faisable en compacte");
             }
         }
-        Gt.check(n >= 100, "distillerie : " + n + " recettes (une par fraction de la colonne)");
-        IndustrialRecipe col = recipe(h, "industry/distillation_column/distill_raw_oil");
-        IndustrialRecipe d = recipe(h, "distillery/distill_raw_oil_naphtha");
+        //1.0.7 : moins de voies a la colonne (distillation sous vide en deuxieme etape, brut a la tour : T:balance/byproducts.py)
+        Gt.check(n >= 90, "distillerie : " + n + " recettes (une par fraction de la colonne)");
+        IndustrialRecipe col = recipe(h, "industry/distillation_column/distill_desalted_crude");
+        IndustrialRecipe d = recipe(h, "distillery/distill_desalted_crude_naphtha");
         Gt.check(d.time() > col.time(), "distillerie plus lente que la colonne");
         Gt.equal(col.fluids().get(0).amount(), d.fluids().get(0).amount(), "memes entrees que la colonne");
         Gt.check(d.fluidResults().get(0).getAmount() <= col.fluidResults().get(1).getAmount(), "pas plus de naphta que la colonne");
@@ -155,7 +156,7 @@ public final class PatchP104Lot19Tests {
     @GameTest(template = Gt.SMALL, batch = "pioneers_p104_19_distillery_run", timeoutTicks = 1200)
     public static void p104_19_distillerie_tire_le_naphta(GameTestHelper h) {
         Gt.begin(h);
-        IndustrialRecipe r = recipe(h, "distillery/distill_raw_oil_naphtha");
+        IndustrialRecipe r = recipe(h, "distillery/distill_desalted_crude_naphtha");
         Block block = Gt.compact(IndustryMachine.DISTILLERY, CableTier.BASIC);
         BlockState st = block.defaultBlockState();
         if (st.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {

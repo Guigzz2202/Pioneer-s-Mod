@@ -11,6 +11,36 @@
  "fallback": 1,
  "biomes": [
   {
+   "biomes": "#minecraft:is_taiga",
+   "weight": 3
+  },
+  {
+   "biomes": "#forge:is_snowy",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_hill",
+   "weight": 3
+  },
+  {
+   "biomes": "#forge:is_mountain",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_forest",
+   "weight": 2
+  },
+  {
+   "biomes": "#forge:is_plains",
+   "weight": 1
+  }
+ ],
+ "legacy_biomes": [
+  {
    "biomes": "#forge:is_snowy",
    "weight": 2
   },
@@ -18,5 +48,6 @@
    "biomes": "#minecraft:is_mountain",
    "weight": 1
   }
- ]
+ ],
+ "anywhere": 1
 }

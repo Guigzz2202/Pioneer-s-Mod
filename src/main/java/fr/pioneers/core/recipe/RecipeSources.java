@@ -111,6 +111,121 @@ public final class RecipeSources {
         return side.lists.computeIfAbsent(source, s -> build(level, s));
     }
 
+    /** 1.0.7 : decision « selecteur utile » par source (liste de recettes de la decision : recalculee quand la liste change). */
+    private static final Map<String, Object[]> NEEDED = new HashMap<>();
+
+    /**
+     * 1.0.7 (Guillaume, 13/12/2026 : « les machines qui n'ont pas besoin du selecteur de recette le retirent de l'interface (par exemple la
+     * colonne de distillation car chaque recette est unique) ») : le selecteur ne sert que si les entrees d'une recette suffisent aussi a une
+     * autre (alors on choisit, et le verrou filtre les entrees). Une machine a une seule recette, ou dont chaque recette se reconnait a ses
+     * entrees ({@link #sharedInput}), n'a ni selecteur, ni case « Recette », ni onglet Recettes, et un ancien verrou est efface.
+     */
+    public static synchronized boolean selectorNeeded(Level level, String source) {
+        List<RecipeChoice> list = choices(level, source);
+        String key = (level.isClientSide ? "c:" : "s:") + source;
+        Object[] cached = NEEDED.get(key);
+        if (cached != null && cached[0] == list) {
+            return (Boolean) cached[1];
+        }
+        boolean needed = sharedInput(list) != null;
+        NEEDED.put(key, new Object[]{list, needed});
+        return needed;
+    }
+
+    /**
+     * 1.0.7 : releve du GameTest : la premiere paire de recettes ambigue de la source (« A dans B » : chaque entree de A est aussi une entree
+     * de B, donc les entrees de B rendent A complete aussi), ou null : chaque recette se reconnait a ses entrees.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static String sharedInput(Level level, String source) {
+        return sharedInput(choices(level, source));
+    }
+
+    /**
+     * Une recette A est « dans » une recette B quand chacune de ses entrees (objet, liquide, gaz, donnees ; un tag compte pour tout son
+     * contenu ; l'outil compte : il choisit la forme) peut etre prise parmi les entrees de B : en donnant a la machine les entrees de B, A est
+     * complete aussi. Exemples : distillerie compacte (une recette par fraction du meme petrole : ambigue, selecteur garde) ; colonne de
+     * distillation (petrole + eau, naphta + eau : l'eau commune ne suffit pas, chaque recette a son produit de depart : pas de selecteur).
+     */
+    @org.jetbrains.annotations.Nullable
+    private static String sharedInput(List<RecipeChoice> list) {
+        if (list.size() <= 1) {
+            return null;
+        }
+        List<List<java.util.Set<Object>>> all = new ArrayList<>(list.size());
+        Map<Object, List<Integer>> users = new HashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            List<java.util.Set<Object>> ins = inputs(list.get(i));
+            all.add(ins);
+            java.util.Set<Object> union = new java.util.HashSet<>();
+            ins.forEach(union::addAll);
+            for (Object k : union) {
+                users.computeIfAbsent(k, x -> new ArrayList<>()).add(i);
+            }
+        }
+        for (int a = 0; a < all.size(); a++) {
+            List<java.util.Set<Object>> ins = all.get(a);
+            if (ins.isEmpty()) {
+                continue;
+            }
+            //candidats : les recettes qui ont une entree de la premiere sorte de A
+            java.util.Set<Integer> candidates = new java.util.HashSet<>();
+            for (Object k : ins.get(0)) {
+                candidates.addAll(users.getOrDefault(k, List.of()));
+            }
+            candidates.remove(a);
+            for (int b : candidates) {
+                java.util.Set<Object> other = new java.util.HashSet<>();
+                all.get(b).forEach(other::addAll);
+                boolean inside = true;
+                for (java.util.Set<Object> alt : ins) {
+                    if (java.util.Collections.disjoint(alt, other)) {
+                        inside = false;
+                        break;
+                    }
+                }
+                if (inside) {
+                    return list.get(a).id() + " dans " + list.get(b).id();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Entrees d'une recette : pour chacune, l'ensemble de ce qui la satisfait (objets, liquides du tag, nom du gaz, sorte de donnees). */
+    private static List<java.util.Set<Object>> inputs(RecipeChoice c) {
+        List<java.util.Set<Object>> out = new ArrayList<>();
+        for (BenchRecipe.Counted in : c.items()) {
+            java.util.Set<Object> alt = new java.util.HashSet<>();
+            for (ItemStack st : in.ingredient().getItems()) {
+                if (!st.isEmpty()) {
+                    alt.add(st.getItem());
+                }
+            }
+            if (!alt.isEmpty()) {
+                out.add(alt);
+            }
+        }
+        for (IndustrialRecipe.FluidIn in : c.fluids()) {
+            java.util.Set<Object> alt = new java.util.HashSet<>();
+            if (in.fluid() != null) {
+                alt.add(in.fluid());
+            } else if (in.tag() != null) {
+                net.minecraft.core.registries.BuiltInRegistries.FLUID.getTag(in.tag()).ifPresent(set -> set.forEach(h -> alt.add(h.value())));
+            }
+            if (!alt.isEmpty()) {
+                out.add(alt);
+            }
+        }
+        for (IndustrialRecipe.GasAmount in : c.gases()) {
+            out.add(java.util.Set.of("gaz:" + in.gas()));
+        }
+        for (fr.pioneers.api.data.DataStack in : c.data()) {
+            out.add(java.util.Set.of(in.getType()));
+        }
+        return out;
+    }
+
     private static List<RecipeChoice> build(Level level, String source) {
         List<RecipeChoice> out = new ArrayList<>();
         if (source.startsWith("mechanical:")) {

@@ -56,6 +56,15 @@ public interface RecipeLockable {
         return level == null ? List.of() : RecipeSources.choices(level, recipeSource());
     }
 
+    /**
+     * 1.0.7 : le selecteur sert-il a cette machine ({@link RecipeSources#selectorNeeded}) ? Non : chaque recette se reconnait a ses entrees ;
+     * l'interface n'a ni case « Recette » ni onglet Recettes.
+     */
+    default boolean selectorNeeded() {
+        Level level = recipeLevel();
+        return level != null && RecipeSources.selectorNeeded(level, recipeSource());
+    }
+
     @Nullable
     default ResourceLocation lockedRecipe() {
         return recipeLock().id();
@@ -114,11 +123,15 @@ public interface RecipeLockable {
      * machine revient a sa regle sans verrou au lieu d'afficher « recette introuvable ». Vrai si le verrou a ete efface.
      */
     default boolean dropMissingLock() {
-        if (!recipeLock().isSet() || lockedChoice() != null) {
+        if (!recipeLock().isSet()) {
             return false;
         }
         if (recipeChoices().isEmpty()) {
             return false;                                                 // recettes pas encore chargees : rien a juger
+        }
+        //1.0.7 : machine sans selecteur (chaque recette se reconnait a ses entrees) : un verrou d'avant est efface (plus rien pour le retirer)
+        if (lockedChoice() != null && selectorNeeded()) {
+            return false;
         }
         recipeLock().set(null);
         recipeLockChanged();

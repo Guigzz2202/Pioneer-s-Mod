@@ -1,5 +1,6 @@
 package fr.pioneers.farm.ui;
 
+import fr.pioneers.api.machine.SlotGrid;
 import fr.pioneers.api.machine.StandardLayout;
 import fr.pioneers.api.machine.StandardLayout.Part;
 import fr.pioneers.api.machine.StandardLayout.Rect;
@@ -281,26 +282,24 @@ public final class FarmLayout {
 
         /** Sorties en grille (au plus {@code cols} colonnes). */
         public Builder outputs(int[] indices, int cols, String... tips) {
-            int c = Math.max(1, Math.min(cols, indices.length));
-            int rows = (indices.length + c - 1) / c;
-            int y0 = TOP + (GAUGE_H - rows * SLOT) / 2 + 1;
+            //1.0.7 : grille equilibree (SlotGrid), rangee courte centree
+            List<int[]> at = SlotGrid.place(indices.length, cols, StandardLayout.GRID_ROWS, x, TOP, GAUGE_H, SLOT);
             for (int i = 0; i < indices.length; i++) {
                 String tip = i < tips.length ? tips[i] : "gui.pioneers.farm.slot.out";
-                slots.add(new SlotSpec(indices[i], Role.OUT, x + 1 + (i % c) * SLOT, y0 + (i / c) * SLOT, tip));
+                slots.add(new SlotSpec(indices[i], Role.OUT, at.get(i)[0], at.get(i)[1], tip));
             }
-            x += c * SLOT + 6;
+            x += SlotGrid.width(indices.length, cols, StandardLayout.GRID_ROWS) + 6;
             return this;
         }
 
         private Builder grid(int[] indices, int cols, Role role, String tip, int step, int after) {
-            int c = Math.max(1, Math.min(cols, indices.length));
-            int rows = (indices.length + c - 1) / c;
-            int height = rows * step - (step - SLOT);
-            int y0 = TOP + (GAUGE_H - height) / 2 + 1;
+            //1.0.7 : grille equilibree (SlotGrid : 4 ingredients = 2 x 2, 5 = 3 + 2 centrees) ; cases de cuisson : 2 rangees au plus (barre dessous)
+            int maxRows = step > SLOT ? Math.max(1, (GAUGE_H + step - SLOT) / step) : StandardLayout.GRID_ROWS;
+            List<int[]> at = SlotGrid.place(indices.length, cols, maxRows, x, TOP, GAUGE_H, step);
             for (int i = 0; i < indices.length; i++) {
-                slots.add(new SlotSpec(indices[i], role, x + 1 + (i % c) * SLOT, y0 + (i / c) * step, tip));
+                slots.add(new SlotSpec(indices[i], role, at.get(i)[0], at.get(i)[1], tip));
             }
-            x += c * SLOT + after;
+            x += SlotGrid.width(indices.length, cols, maxRows) + after;
             return this;
         }
 

@@ -146,9 +146,9 @@
       "pioneers:wrench",
       "pioneers:collier_pole",
       "pioneers:upgrade_kit_advanced",
-      "pioneers:seismograph"
+      "pioneers:deposit_scanner_mk1"
      ],
-     "text": "• §lMaj + clic droit, main vide, sur un contrôleur§r (multibloc, foyer, foreuse, haut fourneau) : affiche le plan ; recliquez pour la variante suivante, puis pour le masquer.\n• §lClé sur un câble§r : la face visée passe neutre → entrée → sortie → coupée.\n• §lClé sur un port de multibloc§r : entrée ↔ sortie, c'est tout : le port range seul chaque ressource (une pile entamée d'abord, un réservoir par fluide, refroidissement d'abord) et une sortie éjecte d'elle-même vers les voisins.\n• §lMaj + clic droit à la clé§r sur une pièce mécanique : vitesse, couple, charge du réseau.\n• §lKit d'amélioration§r : clic droit sur une machine ou un buffer posé, rien n'est perdu.\n• §lPerche de charbonnier§r sur une meule : avancement, fuites, rendement.\n• §lSismographe§r : gisement fluide sous vos pieds ou direction du plus proche.\n• §lComparateur§r contre un contrôleur : remplissage d'une cuve, ou 15 quand la machine tourne.\n• §lMaj + clic droit avec un outil pneumatique§r sur un bloc qui contient de l'air comprimé : recharge."
+     "text": "• §lMaj + clic droit, main vide, sur un contrôleur§r (multibloc, foyer, foreuse, haut fourneau) : affiche le plan ; recliquez pour la variante suivante, puis pour le masquer.\n• §lClé sur un câble§r : la face visée passe neutre → entrée → sortie → coupée.\n• §lClé sur un port de multibloc§r : entrée ↔ sortie, c'est tout : le port range seul chaque ressource (une pile entamée d'abord, un réservoir par fluide, refroidissement d'abord) et une sortie éjecte d'elle-même vers les voisins.\n• §lMaj + clic droit à la clé§r sur une pièce mécanique : vitesse, couple, charge du réseau.\n• §lKit d'amélioration§r : clic droit sur une machine ou un buffer posé, rien n'est perdu.\n• §lPerche de charbonnier§r sur une meule : avancement, fuites, rendement.\n• §lScanner de gisements§r : le gisement le plus proche du minerai ou du fluide choisi, ajouté à la carte.\n• §lComparateur§r contre un contrôleur : remplissage d'une cuve, ou 15 quand la machine tourne.\n• §lMaj + clic droit avec un outil pneumatique§r sur un bloc qui contient de l'air comprimé : recharge."
     },
     {
      "section": "Le pionnier",
@@ -1477,7 +1477,7 @@
       "pioneers:relay",
       "pioneers:circuit_mk1"
      ],
-     "text": "§6À faire§r\n1. L'§largent§r : l'argentite de la foreuse (étape 8), ou la poudre d'argent de l'or au séparateur de minerai (table à secousses), fondue et coulée.\n2. Plus tard, l'§lAssembleur MKI§r (avec la chimie) fera les composants en série, deux fois plus qu'à l'établi : relais (feuille d'argent, plastique primitif), résistances (coke), circuits à tubes sur carte gravée (soudure) : 2 par recette.\n\n§6Repère§r : le circuit ouvre le sismographe, le four à induction et la chimie. La dynamo et le générateur à combustion solide suffisent encore ; les générateurs à combustion liquide, la turbine à gaz et le buffer d'énergie viennent avec la chimie (page « Combien produit chaque générateur »).",
+     "text": "§6À faire§r\n1. L'§largent§r : l'argentite de la foreuse (étape 8), ou la poudre d'argent de l'or au séparateur de minerai (table à secousses), fondue et coulée.\n2. Plus tard, l'§lAssembleur MKI§r (avec la chimie) fera les composants en série, deux fois plus qu'à l'établi : relais (feuille d'argent, plastique primitif), résistances (coke), circuits à tubes sur carte gravée (soudure) : 2 par recette.\n\n§6Repère§r : le circuit ouvre le scanner de gisements, le four à induction et la chimie. La dynamo et le générateur à combustion solide suffisent encore ; les générateurs à combustion liquide, la turbine à gaz et le buffer d'énergie viennent avec la chimie (page « Combien produit chaque générateur »).",
      "links": [
       {
        "chapter": "components",
@@ -1509,7 +1509,7 @@
     {
      "title": "Objectif de l'âge",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:gasket",
       "pioneers:industrial_casing_advanced",
       "pioneers:distillation_column",
@@ -1520,8 +1520,8 @@
      "flow": [
       [
        {
-        "label": "Sismographe",
-        "item": "pioneers:seismograph"
+        "label": "Scanner",
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pompage",
@@ -1571,11 +1571,11 @@
     {
      "title": "Étape 1 : trouver et pomper le pétrole",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:offshore_platform"
      ],
-     "text": "§6À faire§r\n1. Grille : §lsismographe§r (plaques d'acier, longue-vue, 2 circuits à tubes, bobine de cuivre). Utilisez-le dans un désert ou sur l'océan : il trouve les gisements de pétrole et de gaz.\n2. Sur terre : un §lchevalet de pompage§r sur le gisement (multibloc seul : Maj + clic droit sur son contrôleur pour le plan). En mer : la §lplate-forme offshore§r, de forme libre, avec ses colonnes et ses tubes de production.\n3. La pression baisse en pompant : injectez de l'eau pour la remonter.",
+     "text": "§6À faire§r\n1. Assembleur (composants) : §lscanner de gisements MKI§r (2 plaques d'acier, circuit à tubes, bobine de cuivre, longue-vue). Choisissez le pétrole ou le gaz : il trouve le plus proche (déserts, océans) et l'ajoute au calque Fluides de la carte.\n2. Sur terre : un §lchevalet de pompage§r sur le gisement (multibloc seul : Maj + clic droit sur son contrôleur pour le plan). En mer : la §lplate-forme offshore§r, de forme libre, avec ses colonnes et ses tubes de production.\n3. La pression baisse en pompant : injectez de l'eau pour la remonter.",
      "links": [
       {
        "chapter": "chemistry",
@@ -1597,7 +1597,7 @@
       "pioneers:offshore_platform"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack"
      ]
     },
@@ -1637,7 +1637,7 @@
       "pioneers:industrial_cracker"
      ],
      "needs": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:industrial_pumpjack",
       "pioneers:distillation_column",
       "pioneers:industrial_cracker"
@@ -3493,7 +3493,7 @@
       "pioneers:drill_crown",
       "pioneers:drill_port"
      ],
-     "text": "Le monde est découpé en régions de 8×8 chunks ; 7 sur 10 cachent un §6gisement§r de 3×3 à 5×5 chunks, dont le minerai dépend du biome (montagnes : fer et cuivre ; déserts : cuivre, or, hématite ; jungles : zinc, or ; marais : plomb, zinc, charbon ; forêts et plaines : fer, étain, charbon ; froid : plomb, étain ; Nether : or). Chacun garde une §lréserve§r de 16 000 à 180 000 minerais selon le métal (doublée en 1.0.4) ; des §6affleurements§r colorés en surface les trahissent.\n\n§6Marteau de prospecteur§r (clic droit au sol) : direction et distance du plus proche ; sur place, son minerai et sa réserve.\n§6Foreuse à vapeur§r (forme de Guillaume) : elle-même au milieu du devant d'un socle de 3 × 3 (7 §6socles§r dont une §lprise§r : vapeur et sortie), le §6train de forage en bronze§r au centre sur 4 blocs, une tour de §6derricks§r en croix autour de lui et la §6couronne§r au sommet. Un minerai toutes les 3 s pour 24 mB/t de vapeur ; le gisement s'épuise."
+     "text": "Le monde est découpé en régions de 8×8 chunks ; 7 sur 10 cachent un §6gisement§r de 3×3 à 5×5 chunks, dont le minerai dépend surtout du biome (montagnes : fer et cuivre ; déserts : cuivre, or, hématite ; jungles : zinc, or ; marais : plomb, zinc, charbon ; forêts et plaines : fer, étain, charbon ; froid : plomb, étain ; Nether : or) ; depuis la 1.0.7, chaque minerai peut aussi sortir ailleurs, plus rarement. Chacun garde une §lréserve§r de 16 000 à 180 000 minerais selon le métal (doublée en 1.0.4) ; des §6affleurements§r colorés en surface les trahissent.\n\n§6Marteau de prospecteur§r (clic droit au sol) : sur place, son minerai et sa réserve ; puis les trois gisements les plus proches, avec leur minerai, leur distance et leur direction (192 blocs en cuivre, jusqu'à 1 024 en fin de jeu ; coordonnées dès l'acier). À l'âge électrique, le §6scanner de gisements§r (MKI à MKIV) trouve le plus proche du minerai choisi à 2 000, 4 000, 8 000 ou 16 000 blocs. Les filons nommés ou trouvés rejoignent la carte : calque §lFilons§r, et dans la carte plein écran l'onglet Filons (filtre par minerai, épuisés, liste du plus proche au plus lointain).\n§6Foreuse à vapeur§r (forme de Guillaume) : elle-même au milieu du devant d'un socle de 3 × 3 (7 §6socles§r dont une §lprise§r : vapeur et sortie), le §6train de forage en bronze§r au centre sur 4 blocs, une tour de §6derricks§r en croix autour de lui et la §6couronne§r au sommet. Un minerai toutes les 3 s pour 24 mB/t de vapeur ; le gisement s'épuise."
     },
     {
      "section": "L'âge industriel",
@@ -5546,7 +5546,7 @@
       "pioneers:advanced_ore_separator",
       "pioneers:basic_chemical_reactor"
      ],
-     "text": "§lTitane§r : 4 voies. JEI : page « Procédé », §lR§r sur le produit. Chaque voie, de la matière de départ au produit :\n• §lVoie complexe§r (MKII, 8 étapes) — Kroll en cornue scellée (première voie) : broyage → broyage fin → tri magnétique → réaction chimique → stripping → procédé Kroll → compactage → refusion sous vide. §6+§r le premier titane : l’épreuve qui ouvre le MKIII ; §6−§r magnésium et chlore, lent. Première voie : l’épreuve qui ouvre le tier.\n• §lVoie simple§r (MKIII, 3 étapes) — Refusion sous vide des chutes en balles : compactage → refusion sous vide. §6+§r simple, sans chlore ; les balles fondent à 95 % et deux fois plus vite ; §6−§r dépend des chutes et des ferrailles des ruines. À côté : refusion sous vide (Lingot de titane).\n• §lVoie simple§r (MKIII, 4 étapes) — Laitier titanifère et électrolyse directe de l'oxyde : broyage → tri magnétique → fusion → électrolyse de l’oxyde. §6+§r quatre étapes, sans chlore ni magnésium, plus de métal par minerai que le Kroll ; §6−§r titane commercial (impur) : pas assez pur pour l'aluminure, le nitinol ni le niobium-titane.\n• §lVoie très complexe§r (MKIII, 10 étapes) — Laitier chloré en lit fluidisé, boucle magnésium-chlore : broyage → broyage fin → tri magnétique → fusion → chloration en lit fluidisé → distillation → procédé Kroll → compactage → refusion sous vide. §6+§r deux fois plus de titane par minerai, fonte co-produite, magnésium et chlore recyclés ; §6−§r argon, vide, lit fluidisé. À côté : électrolyse (Magnésium de cellule).",
+     "text": "§lTitane§r : 4 voies. JEI : page « Procédé », §lR§r sur le produit. Chaque voie, de la matière de départ au produit :\n• §lVoie complexe§r (MKII, 8 étapes) — Kroll en cornue scellée (première voie) : broyage → broyage fin → tri magnétique → réaction chimique → distillation → procédé Kroll → compactage → refusion sous vide. §6+§r le premier titane : l’épreuve qui ouvre le MKIII ; §6−§r magnésium et chlore, lent. Première voie : l’épreuve qui ouvre le tier.\n• §lVoie simple§r (MKIII, 3 étapes) — Refusion sous vide des chutes en balles : compactage → refusion sous vide. §6+§r simple, sans chlore ; les balles fondent à 95 % et deux fois plus vite ; §6−§r dépend des chutes et des ferrailles des ruines. À côté : refusion sous vide (Lingot de titane).\n• §lVoie simple§r (MKIII, 4 étapes) — Laitier titanifère et électrolyse directe de l'oxyde : broyage → tri magnétique → fusion → électrolyse de l’oxyde. §6+§r quatre étapes, sans chlore ni magnésium, plus de métal par minerai que le Kroll ; §6−§r titane commercial (impur) : pas assez pur pour l'aluminure, le nitinol ni le niobium-titane.\n• §lVoie très complexe§r (MKIII, 10 étapes) — Laitier chloré en lit fluidisé, boucle magnésium-chlore : broyage → broyage fin → tri magnétique → fusion → chloration en lit fluidisé → distillation → procédé Kroll → compactage → refusion sous vide. §6+§r deux fois plus de titane par minerai, fonte co-produite, magnésium et chlore recyclés ; §6−§r argon, vide, lit fluidisé. À côté : électrolyse (Magnésium de cellule).",
      "flow": [
       [
        {
@@ -8471,7 +8471,7 @@
       "pioneers:polypropylene_pellets",
       "pioneers:polystyrene_pellets"
      ],
-     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lGranulés de polyéthylène§r (1 voie) :\n• §lVoie§r (MKI, 3 étapes) — par Réacteur chimique compact MKI, depuis Gaz naturel : séparation par membrane → vapocraquage → polymérisation.\n§lGranulés de polypropylène§r (1 voie) :\n• §lVoie§r (MKI, 3 étapes) — par Réacteur chimique compact MKI, depuis Gaz naturel : compression du gaz → vapocraquage → polymérisation.\n§lGranulés de polystyrène§r (1 voie) :\n• §lVoie§r (MKI, 4 étapes) — par Réacteur chimique compact MKI, depuis Gaz naturel : compression du gaz → vapocraquage → catalyse → polymérisation.",
+     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lGranulés de polyéthylène§r (1 voie) :\n• §lVoie§r (MKI, 3 étapes) — par Réacteur chimique compact MKI, depuis Gaz naturel : séparation par membrane → vapocraquage → polymérisation.\n§lGranulés de polypropylène§r (1 voie) :\n• §lVoie§r (MKI, 3 étapes) — par Réacteur chimique compact MKI, depuis Pétrole brut lourd : distillation sélective → vapocraquage → polymérisation.\n§lGranulés de polystyrène§r (1 voie) :\n• §lVoie§r (MKI, 4 étapes) — par Réacteur chimique compact MKI, depuis Gaz naturel : compression du gaz → vapocraquage → catalyse → polymérisation.",
      "flow": [
       [
        {
@@ -8497,11 +8497,12 @@
         "label": "Granulés de polypropylène"
        },
        {
-        "label": "Gaz naturel"
+        "label": "Pétrole brut lourd",
+        "item": "pioneers:heavy_crude_oil_bucket"
        },
        {
-        "label": "compression du gaz",
-        "item": "pioneers:gas_condensate_bucket"
+        "label": "distillation sélective",
+        "item": "pioneers:lpg_bucket"
        },
        {
         "label": "Propylène"
@@ -8814,7 +8815,7 @@
       "pioneers:creosote_bucket",
       "pioneers:diesel_bucket"
      ],
-     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lBenzol§r (3 voies) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Charbon : pyrolyse → distillation sélective.\n• §lVoie§r (MKII, 2 étapes) — par Séparateur de gaz industriel, depuis Pétrole brut : distillation sélective → traitement du gaz.\n§lBiodiesel§r (1 voie) :\n• §lVoie§r (MKI, 3 étapes) — par Réacteur chimique compact MKI, depuis Saumure : électrolyse à membrane → séchage → réaction chimique.\n§lCréosote§r (5 voies ; 1 autres voies dans JEI) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Charbon : pyrolyse → distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Batterie de fours à coke, depuis  : cokéfaction.\n§lDiesel§r (8 voies ; 4 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKII, 3 étapes) — par Mélangeur compact MKI, depuis beef : extraction → hydrocraquage → mélange.",
+     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lBenzol§r (3 voies) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Charbon : pyrolyse → distillation sélective.\n• §lVoie§r (MKII, 2 étapes) — par Séparateur de gaz industriel, depuis Pétrole brut : distillation sélective → traitement du gaz.\n§lBiodiesel§r (1 voie) :\n• §lVoie§r (MKI, 3 étapes) — par Réacteur chimique compact MKI, depuis Saumure : électrolyse à membrane → séchage → réaction chimique.\n§lCréosote§r (5 voies ; 1 autres voies dans JEI) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Charbon : pyrolyse → distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Batterie de fours à coke, depuis  : cokéfaction.\n§lDiesel§r (8 voies ; 4 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKII, 1 étape) — par Distillerie compacte MKII, depuis Pétrole brut : distillation sélective.",
      "flow": [
       [
        {
@@ -8912,7 +8913,7 @@
       "pioneers:gasoline_bucket",
       "pioneers:high_octane_gasoline_bucket"
      ],
-     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lÉthanol§r (3 voies) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Paille des sillons : mélange → distillation sélective.\n• §lVoie§r (MKI, 2 étapes) — par Fermenteur compact MKI, depuis Pousse de poirier : sylviculture → fermentation.\n§lFioul§r (7 voies ; 3 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Craqueur industriel, depuis Huile de poisson : vapocraquage.\n§lEssence§r (3 voies) :\n• §lVoie§r (MKI, 3 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange.\n• §lVoie§r (MKI, 2 étapes) — par Craqueur industriel, depuis Pétrole brut lourd : distillation sélective → craquage catalytique.\n§lSupercarburant§r (1 voie) :\n• §lVoie§r (MKI, 4 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange → mélange.",
+     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lÉthanol§r (3 voies) :\n• §lVoie§r (MKI, 2 étapes) — par Distillerie compacte MKI, depuis Paille des sillons : mélange → distillation sélective.\n• §lVoie§r (MKI, 2 étapes) — par Fermenteur compact MKI, depuis Pousse de poirier : sylviculture → fermentation.\n§lFioul§r (7 voies ; 3 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Craqueur industriel, depuis Huile de poisson : vapocraquage.\n§lEssence§r (2 voies) :\n• §lVoie§r (MKI, 3 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange.\n• §lVoie§r (MKI, 2 étapes) — par Craqueur industriel, depuis Pétrole brut lourd : distillation sélective → craquage catalytique.\n§lSupercarburant§r (1 voie) :\n• §lVoie§r (MKI, 4 étapes) — par Mélangeur compact MKI, depuis Gaz naturel : compression du gaz → reformage catalytique → mélange → mélange.",
      "flow": [
       [
        {
@@ -9016,7 +9017,7 @@
       "pioneers:light_oil_bucket",
       "pioneers:lpg_bucket"
      ],
-     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lHydrolox§r (1 voie) :\n• §lVoie§r (MKIII, 3 étapes) — par Usine d'ergols compacte MKIII, depuis water : électrolyse → refroidissement → préparation des ergols.\n§lKérosène§r (4 voies) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Colonne de distillation, depuis Pétrole brut lourd : distillation atmosphérique.\n§lPétrole léger§r (2 voies) :\n• §lVoie§r (MKII, 1 étape) — par Distillerie compacte MKII, depuis Pétrole brut : distillation sélective.\n• §lVoie§r (MKII, 1 étape) — par Colonne de distillation, depuis Pétrole brut : distillation.\n§lGaz de pétrole liquéfié§r (5 voies ; 1 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Colonne de distillation, depuis Pétrole brut lourd : distillation atmosphérique.",
+     "text": "Une rangée par matériau (sa première voie) ; toutes les voies sont dans JEI (page « Procédé », §lR§r sur le produit).\n§lHydrolox§r (1 voie) :\n• §lVoie§r (MKIII, 3 étapes) — par Usine d'ergols compacte MKIII, depuis water : électrolyse → refroidissement → préparation des ergols.\n§lKérosène§r (3 voies) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Colonne de distillation, depuis Pétrole brut lourd : distillation atmosphérique.\n§lPétrole léger§r (2 voies) :\n• §lVoie§r (MKII, 1 étape) — par Distillerie compacte MKII, depuis Pétrole brut : distillation sélective.\n• §lVoie§r (MKII, 1 étape) — par Colonne de distillation, depuis Pétrole brut : distillation.\n§lGaz de pétrole liquéfié§r (5 voies ; 1 autres voies dans JEI) :\n• §lVoie§r (MKI, 1 étape) — par Distillerie compacte MKI, depuis Pétrole brut lourd : distillation sélective.\n• §lVoie§r (MKI, 1 étape) — par Colonne de distillation, depuis Pétrole brut lourd : distillation atmosphérique.",
      "flow": [
       [
        {
@@ -9964,7 +9965,7 @@
      "items": [
       "pioneers:distillation_column"
      ],
-     "text": "La §lcolonne de distillation§r (multibloc seul, ex-colonne atmosphérique : chaque fraction sort par l’étage de ports de sa hauteur) distille les bruts et reprend la §6rectification§r de l’ancienne tour (alcools, benzol, goudron, air liquide), la §ldistillation sous vide§r (résidus → gazole sous vide, huiles de base, paraffine) et le §lstripping§r de l’ancienne colonne de stripping (gaz et eaux acides, eau lourde Girdler, eaux-de-vie de l’alambic). Une colonne de stripping compacte déjà posée devient le contrôleur de la colonne (son contenu ne suit pas).\n§6Procédés§r\n• §lDistillation atmosphérique§r (recettes propres) : 8 recettes\n• §lRectification§r (ex-tour de distillation ; multibloc seul) : 8 recettes\n• §lDistillation sous vide§r (ex-colonne sous vide ; multibloc seul) : 8 recettes\n• §lStripping§r (ex-colonne de stripping) : 12 recettes\n§6Mêmes entrées§r : bitume, pétrole brut lourd, pétrole brut, brut synthétique, goudron de houille, tétrachlorure de titane brut. La recette propre de la machine (sinon la plus complète) passe d’abord ; pour l’autre, verrouillez-la dans l’onglet §lRecettes§r.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge."
+     "text": "La §lcolonne de distillation§r (multibloc seul, ex-colonne atmosphérique : chaque fraction sort par l’étage de ports de sa hauteur) distille les bruts et reprend la §6rectification§r de l’ancienne tour (alcools, benzol, goudron, air liquide), la §ldistillation sous vide§r (résidus → gazole sous vide, huiles de base, paraffine) et le §lstripping§r de l’ancienne colonne de stripping (gaz et eaux acides, eau lourde Girdler, eaux-de-vie de l’alambic). Une colonne de stripping compacte déjà posée devient le contrôleur de la colonne (son contenu ne suit pas).\n§6Procédés§r\n• §lDistillation atmosphérique§r (recettes propres) : 7 recettes\n• §lRectification§r (ex-tour de distillation ; multibloc seul) : 8 recettes\n• §lDistillation sous vide§r (ex-colonne sous vide ; multibloc seul) : 4 recettes\n• §lStripping§r (ex-colonne de stripping) : 11 recettes\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge."
     },
     {
      "section": "Machines génériques",
@@ -10746,7 +10747,7 @@
       "pioneers:basic_assembler",
       "pioneers:industrial_assembler"
      ],
-     "text": "L’§lAssembleur§r monte pièces et composants. Il reprend §6toutes§r les recettes de l’ancien assembleur de composants (châssis, moteurs, roulements, pompes, circuits, calculateurs, aux mêmes tiers), les copies de l’établi de pièces logistiques de l’ancien assembleur logistique (fusées, spatioport, rail, ports, robotique) et le §lsoudage à l’arc§r de l’ancienne soudeuse (cuves, coques, tubes soudés, caissons, sous argon dès le MKII). Neuf entrées, deux sorties, un réservoir de fluide et un de gaz.\n§6Procédés§r\n• §lAssemblage§r (recettes propres) : 16 recettes\n• §lComposants§r (ex-assembleur de composants) : 195 recettes\n• §lPièces logistiques§r (ex-assembleur logistique) : aucune recette (ses copies doublaient d’autres machines)\n• §lSoudage à l’arc§r (ex-soudeuse à l'arc) : 15 recettes\n§6Mêmes entrées§r : plaques d’acier (armure ou poutrelle soudée), plaques, tiges et vis d’acier (clé à molette ou châssis soudé). La recette propre de la machine (sinon la plus complète) passe d’abord ; pour l’autre, verrouillez-la dans l’onglet §lRecettes§r.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge.",
+     "text": "L’§lAssembleur§r monte pièces et composants. Il reprend §6toutes§r les recettes de l’ancien assembleur de composants (châssis, moteurs, roulements, pompes, circuits, calculateurs, aux mêmes tiers), les copies de l’établi de pièces logistiques de l’ancien assembleur logistique (fusées, spatioport, rail, ports, robotique) et le §lsoudage à l’arc§r de l’ancienne soudeuse (cuves, coques, tubes soudés, caissons, sous argon dès le MKII). Neuf entrées, deux sorties, un réservoir de fluide et un de gaz.\n§6Procédés§r\n• §lAssemblage§r (recettes propres) : 16 recettes\n• §lComposants§r (ex-assembleur de composants) : 199 recettes\n• §lPièces logistiques§r (ex-assembleur logistique) : aucune recette (ses copies doublaient d’autres machines)\n• §lSoudage à l’arc§r (ex-soudeuse à l'arc) : 15 recettes\n§6Mêmes entrées§r : plaques d’acier (armure ou poutrelle soudée), plaques, tiges et vis d’acier (clé à molette ou châssis soudé). La recette propre de la machine (sinon la plus complète) passe d’abord ; pour l’autre, verrouillez-la dans l’onglet §lRecettes§r.\nJEI : une page par machine, recettes à vapeur et mécaniques comprises ; le filigrane de chaque recette en donne l’âge.",
      "flow": [
       [
        {
@@ -14288,12 +14289,12 @@
     {
      "title": "Trouver le pétrole",
      "items": [
-      "pioneers:seismograph",
+      "pioneers:deposit_scanner_mk1",
       "pioneers:tar_sand",
       "pioneers:oil_seep",
       "pioneers:raw_oil_bucket"
      ],
-     "text": "Les gisements de pétrole et de gaz ne se trouvent que sous les §ldéserts§r et les §locéans§r ; la saumure, partout. Ils sont à la fois §lréels§r et §lvirtuels§r : au-dessus du gisement, le désert cache des §6mares de pétrole§r bordées de §6sable bitumineux§r, et le fond de l'océan des §6suintements§r ; dessous, une réserve de plusieurs millions de mB que seuls les puits atteignent.\n\nLe §6sismographe§r (clic droit) écoute le sous-sol : sous vos pieds, il donne le gisement, sa réserve et sa pression ; sinon, la direction et la distance du plus proche (160 blocs). Le sable bitumineux, lavé à la vapeur à la §6centrifugeuse (décantation)§r, donne du §lbitume§r."
+     "text": "Les gisements de pétrole et de gaz ne se trouvent que sous les §ldéserts§r et les §locéans§r ; la saumure, partout. Ils sont à la fois §lréels§r et §lvirtuels§r : au-dessus du gisement, le désert cache des §6mares de pétrole§r bordées de §6sable bitumineux§r, et le fond de l'océan des §6suintements§r ; dessous, une réserve de plusieurs millions de mB que seuls les puits atteignent.\n\nLe §6scanner de gisements§r (clic droit, dès le MKI) trouve aussi les gisements fluides : choisissez le pétrole, le gaz ou la saumure ; il donne le plus proche (jusqu'à 2 000 blocs au MKI) et l'ajoute au calque §lFluides§r de la carte (réserve et pression au survol). Le sable bitumineux, lavé à la vapeur à la §6centrifugeuse (décantation)§r, donne du §lbitume§r."
     },
     {
      "title": "Puits et pression",
@@ -14306,7 +14307,7 @@
       [
        {
         "label": "Trouver",
-        "item": "pioneers:seismograph"
+        "item": "pioneers:deposit_scanner_mk1"
        },
        {
         "label": "Pomper",

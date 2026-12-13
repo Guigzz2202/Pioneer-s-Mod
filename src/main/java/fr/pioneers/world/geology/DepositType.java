@@ -24,11 +24,14 @@ import org.jetbrains.annotations.Nullable;
  * le niveau de foreuse requis, sa reserve et son affleurement.
  *
  * <pre>{"result": "pioneers:raw_iron", "material": "iron", "dimension": "minecraft:overworld", "tier": 1, "reserve": [40000, 160000],
- *  "outcrop": "pioneers:magnetite_outcrop", "color": "#3A3A40", "fallback": 0,
- *  "biomes": [{"biomes": "#minecraft:is_mountain", "weight": 10}]}</pre>
+ *  "outcrop": "pioneers:magnetite_outcrop", "color": "#3A3A40", "fallback": 0, "anywhere": 2,
+ *  "biomes": [{"biomes": "#minecraft:is_mountain", "weight": 10}], "legacy_biomes": [...]}</pre>
+ * 1.0.7 (Guillaume, 13/12/2026 : « que les veines de minerais spawnent dans plus de biomes ») : {@code anywhere} = poids du gisement dans
+ * TOUS les biomes de sa dimension hors de sa liste ; {@code legacy_biomes} = liste d'avant la 1.0.7, relue seulement pour les gisements
+ * deja entames d'un monde existant ({@link Deposits}, {@link DepositData}) : un gisement exploite ne change jamais de minerai.
  */
 public record DepositType(ResourceLocation id, Item result, String material, ResourceKey<Level> dimension, int tier, int reserveMin, int reserveMax,
-                          @Nullable Block outcrop, int color, int fallback, List<Weighted> biomes) {
+                          @Nullable Block outcrop, int color, int fallback, List<Weighted> biomes, int anywhere, List<Weighted> legacy) {
 
     /** Un biome (ou un tag de biomes) et le poids du gisement dans ce biome. */
     public record Weighted(@Nullable TagKey<Biome> tag, @Nullable ResourceKey<Biome> biome, int weight) {
@@ -38,10 +41,19 @@ public record DepositType(ResourceLocation id, Item result, String material, Res
         }
     }
 
-    /** Poids de ce gisement dans ce biome (0 = absent). */
+    /** Poids de ce gisement dans ce biome (0 = absent) : le meilleur poids de sa liste, au moins {@code anywhere}. */
     public int weight(Holder<Biome> biome) {
+        return Math.max(anywhere, weight(biomes, biome));
+    }
+
+    /** Poids d'avant la 1.0.7 (liste {@code legacy_biomes}, sans poids partout). */
+    public int legacyWeight(Holder<Biome> biome) {
+        return weight(legacy, biome);
+    }
+
+    private static int weight(List<Weighted> list, Holder<Biome> biome) {
         int best = 0;
-        for (Weighted w : biomes) {
+        for (Weighted w : list) {
             if (w.matches(biome)) {
                 best = Math.max(best, w.weight);
             }
@@ -68,17 +80,25 @@ public record DepositType(ResourceLocation id, Item result, String material, Res
         Block outcrop = json.has("outcrop") ? ForgeRegistries.BLOCKS.getValue(ResourceLocation.parse(GsonHelper.getAsString(json, "outcrop"))) : null;
         int color = Integer.parseInt(GsonHelper.getAsString(json, "color", "#808080").substring(1), 16);
         int fallback = Math.max(0, GsonHelper.getAsInt(json, "fallback", 0));
-        List<Weighted> biomes = new ArrayList<>();
-        for (JsonElement e : GsonHelper.getAsJsonArray(json, "biomes", new JsonArray())) {
+        List<Weighted> biomes = weights(GsonHelper.getAsJsonArray(json, "biomes", new JsonArray()));
+        List<Weighted> legacy = json.has("legacy_biomes") ? weights(GsonHelper.getAsJsonArray(json, "legacy_biomes")) : biomes;
+        int anywhere = Math.max(0, GsonHelper.getAsInt(json, "anywhere", 0));
+        return new DepositType(id, result, material, dimension, tier, Math.min(min, max), Math.max(min, max), outcrop, color, fallback, biomes, anywhere,
+              legacy);
+    }
+
+    private static List<Weighted> weights(JsonArray array) {
+        List<Weighted> out = new ArrayList<>();
+        for (JsonElement e : array) {
             JsonObject o = e.getAsJsonObject();
             String b = GsonHelper.getAsString(o, "biomes");
             int weight = Math.max(0, GsonHelper.getAsInt(o, "weight", 10));
             if (b.startsWith("#")) {
-                biomes.add(new Weighted(TagKey.create(Registries.BIOME, ResourceLocation.parse(b.substring(1))), null, weight));
+                out.add(new Weighted(TagKey.create(Registries.BIOME, ResourceLocation.parse(b.substring(1))), null, weight));
             } else {
-                biomes.add(new Weighted(null, ResourceKey.create(Registries.BIOME, ResourceLocation.parse(b)), weight));
+                out.add(new Weighted(null, ResourceKey.create(Registries.BIOME, ResourceLocation.parse(b)), weight));
             }
         }
-        return new DepositType(id, result, material, dimension, tier, Math.min(min, max), Math.max(min, max), outcrop, color, fallback, List.copyOf(biomes));
+        return List.copyOf(out);
     }
 }

@@ -99,10 +99,13 @@
    },
    {
     "items": [
-     "pioneers:seismograph"
+     "pioneers:deposit_scanner_mk1",
+     "pioneers:deposit_scanner_mk2",
+     "pioneers:deposit_scanner_mk3",
+     "pioneers:deposit_scanner_mk4"
     ],
     "lines": [
-     "jei.pioneers.info.seismograph"
+     "jei.pioneers.info.deposit_scanner"
     ]
    },
    {

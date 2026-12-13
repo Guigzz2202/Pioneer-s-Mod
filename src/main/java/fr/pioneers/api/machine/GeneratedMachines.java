@@ -315,18 +315,18 @@ public final class GeneratedMachines {
               null, null, "controller", false, "controller", "industry.multi.MultiProcess", true, 5, -1));
         l.add(new MachineSpec("gas_separator", "industry", Kind.PROCESS, Form.COMPACT, TierMode.MK, null, Power.FE_IN,
               List.of("basic_gas_separator", "advanced_gas_separator", "elite_gas_separator", "ultimate_gas_separator"),
-              List.of("industry_atelier"), List.of(port(SideType.FLUIDS, Role.IN, 2), port(SideType.FLUIDS, Role.OUT, 6), port(SideType.GASES, Role.IN, 2), port(SideType.GASES, Role.OUT, 6), port(SideType.ENERGY, Role.IN, 1)), true, true, "industrial:gas_separator", true, List.of("pioneers:industry_gas_separator"),
+              List.of("industry_atelier"), List.of(port(SideType.FLUIDS, Role.IN, 2), port(SideType.FLUIDS, Role.OUT, 5), port(SideType.GASES, Role.IN, 2), port(SideType.GASES, Role.OUT, 5), port(SideType.ENERGY, Role.IN, 1)), true, true, "industrial:gas_separator", true, List.of("pioneers:industry_gas_separator"),
               "industrial_gas_separator", null, "standard", false, "industry", "api.machine.unit.IndustryProcess", true, 2, -1));
         l.add(new MachineSpec("industrial_gas_separator", "industry", Kind.PROCESS, Form.MULTIBLOCK, TierMode.STRUCTURE, null, Power.FE_IN,
               List.of("industrial_gas_separator"),
-              List.of("industry_controller"), List.of(port(SideType.ITEMS, Role.IN, 1), port(SideType.FLUIDS, Role.IN, 3), port(SideType.FLUIDS, Role.OUT, 7), port(SideType.GASES, Role.IN, 2), port(SideType.GASES, Role.OUT, 7), port(SideType.ENERGY, Role.IN, 1)), false, true, "industrial:gas_separator", true, List.of("pioneers:industry_gas_separator"),
+              List.of("industry_controller"), List.of(port(SideType.ITEMS, Role.IN, 1), port(SideType.FLUIDS, Role.IN, 3), port(SideType.FLUIDS, Role.OUT, 6), port(SideType.GASES, Role.IN, 2), port(SideType.GASES, Role.OUT, 6), port(SideType.ENERGY, Role.IN, 1)), false, true, "industrial:gas_separator", true, List.of("pioneers:industry_gas_separator"),
               null, "gas_separator", "controller", false, "controller", "industry.multi.MultiProcess", true, 5, -1));
     }
 
     private static void part2(List<MachineSpec> l) {
         l.add(new MachineSpec("industrial_cracker", "industry", Kind.PROCESS, Form.MULTIBLOCK, TierMode.STRUCTURE, null, Power.FE_IN,
               List.of("industrial_cracker"),
-              List.of("industry_controller"), List.of(port(SideType.ITEMS, Role.IN, 1), port(SideType.ITEMS, Role.OUT, 2), port(SideType.FLUIDS, Role.IN, 3), port(SideType.FLUIDS, Role.OUT, 7), port(SideType.GASES, Role.IN, 2), port(SideType.GASES, Role.OUT, 7), port(SideType.ENERGY, Role.IN, 1)), false, true, "industrial:cracker", true, List.of("pioneers:industry_cracker"),
+              List.of("industry_controller"), List.of(port(SideType.ITEMS, Role.IN, 1), port(SideType.ITEMS, Role.OUT, 2), port(SideType.FLUIDS, Role.IN, 3), port(SideType.FLUIDS, Role.OUT, 5), port(SideType.GASES, Role.IN, 2), port(SideType.GASES, Role.OUT, 5), port(SideType.ENERGY, Role.IN, 1)), false, true, "industrial:cracker", true, List.of("pioneers:industry_cracker"),
               null, null, "controller", false, "controller", "industry.multi.MultiProcess", true, 5, -1));
         l.add(new MachineSpec("autoclave", "industry", Kind.PROCESS, Form.COMPACT, TierMode.MK, null, Power.FE_IN,
               List.of("basic_autoclave", "advanced_autoclave", "elite_autoclave", "ultimate_autoclave"),

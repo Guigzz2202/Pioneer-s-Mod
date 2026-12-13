@@ -11,5 +11,6 @@
    "biomes": "#forge:is_desert",
    "weight": 2
   }
- ]
+ ],
+ "color": "#B8F0D0"
 }

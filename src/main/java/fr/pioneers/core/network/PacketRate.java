@@ -23,7 +23,9 @@ public final class PacketRate {
     /** 1.9 (MAJ RP, bloc 4) : fiches de l'onglet Clan, carte strategique. */
     public static final int CLAN_SHEET = 5, CLAN_MAP = 6;
     /** MAJ Recettes (lot 7) : pose et retrait du verrou de recette d'une machine. */
-    public static final int RECIPE_LOCK = 7, KINDS = 8;
+    public static final int RECIPE_LOCK = 7;
+    /** 1.0.7 : filons connus du joueur (carte plein ecran). */
+    public static final int DEPOSITS = 8, KINDS = 9;
     /** Intervalle minimal entre deux demandes du meme genre (ms). */
     public static final long INTERVAL = 250;
 

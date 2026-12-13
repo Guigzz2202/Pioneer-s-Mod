@@ -28,20 +28,8 @@
  ],
  "gas_results": [
   {
-   "gas": "pioneers:ethylene",
-   "amount": 300
-  },
-  {
-   "gas": "pioneers:propylene",
-   "amount": 150
-  },
-  {
-   "gas": "pioneers:butadiene",
-   "amount": 80
-  },
-  {
-   "gas": "pioneers:natural_gas",
-   "amount": 150
+   "gas": "pioneers:cracked_gas",
+   "amount": 680
   }
  ],
  "industrial": true

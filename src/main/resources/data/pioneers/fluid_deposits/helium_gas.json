@@ -13,5 +13,6 @@
   }
  ],
  "byproduct": "pioneers:helium",
- "share": 0.05
+ "share": 0.05,
+ "color": "#E4D8F4"
 }

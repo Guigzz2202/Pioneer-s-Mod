@@ -77,13 +77,13 @@ public enum IndustryMachine {
           fr.pioneers.tech.industry.multi.IndustryShape.HYPERBOLOID, fr.pioneers.tech.industry.multi.IndustryStyle.THERMAL, new String[]{}),
     DRILL("drill", Atelier.NONE, true, null, 0, 0, 1, 0, 0, 0, Source.DRILL, Kind.DRILL, 120, 0xDCB43C, new int[]{9, 21, 0, 9, 21, 0}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.RIG, fr.pioneers.tech.industry.multi.IndustryStyle.MECHANICAL, new String[]{}),
-    PUMPJACK("pumpjack", Atelier.NONE, true, null, 0, 0, 1, 1, 0, 2, Source.WELL, Kind.WELL, 40, 0x3C3C42, new int[]{3, 7, 11, 3, 7, 11}, false, false, new String[]{"oil", "brine", "gas"},
+    PUMPJACK("pumpjack", Atelier.NONE, true, null, 0, 0, 1, 1, 0, 2, Source.WELL, Kind.WELL, 40, 0x3C3C42, new int[]{3, 7, 11, 3, 7, 11}, false, false, new String[]{"oil", "water", "lava", "brine", "gas"},
           fr.pioneers.tech.industry.multi.IndustryShape.JACK, fr.pioneers.tech.industry.multi.IndustryStyle.MECHANICAL, new String[]{}),
     FLUID_PUMP("fluid_pump", Atelier.NONE, true, null, 0, 0, 0, 1, 0, 0, Source.PUMP, Kind.PUMP, 20, 0x4682C8, new int[]{7, 15, 0, 7, 15, 0}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.RIG, fr.pioneers.tech.industry.multi.IndustryStyle.FLUID, new String[]{}),
-    GAS_SEPARATOR("gas_separator", Atelier.NEW, true, null, 0, 0, 2, 6, 2, 6, Source.INDUSTRIAL, Kind.PROCESS, 30, 0x5AB4AA, new int[]{5, 0, 13, 5, 0, 13}, false, false, new String[]{},
+    GAS_SEPARATOR("gas_separator", Atelier.NEW, true, null, 0, 0, 2, 5, 2, 5, Source.INDUSTRIAL, Kind.PROCESS, 30, 0x5AB4AA, new int[]{5, 0, 13, 5, 0, 13}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.DRUM, fr.pioneers.tech.industry.multi.IndustryStyle.FLUID, new String[]{}),
-    CRACKER("cracker", Atelier.NONE, true, null, 0, 2, 2, 6, 2, 6, Source.INDUSTRIAL, Kind.PROCESS, 220, 0xC85A32, new int[]{7, 8, 7, 7, 8, 7}, false, false, new String[]{},
+    CRACKER("cracker", Atelier.NONE, true, null, 0, 2, 2, 4, 2, 4, Source.INDUSTRIAL, Kind.PROCESS, 220, 0xC85A32, new int[]{7, 8, 7, 7, 8, 7}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.BOX, fr.pioneers.tech.industry.multi.IndustryStyle.THERMAL, new String[]{"casing:top:1"}),
     AUTOCLAVE("autoclave", Atelier.NEW, true, null, 2, 1, 2, 2, 2, 2, Source.INDUSTRIAL, Kind.PROCESS, 160, 0x78788C, new int[]{5, 0, 13, 5, 0, 13}, false, false, new String[]{},
           fr.pioneers.tech.industry.multi.IndustryShape.DRUM, fr.pioneers.tech.industry.multi.IndustryStyle.FLUID, new String[]{}),
@@ -320,7 +320,7 @@ public enum IndustryMachine {
      * MAJ Recettes (lot 9a) : version des cases et reservoirs ecrite dans le NBT des machines ({@code ioVersion}) ; une machine sauvee sans
      * cette marque vient d'un monde d'avant la MAJ et ses cases sont remises en place par {@link IoMigration}.
      */
-    public static final int IO_VERSION = 12;
+    public static final int IO_VERSION = 13;
 
     /**
      * Anciennes io (objets, fluides, gaz : entree puis sortie) des machines dont l'io a change, la plus ancienne d'abord : {version des cases
@@ -354,8 +354,8 @@ public enum IndustryMachine {
           java.util.Map.entry("boiler", new int[][]{{10, 1, 1, 2, 1, 1, 1}}),
           java.util.Map.entry("steam_turbine", new int[][]{{1, 0, 0, 0, 0, 1, 1}, {10, 0, 0, 1, 1, 1, 1}}),
           java.util.Map.entry("pumpjack", new int[][]{{5, 0, 0, 1, 1, 0, 1}}),
-          java.util.Map.entry("gas_separator", new int[][]{{5, 0, 0, 0, 0, 1, 2}, {10, 1, 1, 1, 3, 1, 3}}),
-          java.util.Map.entry("cracker", new int[][]{{4, 1, 1, 1, 1, 1, 1}, {10, 1, 3, 1, 3, 2, 4}}),
+          java.util.Map.entry("gas_separator", new int[][]{{5, 0, 0, 0, 0, 1, 2}, {10, 1, 1, 1, 3, 1, 3}, {13, 0, 0, 2, 6, 2, 6}}),
+          java.util.Map.entry("cracker", new int[][]{{4, 1, 1, 1, 1, 1, 1}, {10, 1, 3, 1, 3, 2, 4}, {13, 0, 2, 2, 6, 2, 6}}),
           java.util.Map.entry("autoclave", new int[][]{{10, 2, 1, 1, 1, 1, 1}}),
           java.util.Map.entry("fermenter", new int[][]{{10, 2, 1, 1, 2, 0, 1}}),
           java.util.Map.entry("photolithograph", new int[][]{{1, 3, 2, 1, 0, 0, 0}, {10, 3, 2, 1, 0, 1, 0}, {11, 3, 2, 1, 0, 0, 0}}),

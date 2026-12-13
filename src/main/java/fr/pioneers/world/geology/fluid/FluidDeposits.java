@@ -89,6 +89,27 @@ public final class FluidDeposits {
         return d == NONE ? null : d;
     }
 
+    /** 1.0.7 : le gisement de cette region, lu dans le cache s'il y est, sinon calcule SANS l'y garder (balayages du scanner). */
+    @Nullable
+    public static Deposit peek(ServerLevel level, int rx, int rz) {
+        long key = ChunkPos.asLong(rx, rz);
+        Map<Long, Deposit> map = CACHE.get(level.dimension());
+        Deposit d = map == null ? null : map.get(key);
+        if (d == null) {
+            d = compute(level, rx, rz, key);
+        }
+        return d == NONE ? null : d;
+    }
+
+    /** 1.0.7 : distance de {@code pos} au point le plus proche des chunks du gisement (0 dessus). */
+    public static Nearest distance(Deposit d, BlockPos pos) {
+        int x0 = (d.centerX() - d.radius()) << 4, x1 = ((d.centerX() + d.radius()) << 4) + 15;
+        int z0 = (d.centerZ() - d.radius()) << 4, z1 = ((d.centerZ() + d.radius()) << 4) + 15;
+        int nx = Math.max(x0, Math.min(x1, pos.getX())), nz = Math.max(z0, Math.min(z1, pos.getZ()));
+        double dx = nx - pos.getX(), dz = nz - pos.getZ();
+        return new Nearest(d, nx, nz, Math.sqrt(dx * dx + dz * dz));
+    }
+
     private static Deposit compute(ServerLevel level, int rx, int rz, long key) {
         List<FluidDepositType> types = FluidDepositTypes.all();
         if (types.isEmpty()) {

@@ -1,0 +1,48 @@
+{
+ "category": "water",
+ "fluid": "minecraft:water",
+ "reserve": [
+  30000000,
+  90000000
+ ],
+ "rate": 250,
+ "color": "#3F76E4",
+ "biomes": [
+  {
+   "biomes": "#minecraft:is_river",
+   "weight": 10
+  },
+  {
+   "biomes": "#forge:is_swamp",
+   "weight": 10
+  },
+  {
+   "biomes": "#forge:is_plains",
+   "weight": 8
+  },
+  {
+   "biomes": "#minecraft:is_forest",
+   "weight": 8
+  },
+  {
+   "biomes": "#minecraft:is_jungle",
+   "weight": 8
+  },
+  {
+   "biomes": "#minecraft:is_taiga",
+   "weight": 6
+  },
+  {
+   "biomes": "#minecraft:is_savanna",
+   "weight": 4
+  },
+  {
+   "biomes": "#minecraft:is_mountain",
+   "weight": 3
+  },
+  {
+   "biomes": "#minecraft:is_hill",
+   "weight": 3
+  }
+ ]
+}

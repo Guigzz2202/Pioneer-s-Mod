@@ -123,11 +123,14 @@ final class MultiblockViews {
                   List.of(Component.translatable("industry.pioneers.gui.temperature", Math.round(kelvin)),
                         Component.translatable("industry.pioneers.gui.nominal", nominal).withStyle(ChatFormatting.GRAY),
                         Component.translatable("industry.pioneers.gui.heat_help").withStyle(ChatFormatting.DARK_GRAY)));
+            //1.0.7 : caloporteur seulement pour un multibloc qui peut demander un refroidissement (MultiblockLayout.cooling)
             Rect c = l.coolant;
-            views.fluidGauge(g, mouseX, mouseY, c.x(), c.y(), c.w(), c.h(), tile.coolantTank());
-            if (gui.over(mouseX, mouseY, c.x(), c.y(), c.w(), c.h())) {
-                gui.tooltip(List.of(Component.translatable("industry.pioneers.gui.coolant"), Component.translatable("industry.pioneers.gui.coolant_help")
-                      .withStyle(ChatFormatting.GRAY)));
+            if (c != null) {
+                views.fluidGauge(g, mouseX, mouseY, c.x(), c.y(), c.w(), c.h(), tile.coolantTank());
+                if (gui.over(mouseX, mouseY, c.x(), c.y(), c.w(), c.h())) {
+                    gui.tooltip(List.of(Component.translatable("industry.pioneers.gui.coolant"), Component.translatable("industry.pioneers.gui.coolant_help")
+                          .withStyle(ChatFormatting.GRAY)));
+                }
             }
             //1.0.6 : jauges de ressources (liquide ou gaz, infobulle de la sorte, fantome de ce qu'attend la recette verrouillee)
             fr.pioneers.core.recipe.RecipeChoice locked = l.recipe && tile.recipeLock().isSet() ? tile.lockedChoice() : null;
@@ -139,7 +142,9 @@ final class MultiblockViews {
             }
             views.resourceRow(g, mouseX, mouseY, l.fluidOut, l.gasOut, tile.fluidOutTanks(), tile.gasOutTanks(), tile.pairedOutputs(), true, locked);
             Rect co = l.coolantOut;
-            views.coolantOutGauge(g, mouseX, mouseY, co.x(), co.y(), co.w(), co.h(), tile.coolantOutTank(), tile.steamOutTank());
+            if (co != null) {
+                views.coolantOutGauge(g, mouseX, mouseY, co.x(), co.y(), co.w(), co.h(), tile.coolantOutTank(), tile.steamOutTank());
+            }
             int status = (int) gui.value(MultiblockValues.STATUS);
             double progress = gui.value(MultiblockValues.PROGRESS) / 1000.0;
             //1.0.4-beta (lot 31) : salle blanche : accent gris argent (pas la couleur de la machine)

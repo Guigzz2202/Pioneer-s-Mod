@@ -44,6 +44,9 @@ final class MapRenderer {
     Object hovered;
     @Nullable
     Component hoveredText;
+    /** 1.0.7 : infobulle de plusieurs lignes (filons) ; null : {@link #hoveredText} seul. */
+    @Nullable
+    List<Component> hoveredLines;
     private float hoverDist;
 
     /** Options du dessin. */
@@ -64,6 +67,7 @@ final class MapRenderer {
         alpha = opacity;
         hovered = null;
         hoveredText = null;
+        hoveredLines = null;
         hoverDist = 7;
         g.flush();
         mat = g.pose().last().pose();
@@ -145,6 +149,31 @@ final class MapRenderer {
                 segment(e.x0(), e.z0(), e.x1(), e.z1(), 1, argb(e.argb(), 1));
             }
         }
+        //1.0.7 : gisements connus, filons puis fluides (aplat de leur couleur sur toute leur etendue, liseré sombre puis clair)
+        boolean knownDim = dim.equals(DepositLayer.dim);
+        for (DepositLayer.Kind kind : DepositLayer.Kind.values()) {
+            if (!knownDim || !(kind.fluid ? l.fluids : l.deposits)) {
+                continue;
+            }
+            for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : kind.entries) {
+                if (e.x1() < minX || e.x0() > maxX || e.z1() < minZ || e.z0() > maxZ || !kind.shown(e)) {
+                    continue;
+                }
+                int rgb = e.left() > 0 ? kind.color(e.type()) : 0x80868E;
+                if (m.clipWorldRect(e.x0(), e.z0(), e.x1(), e.z1()) > 0) {
+                    fan(m.outX, m.outY, m.outN, argb((e.left() > 0 ? 0x48000000 : 0x28000000) | rgb, 1));
+                }
+                int halo = argb(0xB0101418, 1), line = argb(0xE0000000 | bright(rgb), 1);
+                for (int pass = 0; pass < 2; pass++) {
+                    float w = pass == 0 ? 3 : 1;
+                    int c = pass == 0 ? halo : line;
+                    segment(e.x0(), e.z0(), e.x1(), e.z0(), w, c);
+                    segment(e.x1(), e.z0(), e.x1(), e.z1(), w, c);
+                    segment(e.x1(), e.z1(), e.x0(), e.z1(), w, c);
+                    segment(e.x0(), e.z1(), e.x0(), e.z0(), w, c);
+                }
+            }
+        }
         boolean railKnown = dim.equals(ClientRailMap.dim);
         if (railKnown && l.rail && m.scale < 1.5F) {
             //echelles larges : les voies connues de la carte O en traits (un pixel par bloc ne se voit plus)
@@ -200,6 +229,35 @@ final class MapRenderer {
                 }
                 if (o.mouseX != Integer.MIN_VALUE) {
                     hover(o, sx, sy, st, Component.literal(st.name()));
+                }
+            }
+        }
+        // gisements connus : marque au centre (losange : filon ; rond : fluide), nom sur la carte plein ecran, infobulle sur toute l'etendue
+        if (knownDim) {
+            double mwx = o.mouseX == Integer.MIN_VALUE ? 0 : m.worldX(o.mouseX, o.mouseY);
+            double mwz = o.mouseX == Integer.MIN_VALUE ? 0 : m.worldZ(o.mouseX, o.mouseY);
+            for (DepositLayer.Kind kind : DepositLayer.Kind.values()) {
+                if (!(kind.fluid ? l.fluids : l.deposits)) {
+                    continue;
+                }
+                for (fr.pioneers.world.geology.known.PacketKnownDeposits.Entry e : kind.entries) {
+                    if (!kind.shown(e)) {
+                        continue;
+                    }
+                    float sx = m.screenX(e.blockX(), e.blockZ()), sy = m.screenY(e.blockX(), e.blockZ());
+                    boolean live = e.left() > 0;
+                    int rgb = live ? kind.color(e.type()) : 0x80868E;
+                    if (m.inside(sx, sy)) {
+                        Icons.draw(g, Icons.waypoint(kind.mark), sx, sy, bright(rgb), live ? alpha : alpha * 0.6F);
+                        if (o.full && m.scale >= 0.5F) {
+                            label(g, font, kind.name(e.type()).getString(), sx, sy + 5, live ? 0xFFE8EEF2 : 0xFF9AA2AA, o);
+                        }
+                    }
+                    if (o.mouseX != Integer.MIN_VALUE && hovered == null && mwx >= e.x0() && mwx < e.x1() && mwz >= e.z0() && mwz < e.z1()) {
+                        hovered = e;
+                        hoveredText = kind.name(e.type());
+                        hoveredLines = DepositLayer.tooltip(e, mc.player.getX(), mc.player.getZ());
+                    }
                 }
             }
         }
@@ -357,6 +415,7 @@ final class MapRenderer {
             hoverDist = d;
             hovered = what;
             hoveredText = text;
+            hoveredLines = null;
         }
     }
 
@@ -373,6 +432,15 @@ final class MapRenderer {
         g.fill(-w / 2 - 1, -1, w / 2 + 1 + (w & 1), 8, (Math.round(alpha * 0x90) << 24) | 0x0B1016);
         g.drawString(font, text, -w / 2, 0, (a << 24) | (color & 0xFFFFFF), false);
         g.pose().popPose();
+    }
+
+    /** Couleur claire d'un minerai pour les liserés et les losanges (lisible sur le fond sombre, meme le charbon). */
+    static int bright(int rgb) {
+        int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+        r = r + (255 - r) * 2 / 5;
+        g = g + (255 - g) * 2 / 5;
+        b = b + (255 - b) * 2 / 5;
+        return r << 16 | g << 8 | b;
     }
 
     // ------------------------------------------------------------------ primitives
