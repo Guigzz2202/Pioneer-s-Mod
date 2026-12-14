@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "pioneers:block/village/forge_workshop"
+  },
+  "facing=east": {
+   "model": "pioneers:block/village/forge_workshop",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "pioneers:block/village/forge_workshop",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "pioneers:block/village/forge_workshop",
+   "y": 270
+  }
+ }
+}

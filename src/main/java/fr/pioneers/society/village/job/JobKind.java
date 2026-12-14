@@ -43,7 +43,15 @@ public enum JobKind {
     MASON_WORKSHOP(HabitantRole.MASON, fr.pioneers.tech.bronze.bench.BenchType.MASON),
     POTTERY(HabitantRole.POTTER, fr.pioneers.tech.bronze.bench.BenchType.POTTER),
     TANNERY(HabitantRole.TANNER, fr.pioneers.tech.bronze.bench.BenchType.TANNER),
-    VILLAGE_KITCHEN(HabitantRole.COOK, fr.pioneers.tech.bronze.bench.BenchType.AGRICULTURAL);
+    VILLAGE_KITCHEN(HabitantRole.COOK, fr.pioneers.tech.bronze.bench.BenchType.AGRICULTURAL),
+    //1.1.0 (lot 7) : age du bronze : le bloc consomme de l'energie a chaque geste (JobEnergy)
+    MILL(HabitantRole.MILLER, fr.pioneers.tech.bronze.bench.BenchType.AGRICULTURAL, JobEnergy.ROTATION),
+    FORGE_WORKSHOP(HabitantRole.SMITH, fr.pioneers.tech.bronze.bench.BenchType.METALWORKER, JobEnergy.HEAT),
+    COPPERSMITHY(HabitantRole.COPPERSMITH, fr.pioneers.tech.bronze.bench.BenchType.COPPERSMITH, JobEnergy.STEAM),
+    FOUNDRY_WORKSHOP(HabitantRole.FOUNDER, fr.pioneers.tech.bronze.bench.BenchType.MOLDER, JobEnergy.HEAT),
+    TOOLSHOP(HabitantRole.TOOLMAKER, fr.pioneers.tech.bronze.bench.BenchType.TOOLMAKER, JobEnergy.NONE),
+    GUARD_POST(HabitantRole.GUARD, Set.of(), s -> s.getItem() instanceof net.minecraft.world.item.SwordItem
+                                                 || s.getItem() instanceof net.minecraft.world.item.AxeItem, List.of());
 
     /** Outils des etablis (case Outil d'un artisan) : classe a part (un enum ne lit pas ses champs statiques dans ses constructeurs). */
     static final class BenchTools {
@@ -71,6 +79,8 @@ public enum JobKind {
     /** 1.1.0 (lot 6) : etabli dont un artisan tire ses produits (null : metier de recolte). */
     @Nullable
     public final fr.pioneers.tech.bronze.bench.BenchType bench;
+    /** 1.1.0 (lot 7) : ce que le bloc consomme a chaque geste. */
+    public final JobEnergy energy;
 
     JobKind(HabitantRole role, Set<ParcelType> works, Predicate<ItemStack> tool, List<Product> products) {
         this.role = role;
@@ -78,10 +88,16 @@ public enum JobKind {
         this.tool = tool;
         this.products = products;
         this.bench = null;
+        this.energy = JobEnergy.NONE;
     }
 
     JobKind(HabitantRole role, fr.pioneers.tech.bronze.bench.BenchType bench) {
+        this(role, bench, JobEnergy.NONE);
+    }
+
+    JobKind(HabitantRole role, fr.pioneers.tech.bronze.bench.BenchType bench, JobEnergy energy) {
         this.role = role;
+        this.energy = energy;
         this.works = Set.of();
         this.tool = BenchTools::test;
         this.products = List.of();
@@ -114,6 +130,7 @@ public enum JobKind {
             case FARM -> Items.STONE_HOE;
             case FISHING_HUT -> Items.FISHING_ROD;
             case QUARRY_HUT, MINE -> Items.STONE_PICKAXE;
+            case GUARD_POST -> Items.IRON_SWORD;
             default -> null;
         };
     }

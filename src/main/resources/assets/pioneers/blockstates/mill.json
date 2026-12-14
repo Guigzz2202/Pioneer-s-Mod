@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "pioneers:block/village/mill"
+  },
+  "facing=east": {
+   "model": "pioneers:block/village/mill",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "pioneers:block/village/mill",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "pioneers:block/village/mill",
+   "y": 270
+  }
+ }
+}

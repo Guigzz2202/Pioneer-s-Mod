@@ -63,7 +63,7 @@ public final class HabitantGoals {
         g.addGoal(0, new FloatGoal(h));
         g.addGoal(1, new Flee(h));
         g.addGoal(1, new AvoidEntityGoal<>(h, Mob.class, 12.0F, WALK, RUN,
-              e -> hostile(e) && (h.data().has(HabitantData.Trait.FEARFUL) || e.distanceToSqr(h) < 64)));
+              e -> !guard(h) && hostile(e) && (h.data().has(HabitantData.Trait.FEARFUL) || e.distanceToSqr(h) < 64)));
         g.addGoal(2, new Trade(h));
         g.addGoal(2, new BrainWalk(h));
         g.addGoal(3, new Hide(h));
@@ -93,6 +93,11 @@ public final class HabitantGoals {
                 return !h.isSleeping() && super.canUse();
             }
         });
+    }
+
+    /** 1.1.0 (lot 7) : un Garde ne fuit pas. */
+    static boolean guard(HabitantEntity h) {
+        return "guard_post".equals(h.data().jobKind);
     }
 
     static boolean hostile(LivingEntity e) {
@@ -131,6 +136,9 @@ public final class HabitantGoals {
 
         @Override
         public boolean canUse() {
+            if (guard(h)) {
+                return false;
+            }
             LivingEntity a = h.getLastHurtByMob();
             boolean recent = a != null && h.tickCount - h.getLastHurtByMobTimestamp() < 100;
             if (!recent && h.getBrain().getMemory(MemoryModuleType.HURT_BY).isEmpty()) {
@@ -263,6 +271,9 @@ public final class HabitantGoals {
 
         @Override
         public boolean canUse() {
+            if (guard(h)) {
+                return false;
+            }
             ServerLevel sl = server(h);
             if (sl == null || sl.getGameTime() < next) {
                 return false;

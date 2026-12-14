@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "assembler",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "pioneers:bronze_plate"
+   },
+   "count": 4
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:crucible"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:crucible_tongs"
+   },
+   "count": 1
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:foundry_workshop",
+   "count": 1
+  }
+ ]
+}

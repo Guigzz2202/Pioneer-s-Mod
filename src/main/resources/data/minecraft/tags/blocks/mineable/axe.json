@@ -240,6 +240,7 @@
   "pioneers:mine",
   "pioneers:village_warehouse",
   "pioneers:carpenter_workshop",
-  "pioneers:tannery"
+  "pioneers:tannery",
+  "pioneers:guard_post"
  ]
 }

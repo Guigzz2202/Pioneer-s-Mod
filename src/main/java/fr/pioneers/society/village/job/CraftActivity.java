@@ -38,13 +38,26 @@ public final class CraftActivity implements Activity {
         return CACHE.computeIfAbsent(k, kk -> {
             List<BenchRecipe> out = new ArrayList<>();
             for (BenchRecipe r : rm.getAllRecipesFor(PiBronze.BENCH.get())) {
-                if (r.bench() == kk.bench && !r.result().isEmpty() && (kk != JobKind.VILLAGE_KITCHEN || r.result().isEdible())) {
+                if (r.bench() == kk.bench && !r.result().isEmpty() && (kk != JobKind.VILLAGE_KITCHEN || r.result().isEdible())
+                    && (kk != JobKind.MILL || milling(r))) {
                     out.add(r);
                 }
             }
             out.sort((a, b) -> a.getId().toString().compareTo(b.getId().toString()));
             return out;
         });
+    }
+
+    /** 1.1.0 (lot 7) : une recette du Moulin = une recette de l'etabli agricole faite au mortier (mouture, pressage). */
+    static boolean milling(BenchRecipe r) {
+        for (net.minecraft.world.item.crafting.Ingredient t : r.tools()) {
+            for (ItemStack s : t.getItems()) {
+                if (s.is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("pioneers", "tools/mortars")))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Nullable
@@ -74,7 +87,8 @@ public final class CraftActivity implements Activity {
 
     /** L'outil exige est-il dans la case Outil ? (une recette sans outil n'en demande pas) */
     static boolean toolOk(Ctx c, BenchRecipe r) {
-        if (r.tools().isEmpty()) {
+        //1.1.0 (lot 7) : au Moulin, la meule remplace le mortier
+        if (r.tools().isEmpty() || c.kind == JobKind.MILL) {
             return true;
         }
         ItemStack t = c.tile.tool.getStackInSlot(0);
@@ -97,6 +111,10 @@ public final class CraftActivity implements Activity {
         }
         if (on.isEmpty()) {
             c.status = "no_product";
+            return null;
+        }
+        if (!JobEnergy.has(c.level, c.tile.getBlockPos(), c.kind.energy)) {
+            c.status = "no_energy_" + c.kind.energy.id();
             return null;
         }
         String why = "enough";
@@ -144,8 +162,9 @@ public final class CraftActivity implements Activity {
                 }
             }
         }
+        JobEnergy.consume(c.level, c.tile.getBlockPos(), c.kind.energy);
         c.store(r.result().copy());
-        if (!r.tools().isEmpty()) {
+        if (!r.tools().isEmpty() && c.kind != JobKind.MILL) {
             c.tile.wear(c.level, c.level.random);
         }
         c.tile.addXp(2);

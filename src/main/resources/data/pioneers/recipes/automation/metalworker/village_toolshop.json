@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "assembler",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "pioneers:bronze_ingot"
+   },
+   "count": 4
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:bronze_rod"
+   },
+   "count": 2
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 4
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:toolshop",
+   "count": 1
+  }
+ ]
+}

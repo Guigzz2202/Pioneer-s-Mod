@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "carpenter",
+ "tools": [
+  {
+   "tag": "pioneers:tools/saws"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:bronze_plate"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:bell"
+   },
+   "count": 1
+  }
+ ],
+ "result": {
+  "item": "pioneers:guard_post",
+  "count": 1
+ }
+}

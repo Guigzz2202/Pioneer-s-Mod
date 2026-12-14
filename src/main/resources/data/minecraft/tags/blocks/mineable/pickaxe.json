@@ -1822,6 +1822,11 @@
   "pioneers:quarry_hut",
   "pioneers:mason_workshop",
   "pioneers:pottery",
-  "pioneers:village_kitchen"
+  "pioneers:village_kitchen",
+  "pioneers:mill",
+  "pioneers:forge_workshop",
+  "pioneers:coppersmithy",
+  "pioneers:foundry_workshop",
+  "pioneers:toolshop"
  ]
 }

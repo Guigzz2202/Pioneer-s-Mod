@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "joinery",
+ "tier": 1,
+ "time": 140,
+ "items": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:bronze_plate"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:bell"
+   },
+   "count": 1
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:guard_post",
+   "count": 1
+  }
+ ]
+}

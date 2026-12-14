@@ -393,4 +393,47 @@ public final class PatchP110MetiersTests {
             m.clean();
         });
     }
+
+    /** 1.1.0 (lot 7) : sans foyer allume contre elle, la Forge du village ne fabrique rien (etat « Pas d'energie »). */
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_forge_sans_feu", timeoutTicks = 200)
+    public static void p110_forge_sans_feu(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.FORGE_WORKSHOP, 1, 1, 8, 8, ItemStack.EMPTY);
+        List<fr.pioneers.tech.bronze.bench.BenchRecipe> rs = fr.pioneers.society.village.job.CraftActivity.recipes(m.level, JobKind.FORGE_WORKSHOP);
+        Gt.check(!rs.isEmpty(), "recettes du metallier");
+        m.tile.product(rs.get(0).getId().toString())[0] = 1;
+        Gt.check(!fr.pioneers.society.village.job.JobEnergy.has(m.level, m.tile.getBlockPos(), fr.pioneers.society.village.job.JobEnergy.HEAT), "pas de chaleur");
+        Gt.check(fr.pioneers.society.village.job.CraftActivity.recipes(m.level, JobKind.MILL).size() > 0, "recettes du moulin (au mortier)");
+        m.spawn(5, 5);
+        h.runAfterDelay(120, () -> {
+            try {
+                Gt.equal("no_energy_heat", m.tile.status, "etat Pas d'energie");
+            } finally {
+                m.clean();
+            }
+            h.succeed();
+        });
+    }
+
+    /** 1.1.0 (lot 7) : le Garde attaque un monstre a portee de son poste et le tue avec l'arme de la case Outil. */
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_garde", timeoutTicks = 600)
+    public static void p110_garde(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.GUARD_POST, 1, 1, 8, 8, new ItemStack(Items.IRON_SWORD));
+        net.minecraft.world.entity.monster.Husk husk = net.minecraft.world.entity.EntityType.HUSK.create(m.level);
+        BlockPos at = Gt.standing(m.level, h.absolutePos(new BlockPos(14, 2, 14)));
+        husk.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        husk.setNoAi(true);
+        husk.setPersistenceRequired();
+        m.level.addFreshEntity(husk);
+        m.spawn(4, 4);
+        h.succeedWhen(() -> {
+            Gt.check(!husk.isAlive(), "monstre tue (" + m.why() + ")");
+            Gt.check(m.tile.xp >= 2, "le garde l'a tue");
+            Gt.check(m.worker.isAlive(), "le garde vit");
+            m.clean();
+        });
+    }
 }
