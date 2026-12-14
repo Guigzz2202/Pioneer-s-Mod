@@ -255,6 +255,7 @@ public final class JobService {
         h.data().jobKind = null;
         h.data().jobStatus = "";
         h.syncRole();
+        h.bubble(0);
     }
 
     /** Affectation automatique (HDV) : premier bloc metier du village qui a une place. */

@@ -542,6 +542,7 @@ public final class HabitantGoals {
                         tile.setChanged();
                     }
                     h.data().jobStatus = "";
+                    h.bubble(tile.level() >= fr.pioneers.society.village.job.JobLevels.MAX ? 2 : 0);
                     return true;
                 }
                 status = ctx.status;
@@ -552,6 +553,8 @@ public final class HabitantGoals {
                 tile.setChanged();
             }
             h.data().jobStatus = status;
+            //bulle : arret qui demande le joueur (pas « assez de stock » ni « rien a faire »)
+            h.bubble("enough".equals(status) || "nothing".equals(status) ? 0 : 1);
             return false;
         }
 

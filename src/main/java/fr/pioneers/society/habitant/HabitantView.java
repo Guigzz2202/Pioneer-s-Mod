@@ -22,6 +22,10 @@ public final class HabitantView {
         t.putString("role", h.role().id());
         t.putString("age", h.ageStage());
         t.putString("state", d.state.id());
+        //1.1.0 (lot 9) : raison d'arret de son activite (fiche)
+        if (!h.data().jobStatus.isEmpty()) {
+            t.putString("jobStatus", h.data().jobStatus);
+        }
         t.putInt("mood", h.mood());
         t.putIntArray("needs", d.needs.clone());
         ListTag tr = new ListTag();

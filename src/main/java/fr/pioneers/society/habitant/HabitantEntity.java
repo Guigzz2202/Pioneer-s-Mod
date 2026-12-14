@@ -33,6 +33,9 @@ public class HabitantEntity extends Villager {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> ELDER = net.minecraft.network.syncher.SynchedEntityData
           .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 
+    /** 1.1.0 (lot 9) : bulle d'etat (0 aucune, 1 activite arretee, 2 maitrise : bloc metier au niveau 10). Change rarement. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> BUBBLE = net.minecraft.network.syncher.SynchedEntityData
+          .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BYTE);
     /** 1.1.0 (lot 3) : role affiche quand il vient d'un bloc metier ou d'un village de joueur (-1 = du metier vanilla). Change rarement. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> ROLE = net.minecraft.network.syncher.SynchedEntityData
           .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BYTE);
@@ -67,6 +70,7 @@ public class HabitantEntity extends Villager {
         super.defineSynchedData();
         entityData.define(ELDER, false);
         entityData.define(ROLE, (byte) -1);
+        entityData.define(BUBBLE, (byte) 0);
     }
 
     /** Apparence (tiree de l'UUID ; recalculee si l'habitant devient ancien). */
@@ -84,6 +88,17 @@ public class HabitantEntity extends Villager {
             return HabitantRole.values()[r];
         }
         return HabitantRole.of(getVillagerData().getProfession());
+    }
+
+    public int bubble() {
+        return entityData.get(BUBBLE);
+    }
+
+    /** 1.1.0 (lot 9) : pose la bulle (serveur), envoyee seulement si elle change. */
+    public void bubble(int b) {
+        if (entityData.get(BUBBLE) != (byte) b) {
+            entityData.set(BUBBLE, (byte) b);
+        }
     }
 
     /** 1.1.0 (lot 3) : recalcule le role (serveur) et ne l'envoie qu'au changement. */

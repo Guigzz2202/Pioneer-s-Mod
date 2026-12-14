@@ -188,6 +188,11 @@ public class VillagerScreen extends Screen {
         y += 10;
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.state." + h.getString("state")), x, y, 0.8F, ACCENT, w);
         y += 14;
+        if (h.contains("jobStatus")) {
+            //1.1.0 (lot 9) : pourquoi son activite est arretee
+            GuiDraw.wrapped(g, font, Component.translatable("job.pioneers.status." + h.getString("jobStatus")), x, y - 4, 0.65F, BAD, w, 2, 7);
+            y += 12;
+        }
         int mood = Mth.clamp(h.getInt("mood"), 0, 10);
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.mood", mood), x, y, 0.8F, TEXT, w);
         y += 9;

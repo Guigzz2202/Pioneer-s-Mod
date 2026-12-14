@@ -73,6 +73,21 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
           int light) {
         getModel().slim(e.look().female());
         super.render(e, yaw, partial, pose, buffers, light);
+        //1.1.0 (lot 9) : bulle d'etat au-dessus de la tete (activite arretee : « ! » rouge ; maitrise : etoile doree)
+        int bubble = e.bubble();
+        if (bubble != 0 && !e.isInvisible() && entityRenderDispatcher.distanceToSqr(e) < 24 * 24) {
+            pose.pushPose();
+            pose.translate(0, e.getBbHeight() + (e.hasCustomName() ? 0.85F : 0.55F), 0);
+            pose.mulPose(entityRenderDispatcher.cameraOrientation());
+            pose.scale(-0.035F, -0.035F, 0.035F);
+            net.minecraft.client.gui.Font font = getFont();
+            String txt = bubble == 1 ? "!" : "★";
+            int color = bubble == 1 ? 0xFFE3735F : 0xFFE8C04A;
+            float x = -font.width(txt) / 2F;
+            font.drawInBatch(txt, x, 0, color, false, pose.last().pose(), buffers, net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0x40000000,
+                  light);
+            pose.popPose();
+        }
     }
 
     @Override

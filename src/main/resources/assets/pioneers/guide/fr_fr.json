@@ -18611,6 +18611,86 @@
      "text": "Le temps ne pardonne rien. Les actes, parfois. Trois façons de racheter une faute, toutes possibles même au palier Hostile, toutes sous le plafond de §l+30 points par peuple et par jour§r. Elles rachètent, elles ne font pas d'amis : un gain s'arrête à 0.\n• §6Amende honorable§r (onglet Réparations du Tableau d'un de leurs villages) : payer en Shining, ou livrer la marchandise que le village demande (la Pénurie en cours si elle convient). +10 au peuple, +5 à chaque villageois fâché. Le prix suit la haine : 50 + profondeur² / 40 Shining (140 à −60, 1 050 à −200, 2 300 à −300 ; une moyenne de village de −100 compte comme −300), doublé pour la seconde du jour ; deux par jour et par peuple.\n• §6Émissaire Colporteur§r (§lMaj + clic droit§r sur un Colporteur) : il porte une offrande à un peuple fâché (amende × 1,5), qui arrive §l2 jours§r plus tard : +15. Un envoi par jour, un émissaire par peuple. Refusé si les Colporteurs vous tiennent pour Hostile ; ils ne se réconcilient pas avec eux-mêmes par un des leurs.\n• §6Tâches§r du Tableau, une à la fois : livrer une quantité d'un bien (+12 / +6), tenir la place une nuit et y tuer 3 monstres (+15 / +8), remettre 6 parcelles des champs en culture (+10 / +6), repousser un raid (+25 / +10, en 5 jours).\n§lDrapeau blanc§r : une bannière blanche en main calme les golems du village près du Tableau et pendant une de ses tâches. Un coup porté à un villageois ou à un golem la rompt pour la journée."
     },
     {
+     "section": "Le village du joueur",
+     "title": "L'hôtel de ville",
+     "items": [
+      "pioneers:town_hall",
+      "pioneers:surveyor_cord"
+     ],
+     "text": "Poser un §6Hôtel de ville§r (établi du charpentier) sur un chunk de votre nation fonde §lvotre village§r : un par joueur, 60 habitants et 64 chunks au plus. Sans clan, n'importe quel chunk libre convient ; dans un clan, il faut un chunk du clan et la permission §6Fonder un village§r de votre rôle.\n• Clic droit : l'écran du village. §lVillage§r (journal), §lHabitants§r, §lParcelles§r (en rouge : en défaut, avec la raison), §lEntrepôt§r (stock, demandes, commandes), §lRéglages§r (affectation et logement automatiques, couvre-feu, naissances, voyageurs, cloche, horaires) et §lChunks§r (clic sur la carte : ajouter ou retirer un chunk voisin de la nation).\n• Les habitants qui se trouvent dans vos chunks rejoignent le village. Casser l'hôtel de ville suspend le village ; le reposer dans ses chunks le rouvre."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "Parcelles et cordeau",
+     "items": [
+      "pioneers:surveyor_cord",
+      "pioneers:field_marker",
+      "pioneers:grove_marker"
+     ],
+     "text": "Le §6Cordeau d'arpenteur§r (établi du tanneur) trace les §lparcelles§r : clic sur un coin au sol, puis sur le coin opposé (3 à 64 blocs de côté) ; Maj + clic efface la parcelle visée ; en main, il montre les contours (rouge = en défaut).\n• Ce qu'on pose dedans décide de ce qu'elle est : un §llit§r = une Maison ; un §lbloc métier§r = un bâtiment de métier ; un §lpiquet de zone§r = une parcelle de travail (Champ, Enclos, Bosquet, Carrière, Pêcherie, Puits de mine), rattachée seule au bâtiment compatible le plus proche (48 blocs).\n• Un seul bloc métier par parcelle ; deux parcelles ne se chevauchent pas, sauf le Puits dans sa Mine. Quand le village a des Maisons, les habitants ne dorment que dans leurs lits."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "Les blocs métier",
+     "items": [
+      "pioneers:lumber_camp",
+      "pioneers:farm",
+      "pioneers:quarry_hut"
+     ],
+     "text": "Le §lbloc métier§r est le cerveau d'une activité : posez-le dans une parcelle avec un §lcoffre§r ou un §ltonneau§r (le stockage), mettez l'outil dans sa §lcase Outil§r. Un sans-emploi du village prend la place tout seul (ou bouton §6Embaucher§r).\n• §lActivité§r : cochez les produits et réglez « garder N » (∞ = jusqu'au stockage plein). Stockage plein ou assez de stock : l'habitant s'arrête ; un « ! » rouge au-dessus de sa tête dit qu'il vous attend (la raison est dans l'onglet et sur sa fiche).\n• §lNiveau§r 1 à 10 : il gagne de l'expérience au travail. Plus vite à chaque niveau (×2,2 au niveau 10), un 2e habitant au niveau 5, un 3e au niveau 10, moins d'usure d'outil, plus de parcelles de travail, récoltes plus abondantes. Le niveau reste dans l'objet quand on casse le bloc.\n• Métiers de récolte : §6Cabane du bûcheron§r (Bosquets), §6Ferme§r (Champs et Enclos), §6Cabane du pêcheur§r (Pêcheries), §6Atelier du carrier§r (Carrières, en gradins)."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "La mine",
+     "items": [
+      "pioneers:mine",
+      "pioneers:shaft_marker"
+     ],
+     "text": "Bâtissez une parcelle §lMine§r avec le §6Poste de mine§r et un coffre (échelles, barrières de chêne, lanternes, pierre), puis tracez §ldedans§r un §lPuits de 5 × 5§r et posez le piquet de puits dans un coin.\n• Le mineur descend par l'échelle et creuse couche par couche : les 9 blocs du centre, la paroi colmatée de sa roche, une échelle au nord ; un étai dans chaque coin toutes les 4 couches, une lanterne toutes les 8.\n• Au fond (−32 par défaut, réglable dans l'onglet Activité), chaque geste rend de la roche et, 25 % du temps (+3 par niveau), un minerai brut selon la profondeur. Sur un gisement du mod, son minerai s'ajoute à la table. Jamais de redstone."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "L'entrepôt du village",
+     "items": [
+      "pioneers:village_warehouse",
+      "pioneers:warehouse_inlet",
+      "pioneers:warehouse_outlet",
+      "pioneers:village_package"
+     ],
+     "text": "Posez l'§6Entrepôt du village§r dans une parcelle avec une §6interface d'entrée§r et une §6interface de sortie§r de votre entrepôt, reliées aux cordes. Son §lCoursier§r fait le lien à pied :\n• il §lramasse§r les produits des métiers (stockage à moitié plein, ou toutes les 2 heures) et les dépose à l'entrée ;\n• ce que les métiers §ldemandent§r (outil de rechange, échelles et lanternes de la mine, graines, entrées des artisans) devient des règles « garder N » de la sortie, et il le livre ;\n• l'onglet §lEntrepôt§r de l'hôtel de ville montre le stock : un clic §lcommande§r (Maj : une pile), et la commande arrive en §6colis postal§r dans votre boîte aux lettres.\nC'est le seul pont entre le village et votre logistique : vos câbles et robots peuvent remplir et vider ce même entrepôt."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "Artisans et cuisine",
+     "items": [
+      "pioneers:carpenter_workshop",
+      "pioneers:mason_workshop",
+      "pioneers:pottery",
+      "pioneers:tannery",
+      "pioneers:village_kitchen"
+     ],
+     "text": "Les §lartisans§r fabriquent les recettes de l'établi de leur métier, aux mêmes coûts : §6Atelier du charpentier§r, §6Atelier du maçon§r, §6Poterie§r, §6Tannerie§r. Cochez les recettes dans la liste (molette pour défiler) ; leurs entrées sont prises dans le coffre et demandées à l'Entrepôt ; l'outil d'établi va dans la case Outil. Un geste dure 5 s (20 s pour une pièce de 5 entrées ou plus) : plus lent qu'une machine.\n• La §6Cuisine du village§r prépare les plats cochés ; chaque habitant y prend un repas par jour à partir de midi (besoin Nourriture)."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "L'âge du bronze et la garde",
+     "items": [
+      "pioneers:mill",
+      "pioneers:forge_workshop",
+      "pioneers:coppersmithy",
+      "pioneers:guard_post"
+     ],
+     "text": "Les blocs de l'âge du bronze prennent de l'§lénergie§r à leurs voisins à chaque geste : §6Moulin§r (un arbre qui tourne raccordé au bloc ; mouture et pressage sans mortier), §6Forge du village§r et §6Fonderie du village§r (un foyer allumé contre le bloc), §6Chaudronnerie§r (un réservoir de vapeur, 25 mB par geste) ; l'§6Outillerie§r n'en demande pas. Les §6Atelier de composants§r et §6Atelier électrique§r (MKI) prennent 200 FE par geste.\n• Le §6Poste de garde§r : son Garde fait sa ronde et attaque les monstres à 24 blocs avec l'arme de la case Outil. Il ne fuit pas."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "Recrues, voyageurs, naissances",
+     "items": [
+      "pioneers:town_hall"
+     ],
+     "text": "• §lRecruter§r : sur la fiche d'un habitant d'un village sauvage, le bouton §6Recruter au village§r apparaît à la confiance 3 si votre village a de la place ; il vous rejoint à l'hôtel de ville et garde son métier (un Marchand garde ses échanges).\n• §lVoyageurs§r : si l'hôtel de ville les accueille, un nouvel habitant arrive tous les 3 jours.\n• §lNaissances§r : selon le réglage de l'hôtel de ville, avec un lit libre, jusqu'à 60 habitants."
+    },
+    {
      "section": "Les documents du Carnet",
      "title": "Les documents du Carnet",
      "items": [
