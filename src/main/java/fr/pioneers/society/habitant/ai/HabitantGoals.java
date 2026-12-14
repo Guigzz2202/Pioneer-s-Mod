@@ -810,6 +810,14 @@ public final class HabitantGoals {
                 || !HabitantPois.freeBed(sl, h.blockPosition())) {
                 return;
             }
+            //1.1.0 (lot 8) : village de joueur : naissances selon l'HDV et dans la limite de la population
+            if (h.data().village != null) {
+                var settings = h.villageSettings();
+                var v = fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer()).of(h.data().village);
+                if ((settings != null && !settings.births) || (v != null && v.habitants.size() >= fr.pioneers.society.village.hall.VillageRules.MAX_HABITANTS)) {
+                    return;
+                }
+            }
             Villager baby = h.getBreedOffspring(sl, other);
             if (baby == null) {
                 return;

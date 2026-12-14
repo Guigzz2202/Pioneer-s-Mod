@@ -50,6 +50,9 @@ public enum JobKind {
     COPPERSMITHY(HabitantRole.COPPERSMITH, fr.pioneers.tech.bronze.bench.BenchType.COPPERSMITH, JobEnergy.STEAM),
     FOUNDRY_WORKSHOP(HabitantRole.FOUNDER, fr.pioneers.tech.bronze.bench.BenchType.MOLDER, JobEnergy.HEAT),
     TOOLSHOP(HabitantRole.TOOLMAKER, fr.pioneers.tech.bronze.bench.BenchType.TOOLMAKER, JobEnergy.NONE),
+    //1.1.0 (lot 8) : ateliers MKI (FE) : composants de base, pieces electriques
+    COMPONENTS_WORKSHOP(HabitantRole.ASSEMBLER, fr.pioneers.tech.bronze.bench.BenchType.COMPONENTS, JobEnergy.FE),
+    ELECTRIC_WORKSHOP(HabitantRole.ELECTRICIAN, fr.pioneers.tech.bronze.bench.BenchType.REDSTONER, JobEnergy.FE),
     GUARD_POST(HabitantRole.GUARD, Set.of(), s -> s.getItem() instanceof net.minecraft.world.item.SwordItem
                                                  || s.getItem() instanceof net.minecraft.world.item.AxeItem, List.of());
 

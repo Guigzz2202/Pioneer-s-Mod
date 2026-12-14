@@ -20,6 +20,8 @@ public final class VillageBootstrap {
         fr.pioneers.society.village.hall.HallService.init();
         //1.1.0 (lot 3) : blocs metier et blocs de zone
         fr.pioneers.society.village.job.JobBlocks.init();
+        //1.1.0 (lot 8) : recrutement, voyageurs
+        fr.pioneers.society.village.hall.VillageLife.init();
         VillageItems.init();
         Villagers.init();
         Villages.init();

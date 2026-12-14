@@ -96,7 +96,7 @@ public interface Activity {
             case MINE -> MineActivity.INSTANCE;
             case VILLAGE_WAREHOUSE -> CourierActivity.INSTANCE;
             case CARPENTER_WORKSHOP, MASON_WORKSHOP, POTTERY, TANNERY, VILLAGE_KITCHEN, MILL, FORGE_WORKSHOP, COPPERSMITHY, FOUNDRY_WORKSHOP,
-                 TOOLSHOP -> CraftActivity.INSTANCE;
+                 TOOLSHOP, COMPONENTS_WORKSHOP, ELECTRIC_WORKSHOP -> CraftActivity.INSTANCE;
             case GUARD_POST -> GuardActivity.INSTANCE;
         };
     }

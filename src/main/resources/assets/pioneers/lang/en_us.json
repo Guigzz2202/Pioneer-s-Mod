@@ -22361,5 +22361,16 @@
   "job.pioneers.status.no_energy_rotation": "No power: a turning shaft must be connected to the block.",
   "job.pioneers.status.no_energy_heat": "No power: a lit hearth must touch the block.",
   "job.pioneers.status.no_energy_steam": "No power: a steam tank must touch the block.",
-  "job.pioneers.status.no_energy_fe": "No power: a charged battery or cable must touch the block."
+  "job.pioneers.status.no_energy_fe": "No power: a charged battery or cable must touch the block.",
+  "habitant.pioneers.role.assembler": "Assembler",
+  "habitant.pioneers.role.electrician": "Electrician",
+  "habitant.pioneers.recruit": "Recruit to the village",
+  "hall.pioneers.msg.recruited": "%s joins your village “%s”.",
+  "hall.pioneers.msg.recruit_refused": "They will not follow you (trust, room in the village).",
+  "hall.pioneers.log.recruited": "%s was recruited.",
+  "hall.pioneers.log.traveler": "A traveler, %s, settles in the village.",
+  "block.pioneers.components_workshop": "Components Workshop",
+  "description.pioneers.components_workshop": "Assembler job block: basic components bench recipes; it needs energy (FE) against the block.",
+  "block.pioneers.electric_workshop": "Electric Workshop",
+  "description.pioneers.electric_workshop": "Electrician job block: redstoner's bench recipes; it needs energy (FE) against the block."
 }

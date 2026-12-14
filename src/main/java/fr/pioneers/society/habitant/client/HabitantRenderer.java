@@ -42,7 +42,8 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
           Map.entry(HabitantRole.COURIER, 0x7A5A8C), Map.entry(HabitantRole.CARPENTER, 0x8C6A3C), Map.entry(HabitantRole.MASON, 0x6E6E74),
           Map.entry(HabitantRole.POTTER, 0xA0583A), Map.entry(HabitantRole.TANNER, 0x6A4A2E), Map.entry(HabitantRole.COOK, 0xD8D4CC),
           Map.entry(HabitantRole.MILLER, 0xC8BC9C), Map.entry(HabitantRole.SMITH, 0x3C3A3A), Map.entry(HabitantRole.COPPERSMITH, 0xA85E3A),
-          Map.entry(HabitantRole.FOUNDER, 0x5A4C44), Map.entry(HabitantRole.TOOLMAKER, 0x5C6470), Map.entry(HabitantRole.GUARD, 0x2E4466));
+          Map.entry(HabitantRole.FOUNDER, 0x5A4C44), Map.entry(HabitantRole.TOOLMAKER, 0x5C6470), Map.entry(HabitantRole.GUARD, 0x2E4466),
+          Map.entry(HabitantRole.ASSEMBLER, 0x46607A), Map.entry(HabitantRole.ELECTRICIAN, 0xB08C2C));
     /** Couleurs des trois peuples de villageois ({@code data/pioneers/peoples/*.json}). */
     private static final Map<String, Integer> PEOPLE = Map.of("restorers", 0x2F4B8C, "bare_hands", 0x8C8A84, "peddlers", 0x4E8F7E);
 
@@ -176,7 +177,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
                 case LUMBERJACK -> LUMBER;
                 case MINER -> MINER_GEAR;
                 case COURIER -> FISHER;
-                case CARPENTER, MASON, POTTER, TANNER, COOK, MILLER, SMITH, COPPERSMITH, FOUNDER, TOOLMAKER -> CRAFT;
+                case CARPENTER, MASON, POTTER, TANNER, COOK, MILLER, SMITH, COPPERSMITH, FOUNDER, TOOLMAKER, ASSEMBLER, ELECTRICIAN -> CRAFT;
                 case GUARD -> LUMBER;
                 default -> Set.of();
             };

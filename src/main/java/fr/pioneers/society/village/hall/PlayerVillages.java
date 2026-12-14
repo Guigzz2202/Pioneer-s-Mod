@@ -46,6 +46,8 @@ public final class PlayerVillages extends SavedData {
         public final LinkedHashMap<UUID, CompoundTag> habitants = new LinkedHashMap<>();
         /** Journal court (naissances, morts, arrivees, attaques) : cles de langue et arguments. */
         public final ListTag journal = new ListTag();
+        /** 1.1.0 (lot 8) : jour de jeu du dernier voyageur accueilli. */
+        public long lastTraveler;
 
         Village(UUID founder, String founderName, ResourceKey<Level> dim) {
             this.founder = founder;
@@ -87,6 +89,7 @@ public final class PlayerVillages extends SavedData {
             }
             t.put("habitants", hs);
             t.put("journal", journal.copy());
+            t.putLong("traveler", lastTraveler);
             return t;
         }
 
@@ -106,6 +109,7 @@ public final class PlayerVillages extends SavedData {
                 }
             }
             v.journal.addAll(t.getList("journal", Tag.TAG_COMPOUND));
+            v.lastTraveler = t.getLong("traveler");
             return v;
         }
     }

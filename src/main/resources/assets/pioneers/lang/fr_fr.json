@@ -22361,5 +22361,16 @@
   "job.pioneers.status.no_energy_rotation": "Pas d'énergie : il faut un arbre qui tourne raccordé au bloc.",
   "job.pioneers.status.no_energy_heat": "Pas d'énergie : il faut un foyer allumé contre le bloc.",
   "job.pioneers.status.no_energy_steam": "Pas d'énergie : il faut un réservoir de vapeur contre le bloc.",
-  "job.pioneers.status.no_energy_fe": "Pas d'énergie : il faut une batterie ou un câble chargé contre le bloc."
+  "job.pioneers.status.no_energy_fe": "Pas d'énergie : il faut une batterie ou un câble chargé contre le bloc.",
+  "habitant.pioneers.role.assembler": "Assembleur",
+  "habitant.pioneers.role.electrician": "Électricien",
+  "habitant.pioneers.recruit": "Recruter au village",
+  "hall.pioneers.msg.recruited": "%s rejoint votre village « %s ».",
+  "hall.pioneers.msg.recruit_refused": "Il ne vous suit pas (confiance, place au village).",
+  "hall.pioneers.log.recruited": "%s a été recruté.",
+  "hall.pioneers.log.traveler": "Un voyageur, %s, s'installe au village.",
+  "block.pioneers.components_workshop": "Atelier de composants",
+  "description.pioneers.components_workshop": "Bloc métier de l'Assembleur : recettes de l'établi des composants de base ; il lui faut de l'énergie (FE) contre le bloc.",
+  "block.pioneers.electric_workshop": "Atelier électrique",
+  "description.pioneers.electric_workshop": "Bloc métier de l'Électricien : recettes de l'établi du redstoneur ; il lui faut de l'énergie (FE) contre le bloc."
 }

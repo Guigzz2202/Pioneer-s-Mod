@@ -214,6 +214,12 @@ public class VillagerScreen extends Screen {
             y += 8;
         }
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.children", h.getInt("children")), x, y, 0.7F, DIM, w);
+        //1.1.0 (lot 8) : recruter vers son village
+        if (h.getBoolean("recruit")) {
+            int bx = x0 + 8, by = y0 + H - 22;
+            g.fill(bx, by, bx + HAB_W - 16, by + 14, 0xFF2C3E46);
+            GuiDraw.center(g, font, Component.translatable("habitant.pioneers.recruit"), bx + (HAB_W - 16) / 2F, by + 3, 0.8F, ACCENT, HAB_W - 20);
+        }
     }
 
     /** Jauge de 0 a 100 : vert au-dessus de 60, ambre de 30 a 60, rouge en dessous. */
@@ -334,7 +340,13 @@ public class VillagerScreen extends Screen {
         }
         int bwid = (W - 16 - 8) / 3;
         int action = -1;
-        if (inside(mx, my, left + 8, top + BTN_Y, bwid, BTN_H) && canTrade) {
+        if (habitant != null && habitant.getBoolean("recruit")
+            && inside(mx, my, left + W + HAB_GAP + 8, top + H - 22, HAB_W - 16, 14)) {
+            action = RpActions.VILLAGER_RECRUIT;
+        }
+        if (action >= 0) {
+            //recrutement : rien d'autre a tester
+        } else if (inside(mx, my, left + 8, top + BTN_Y, bwid, BTN_H) && canTrade) {
             action = RpActions.VILLAGER_TRADE;
         } else if (inside(mx, my, left + 12 + bwid, top + BTN_Y, bwid, BTN_H)) {
             action = RpActions.VILLAGER_TALK;

@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -435,5 +436,38 @@ public final class PatchP110MetiersTests {
             Gt.check(m.worker.isAlive(), "le garde vit");
             m.clean();
         });
+    }
+
+    /** 1.1.0 (lot 8) : recrutement d'un habitant sauvage (confiance 3) et voyageur accueilli a l'hotel de ville. */
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_recrue_voyageur", timeoutTicks = 60)
+    public static void p110_recrue_voyageur(GameTestHelper h) {
+        Gt.Scope s = Gt.begin(h);
+        ServerLevel level = s.level;
+        ServerPlayer founder = s.player("gtvlife", "Fondateur", new BlockPos(1, 2, 1));
+        BlockPos hall = h.absolutePos(new BlockPos(10, 2, 10));
+        h.setBlock(new BlockPos(10, 2, 10), fr.pioneers.society.village.hall.HallBlocks.TOWN_HALL.getBlock().defaultBlockState());
+        Gt.check(fr.pioneers.society.village.hall.HallService.place(level, hall, founder), "village fonde");
+        PlayerVillages data = PlayerVillages.get(s.server);
+        PlayerVillages.Village v = data.of(founder.getUUID());
+        HabitantEntity wild = HabitantTypes.HABITANT.get().create(level);
+        BlockPos far = Gt.standing(level, h.absolutePos(new BlockPos(2, 2, 18)));
+        wild.moveTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(wild);
+        try {
+            Gt.check(!fr.pioneers.society.village.hall.VillageLife.eligible(level, founder, wild, 2), "confiance 2 : refuse");
+            Gt.check(fr.pioneers.society.village.hall.VillageLife.eligible(level, founder, wild, 3), "confiance 3 : accepte");
+            int before = v.journal.size();
+            fr.pioneers.society.village.hall.VillageLife.arrive(level, data, v, 5);
+            Gt.check(v.journal.size() == before + 1, "voyageur inscrit au journal");
+            Gt.equal(5L, v.lastTraveler, "jour du voyageur");
+            List<HabitantEntity> arrived = level.getEntitiesOfClass(HabitantEntity.class, new net.minecraft.world.phys.AABB(hall).inflate(4),
+                  e -> v.founder.equals(e.data().village));
+            Gt.check(!arrived.isEmpty(), "le voyageur est a l'hotel de ville");
+            arrived.forEach(HabitantEntity::discard);
+        } finally {
+            wild.discard();
+            data.remove(v);
+        }
+        s.done();
     }
 }

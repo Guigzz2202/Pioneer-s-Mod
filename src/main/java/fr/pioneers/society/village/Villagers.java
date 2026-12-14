@@ -323,7 +323,10 @@ public final class Villagers {
         }
         //1.1.0 (lot 1) : role, age, etat, humeur, besoins, traits et famille de l'Habitant
         if (v instanceof fr.pioneers.society.habitant.HabitantEntity h) {
-            t.put("habitant", fr.pioneers.society.habitant.HabitantView.tag(level, h));
+            CompoundTag ht = fr.pioneers.society.habitant.HabitantView.tag(level, h);
+            //1.1.0 (lot 8) : recrutement vers le village du joueur
+            ht.putBoolean("recruit", fr.pioneers.society.village.hall.VillageLife.eligible(level, player, h, Dialogue.trust(a)));
+            t.put("habitant", ht);
         }
         RpNet.send(player, RpActions.VILLAGER_VIEW, t);
     }

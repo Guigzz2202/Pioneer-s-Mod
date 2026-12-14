@@ -1827,6 +1827,8 @@
   "pioneers:forge_workshop",
   "pioneers:coppersmithy",
   "pioneers:foundry_workshop",
-  "pioneers:toolshop"
+  "pioneers:toolshop",
+  "pioneers:components_workshop",
+  "pioneers:electric_workshop"
  ]
 }
