@@ -71,6 +71,10 @@ public final class JobService {
             }
         }
         v.put("products", ps);
+        if (k == JobKind.MINE) {
+            v.putInt("depth", t.depth);
+            v.putInt("dug", t.cursor);
+        }
         Parcel b = t.building(level);
         if (b != null) {
             v.put("building", parcel(level, b));
@@ -142,6 +146,11 @@ public final class JobService {
                 }
             }
             case "hire" -> hire(level, tile, v);
+            case "depth" -> {
+                Parcel b = tile.building(level);
+                int top = b == null ? 320 : b.base - 2;
+                tile.depth = Math.max(MineActivity.MIN_DEPTH, Math.min(top, tile.depth + t.getInt("delta")));
+            }
             case "height" -> {
                 Parcel p = ParcelData.get(level).get(t.getInt("parcel"));
                 Parcel b = tile.building(level);

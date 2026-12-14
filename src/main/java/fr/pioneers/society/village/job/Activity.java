@@ -20,8 +20,14 @@ public interface Activity {
     @Nullable
     Task next(Ctx c);
 
-    /** Une tache : marcher jusqu'a {@code target}, geste de {@code ticks}, puis {@code effect}. */
-    record Task(BlockPos target, int ticks, Consumer<Ctx> effect) {
+    /**
+     * Une tache : marcher jusqu'a {@code target}, geste de {@code ticks}, puis {@code effect}. {@code climb} (lot 4) : la cible est dans
+     * un puits, l'habitant y descend (et en remonte) par l'echelle ({@code Ctx.via} : haut de la colonne de l'echelle).
+     */
+    record Task(BlockPos target, int ticks, Consumer<Ctx> effect, boolean climb) {
+        public Task(BlockPos target, int ticks, Consumer<Ctx> effect) {
+            this(target, ticks, effect, false);
+        }
     }
 
     /** Ce que voit l'activite. {@code status} = cle de la raison d'arret quand aucune tache n'est proposee. */
@@ -35,6 +41,9 @@ public interface Activity {
         public String status = "nothing";
         /** Cible de la tache dont l'effet s'applique (posee par le but de l'habitant). */
         public BlockPos target = BlockPos.ZERO;
+        /** Puits (lot 4) : haut de la colonne de l'echelle (case de la bouche), ou null hors d'une mine. */
+        @Nullable
+        public BlockPos via;
 
         public Ctx(ServerLevel level, HabitantEntity h, JobTile tile, JobKind kind, Parcel building, List<Parcel> works) {
             this.level = level;
@@ -84,6 +93,7 @@ public interface Activity {
             case FARM -> FarmActivity.INSTANCE;
             case FISHING_HUT -> FishActivity.INSTANCE;
             case QUARRY_HUT -> QuarryActivity.INSTANCE;
+            case MINE -> MineActivity.INSTANCE;
         };
     }
 }

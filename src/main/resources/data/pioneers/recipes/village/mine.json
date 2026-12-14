@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "carpenter",
+ "tools": [
+  {
+   "tag": "pioneers:tools/saws"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 6
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:flint_pickaxe"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:ladder"
+   },
+   "count": 2
+  }
+ ],
+ "result": {
+  "item": "pioneers:mine",
+  "count": 1
+ }
+}

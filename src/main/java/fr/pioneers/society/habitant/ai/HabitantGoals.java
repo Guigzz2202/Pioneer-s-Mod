@@ -479,6 +479,9 @@ public final class HabitantGoals {
         private final HabitantEntity h;
         private long next, repath, arrived, giveUp, swingAt;
         @Nullable
+        private BlockPos via;
+        private boolean ascending;
+        @Nullable
         private fr.pioneers.society.village.job.Activity.Ctx ctx;
         @Nullable
         private fr.pioneers.society.village.job.Activity.Task task;
@@ -541,11 +544,14 @@ public final class HabitantGoals {
             arrived = -1;
             repath = now + 40;
             giveUp = now + 400;
+            via = task.climb() ? ctx.via : null;
             h.data().state = HabitantState.GOING_TO_WORK;
             if (ctx.tile.hasTool()) {
                 h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ctx.tile.tool.getStackInSlot(0).copy());
             }
-            walkTo(h, task.target(), WALK);
+            if (via == null || !inColumn()) {
+                walkTo(h, via != null ? via : task.target(), WALK);
+            }
         }
 
         @Override
@@ -553,13 +559,58 @@ public final class HabitantGoals {
             return true;
         }
 
+        /** Dans la colonne de l'echelle du puits (lot 4). */
+        private boolean inColumn() {
+            return via != null && Math.abs(h.getX() - (via.getX() + 0.5)) < 1.2 && Math.abs(h.getZ() - (via.getZ() + 0.5)) < 1.2
+                   && h.getY() <= via.getY() + 1.5;
+        }
+
+        /** Monte ou descend le long de l'echelle vers la hauteur {@code feet} ; vrai une fois arrive. */
+        private boolean climbTo(double feet) {
+            h.getNavigation().stop();
+            h.climbing = true;
+            h.setNoGravity(true);
+            double dy = feet - h.getY();
+            double step = Math.max(-0.18, Math.min(0.18, dy));
+            h.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            h.setPos(via.getX() + 0.5, h.getY() + step, via.getZ() + 0.5);
+            return Math.abs(dy) < 0.05;
+        }
+
+        /** Sortie du puits : pose l'habitant sur le sol de la Mine, a cote de la bouche, et lui rend la gravite. */
+        private void leaveShaft() {
+            BlockPos out = via.north(2);
+            BlockPos stand = h.level().getBlockState(out).isAir() ? out : via.above();
+            h.setPos(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+            h.climbing = false;
+            h.setNoGravity(false);
+        }
+
         @Override
         public void tick() {
             long now = h.level().getGameTime();
-            BlockPos t = task.target();
+            BlockPos t = task == null ? via : task.target();
+            if (via != null && (ascending || h.climbing || inColumn())) {
+                //puits : par l'echelle seulement (le chemin vanilla ne descend pas les echelles)
+                if (ascending) {
+                    if (climbTo(via.getY())) {
+                        leaveShaft();
+                        ascending = false;
+                        done = true;
+                    }
+                    return;
+                }
+                if (arrived < 0) {
+                    if (!climbTo(t.getY() + 1)) {
+                        return;
+                    }
+                    arrived = now;
+                    h.data().state = HabitantState.WORKING;
+                }
+            }
             double dx = h.getX() - (t.getX() + 0.5), dz = h.getZ() - (t.getZ() + 0.5), dy = h.getY() - t.getY();
             boolean close = dx * dx + dz * dz <= 6.25 && Math.abs(dy) <= 3.5;
-            if (arrived < 0 && close) {
+            if (arrived < 0 && close && via == null) {
                 arrived = now;
                 h.getNavigation().stop();
                 h.data().state = HabitantState.WORKING;
@@ -574,25 +625,50 @@ public final class HabitantGoals {
                     ctx.target = t;
                     task.effect().accept(ctx);
                     ctx.tile.setChanged();
-                    done = true;
                     next = now + 5;
+                    //dans le puits : la tache suivante s'enchaine sur place (pas de remontee entre deux gestes)
+                    if (via != null && phase(h) == HabitantSchedule.Phase.WORK) {
+                        fr.pioneers.society.village.job.Activity.Task more = fr.pioneers.society.village.job.Activity.of(ctx.kind).next(ctx);
+                        if (more != null && more.climb()) {
+                            task = more;
+                            arrived = -1;
+                            return;
+                        }
+                        ascending = true;
+                        return;
+                    }
+                    done = true;
                 }
             } else if (now >= giveUp) {
                 ctx.tile.skip.put(t.immutable(), now + 6000);
                 done = true;
             } else if (now >= repath && h.getNavigation().isDone()) {
                 repath = now + 40;
-                walkTo(h, t, WALK);
+                walkTo(h, via != null ? via : t, WALK);
             }
         }
 
         @Override
         public boolean canContinueToUse() {
+            if (via != null && h.climbing && !done) {
+                //on ne laisse jamais un mineur pendu a l'echelle : il remonte d'abord
+                if (phase(h) != HabitantSchedule.Phase.WORK || h.data().job == null || h.isTrading()) {
+                    ascending = true;
+                }
+                return true;
+            }
             return !done && phase(h) == HabitantSchedule.Phase.WORK && !h.isTrading() && h.data().job != null;
         }
 
         @Override
         public void stop() {
+            if (h.climbing && via != null) {
+                leaveShaft();
+            }
+            h.climbing = false;
+            h.setNoGravity(false);
+            ascending = false;
+            via = null;
             h.data().state = HabitantState.IDLE;
             h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
             task = null;

@@ -22291,5 +22291,15 @@
   "gui.pioneers.api.info.farm_tank_out": "Output tank",
   "gui.pioneers.api.info.bag": "Bag",
   "gui.pioneers.api.info.full_power_use": "%s mB/t at full power",
-  "gui.pioneers.api.info.help_motor": "Energy → rotation. Faces: energy inputs; speed and direction in the card; tier torque on the shaft."
+  "gui.pioneers.api.info.help_motor": "Energy → rotation. Faces: energy inputs; speed and direction in the card; tier torque on the shaft.",
+  "habitant.pioneers.role.miner": "Miner",
+  "job.pioneers.ui.depth": "Shaft bottom: %s (layers: %s)",
+  "block.pioneers.mine": "Mine Post",
+  "description.pioneers.mine": "Miner job block: digs and shores the Shaft drawn in the Mine, then brings up ore according to depth.",
+  "job.pioneers.status.shaft_size": "The Shaft must be 5 × 5.",
+  "job.pioneers.status.no_ladder": "Ladders are missing from storage.",
+  "job.pioneers.status.no_fence": "Fences (props) are missing from storage.",
+  "job.pioneers.status.no_rock": "Rock is missing to seal the wall.",
+  "job.pioneers.product.mine.ore": "Ore",
+  "job.pioneers.product.mine.rock": "Rock"
 }

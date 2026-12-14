@@ -265,4 +265,36 @@ public final class PatchP110MetiersTests {
             h.succeed();
         });
     }
+
+    /** 1.1.0 (lot 4) : le Mineur descend par l'echelle, creuse et boise trois couches de son puits, puis exploite le fond. */
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_mineur", timeoutTicks = 3000)
+    public static void p110_mineur(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.MINE, 1, 1, 12, 12, new ItemStack(Items.IRON_PICKAXE));
+        m.parcel(4, 4, 8, 8, ParcelType.UNTYPED);
+        m.zone("shaft", 4, 4);
+        Parcel shaft = m.parcels.get(1);
+        Gt.equal(ParcelType.SHAFT, shaft.type(), "parcelle de puits");
+        Gt.equal(m.parcels.get(0).id, shaft.attached, "puits rattache a la mine");
+        Gt.equal(null, fr.pioneers.society.village.parcel.ParcelLogic.fault(m.level, shaft), "puits dans la mine");
+        m.tile.depth = shaft.base - 4;
+        ChestBlockEntity c = m.chestTile();
+        c.setItem(0, new ItemStack(Items.LADDER, 8));
+        c.setItem(1, new ItemStack(Items.OAK_FENCE, 8));
+        c.setItem(2, new ItemStack(Items.LANTERN, 2));
+        c.setItem(3, new ItemStack(Items.COBBLESTONE, 32));
+        m.spawn(10, 3);
+        int y0 = shaft.base - 1;
+        h.succeedWhen(() -> {
+            Gt.check(m.tile.cursor >= 3, "trois couches creusees (" + m.tile.cursor + " ; " + m.why() + ")");
+            BlockPos ladder = new BlockPos(shaft.x0 + 2, y0 - 1, shaft.z0 + 1);
+            Gt.check(m.level.getBlockState(ladder).is(Blocks.LADDER), "echelle posee");
+            Gt.check(m.level.getBlockState(new BlockPos(shaft.x0 + 1, y0, shaft.z0 + 1)).is(net.minecraft.tags.BlockTags.WOODEN_FENCES), "etai pose");
+            Gt.check(m.level.getBlockState(new BlockPos(shaft.x0 + 3, y0, shaft.z0 + 1)).is(Blocks.LANTERN), "lanterne posee");
+            Gt.check(m.tile.xp >= 20, "experience du creusement et de l'exploitation");
+            Gt.check(!m.worker.isNoGravity() || m.worker.climbing, "jamais pendu sans raison");
+            m.clean();
+        });
+    }
 }

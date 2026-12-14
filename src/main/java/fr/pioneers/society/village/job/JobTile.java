@@ -78,6 +78,8 @@ public class JobTile extends BlockEntity implements MenuProvider {
     private final List<BlockPos> storage = new ArrayList<>();
     private long storageAt = Long.MIN_VALUE;
     public int cursor, cursor2;
+    /** 1.1.0 (lot 4) : fond du puits de la Mine (hauteur absolue). */
+    public int depth = MineActivity.DEFAULT_DEPTH;
     public final Map<BlockPos, Long> skip = new HashMap<>();
 
     public JobTile(BlockPos pos, BlockState state) {
@@ -136,6 +138,10 @@ public class JobTile extends BlockEntity implements MenuProvider {
             }
             if (p.type() == ParcelType.PEN) {
                 if (pens++ < FARM_PENS + extra) {
+                    out.add(p);
+                }
+            } else if (k == JobKind.MINE) {
+                if (other++ < 1) {
                     out.add(p);
                 }
             } else if (k == JobKind.FARM) {
@@ -333,6 +339,12 @@ public class JobTile extends BlockEntity implements MenuProvider {
         tag.put("products", p);
         tag.put("tool", tool.serializeNBT());
         tag.putString("status", status);
+        //1.1.0 (lot 4) : la Mine garde sa position de creusement (une seule position sauvee)
+        if (kind() == JobKind.MINE) {
+            tag.putInt("cursor", cursor);
+            tag.putInt("cursor2", cursor2);
+            tag.putInt("depth", depth);
+        }
     }
 
     @Override
@@ -360,6 +372,11 @@ public class JobTile extends BlockEntity implements MenuProvider {
             tool.deserializeNBT(tag.getCompound("tool"));
         }
         status = tag.getString("status");
+        if (tag.contains("depth")) {
+            cursor = tag.getInt("cursor");
+            cursor2 = tag.getInt("cursor2");
+            depth = tag.getInt("depth");
+        }
     }
 
     @Override

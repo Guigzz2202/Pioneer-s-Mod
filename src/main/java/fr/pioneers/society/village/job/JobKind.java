@@ -29,7 +29,13 @@ public enum JobKind {
           new Product("stone", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE) || s.is(Items.ANDESITE) || s.is(Items.DIORITE)
                                     || s.is(Items.GRANITE) || s.is(Items.TUFF)),
           new Product("gravel", s -> s.is(Items.GRAVEL) || s.is(Items.FLINT)), new Product("sand", s -> s.is(ItemTags.SAND)),
-          new Product("clay", s -> s.is(Items.CLAY_BALL) || s.is(Items.CLAY)), new Product("dirt", s -> s.is(Items.DIRT))));
+          new Product("clay", s -> s.is(Items.CLAY_BALL) || s.is(Items.CLAY)), new Product("dirt", s -> s.is(Items.DIRT)))),
+    //1.1.0 (lot 4) : la Mine (Poste de mine) et son Puits
+    MINE(HabitantRole.MINER, Set.of(ParcelType.SHAFT), s -> s.is(ItemTags.PICKAXES), List.of(
+          new Product("ore", s -> s.is(ItemTags.COALS) || s.is(Items.RAW_IRON) || s.is(Items.RAW_COPPER) || s.is(Items.RAW_GOLD)
+                                  || s.is(Items.LAPIS_LAZULI) || s.is(Items.DIAMOND) || s.is(Items.EMERALD)
+                                  || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().startsWith("raw_")),
+          new Product("rock", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE))));
 
     public final HabitantRole role;
     public final Set<ParcelType> works;

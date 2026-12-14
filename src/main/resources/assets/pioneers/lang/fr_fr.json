@@ -22291,5 +22291,15 @@
   "gui.pioneers.api.info.farm_tank_out": "Cuve de sortie",
   "gui.pioneers.api.info.bag": "Sac",
   "gui.pioneers.api.info.full_power_use": "%s mB/t à pleine puissance",
-  "gui.pioneers.api.info.help_motor": "Énergie → rotation. Faces : entrées d’énergie ; vitesse et sens dans la carte ; couple du tier sur l’arbre."
+  "gui.pioneers.api.info.help_motor": "Énergie → rotation. Faces : entrées d’énergie ; vitesse et sens dans la carte ; couple du tier sur l’arbre.",
+  "habitant.pioneers.role.miner": "Mineur",
+  "job.pioneers.ui.depth": "Fond du puits : %s (couches : %s)",
+  "block.pioneers.mine": "Poste de mine",
+  "description.pioneers.mine": "Bloc métier du Mineur : il creuse et boise le Puits tracé dans la Mine, puis en sort du minerai selon la profondeur.",
+  "job.pioneers.status.shaft_size": "Le Puits doit faire 5 × 5.",
+  "job.pioneers.status.no_ladder": "Il manque des échelles au stockage.",
+  "job.pioneers.status.no_fence": "Il manque des barrières (étais) au stockage.",
+  "job.pioneers.status.no_rock": "Il manque de la roche pour colmater la paroi.",
+  "job.pioneers.product.mine.ore": "Minerai",
+  "job.pioneers.product.mine.rock": "Roche"
 }

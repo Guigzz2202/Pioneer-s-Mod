@@ -38,6 +38,8 @@ public class HabitantEntity extends Villager {
           .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BYTE);
 
     private final HabitantData data = new HabitantData();
+    /** 1.1.0 (lot 4) : sur l'echelle d'un puits (gravite coupee par le but de travail) ; non sauve : au chargement il retombe. */
+    public boolean climbing;
     private long nextNeeds;
     @Nullable
     private HabitantLook look;
@@ -139,6 +141,9 @@ public class HabitantEntity extends Villager {
             long now = sl.getGameTime();
             if (data.bornDay < 0) {
                 init(sl);
+            }
+            if (!climbing && isNoGravity()) {
+                setNoGravity(false);
             }
             //reveil hors des heures de sommeil (habitant recharge endormi : aucun but ne le reveillerait)
             if (isSleeping() && phase() != HabitantSchedule.Phase.SLEEP) {

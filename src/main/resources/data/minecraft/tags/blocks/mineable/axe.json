@@ -236,6 +236,7 @@
   "pioneers:grove_marker",
   "pioneers:quarry_marker",
   "pioneers:fishery_marker",
-  "pioneers:shaft_marker"
+  "pioneers:shaft_marker",
+  "pioneers:mine"
  ]
 }

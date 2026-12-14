@@ -12,7 +12,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 public enum HabitantRole {
     //1.1.0 (lot 3) : Bucheron (EN FIN, les noms servent aux textures et a la langue)
-    FARMER, FISHER, QUARRYMAN, MERCHANT, UNEMPLOYED, LUMBERJACK;
+    FARMER, FISHER, QUARRYMAN, MERCHANT, UNEMPLOYED, LUMBERJACK, MINER;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

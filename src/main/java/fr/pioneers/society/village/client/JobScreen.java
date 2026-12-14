@@ -127,6 +127,13 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
             button(g, CX + 168, y, 10, Component.literal("+"), mx, my);
         }
         GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.keep_hint"), CX, CY + 16 + ps.size() * ROW, 0.6F, DIM, CW);
+        if (view.contains("depth")) {
+            //1.1.0 (lot 4) : fond du puits de la Mine
+            int y = CY + 40 + ps.size() * ROW;
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.depth", view.getInt("depth"), view.getInt("dug")), CX, y + 1, 0.7F, TEXT, 120);
+            button(g, CX + 132, y, 10, Component.literal("−"), mx, my);
+            button(g, CX + 168, y, 10, Component.literal("+"), mx, my);
+        }
         if (view.contains("building") && !view.getBoolean("storage")) {
             GuiDraw.text(g, font, Component.translatable("job.pioneers.status.no_storage"), CX, CY + 26 + ps.size() * ROW, 0.65F, BAD, CW);
         }
@@ -216,6 +223,15 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
         switch (TABS[tab]) {
             case "activity" -> {
                 ListTag ps = view.getList("products", Tag.TAG_COMPOUND);
+                if (view.contains("depth")) {
+                    int y = CY + 40 + ps.size() * ROW;
+                    if (in(mx, my, CX + 132, y, 10, 10) || in(mx, my, CX + 168, y, 10, 10)) {
+                        CompoundTag t = new CompoundTag();
+                        t.putInt("delta", (in(mx, my, CX + 132, y, 10, 10) ? -1 : 1) * (Screen.hasShiftDown() ? 8 : 1));
+                        send("depth", t);
+                        return true;
+                    }
+                }
                 for (int i = 0; i < ps.size(); i++) {
                     int y = CY + 14 + i * ROW;
                     String id = ps.getCompound(i).getString("id");
