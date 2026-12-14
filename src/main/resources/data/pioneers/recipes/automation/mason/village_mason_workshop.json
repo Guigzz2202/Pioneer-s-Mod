@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "stoneworks",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "minecraft:bricks"
+   },
+   "count": 4
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:cobblestone"
+   },
+   "count": 4
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 1
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:mason_workshop",
+   "count": 1
+  }
+ ]
+}

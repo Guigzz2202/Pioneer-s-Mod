@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "stoneworks",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "minecraft:cobblestone"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:campfire"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:clay_ball"
+   },
+   "count": 2
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:village_kitchen",
+   "count": 1
+  }
+ ]
+}

@@ -1,0 +1,473 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "pioneers:block/village/job_bricks",
+  "bricks": "pioneers:block/village/job_bricks",
+  "pine": "pioneers:block/village/job_crate",
+  "mortar": "pioneers:block/village/job_stone",
+  "iron": "pioneers:block/village/job_iron",
+  "handle": "pioneers:block/village/job_handle"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    9,
+    6,
+    7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7,
+      10,
+      15,
+      16
+     ],
+     "texture": "#bricks"
+    },
+    "south": {
+     "uv": [
+      1,
+      10,
+      9,
+      16
+     ],
+     "texture": "#bricks"
+    },
+    "east": {
+     "uv": [
+      9,
+      10,
+      15,
+      16
+     ],
+     "texture": "#bricks"
+    },
+    "west": {
+     "uv": [
+      1,
+      10,
+      7,
+      16
+     ],
+     "texture": "#bricks"
+    },
+    "up": {
+     "uv": [
+      1,
+      1,
+      9,
+      7
+     ],
+     "texture": "#bricks"
+    },
+    "down": {
+     "uv": [
+      1,
+      9,
+      9,
+      15
+     ],
+     "texture": "#bricks",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    6,
+    2
+   ],
+   "to": [
+    8,
+    9,
+    6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      7,
+      14,
+      10
+     ],
+     "texture": "#bricks"
+    },
+    "south": {
+     "uv": [
+      2,
+      7,
+      8,
+      10
+     ],
+     "texture": "#bricks"
+    },
+    "east": {
+     "uv": [
+      10,
+      7,
+      14,
+      10
+     ],
+     "texture": "#bricks"
+    },
+    "west": {
+     "uv": [
+      2,
+      7,
+      6,
+      10
+     ],
+     "texture": "#bricks"
+    },
+    "up": {
+     "uv": [
+      2,
+      2,
+      8,
+      6
+     ],
+     "texture": "#bricks"
+    },
+    "down": {
+     "uv": [
+      2,
+      10,
+      8,
+      14
+     ],
+     "texture": "#bricks"
+    }
+   }
+  },
+  {
+   "from": [
+    9.5,
+    0,
+    7.5
+   ],
+   "to": [
+    15,
+    4,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      12,
+      6.5,
+      16
+     ],
+     "texture": "#pine"
+    },
+    "south": {
+     "uv": [
+      9.5,
+      12,
+      15,
+      16
+     ],
+     "texture": "#pine"
+    },
+    "east": {
+     "uv": [
+      2,
+      12,
+      8.5,
+      16
+     ],
+     "texture": "#pine"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      12,
+      14,
+      16
+     ],
+     "texture": "#pine"
+    },
+    "down": {
+     "uv": [
+      9.5,
+      2,
+      15,
+      8.5
+     ],
+     "texture": "#pine",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    10,
+    3,
+    8
+   ],
+   "to": [
+    14.5,
+    3.5,
+    13.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      10,
+      8,
+      14.5,
+      13.5
+     ],
+     "texture": "#mortar"
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    3.5,
+    10
+   ],
+   "to": [
+    14,
+    3.75,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      12.25,
+      5,
+      12.5
+     ],
+     "texture": "#iron"
+    },
+    "south": {
+     "uv": [
+      11,
+      12.25,
+      14,
+      12.5
+     ],
+     "texture": "#iron"
+    },
+    "east": {
+     "uv": [
+      4,
+      12.25,
+      6,
+      12.5
+     ],
+     "texture": "#iron"
+    },
+    "west": {
+     "uv": [
+      10,
+      12.25,
+      12,
+      12.5
+     ],
+     "texture": "#iron"
+    },
+    "up": {
+     "uv": [
+      11,
+      10,
+      14,
+      12
+     ],
+     "texture": "#iron"
+    },
+    "down": {
+     "uv": [
+      11,
+      4,
+      14,
+      6
+     ],
+     "texture": "#iron"
+    }
+   }
+  },
+  {
+   "from": [
+    12.25,
+    3.5,
+    12
+   ],
+   "to": [
+    12.75,
+    6,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.25,
+      10,
+      3.75,
+      12.5
+     ],
+     "texture": "#handle"
+    },
+    "south": {
+     "uv": [
+      12.25,
+      10,
+      12.75,
+      12.5
+     ],
+     "texture": "#handle"
+    },
+    "east": {
+     "uv": [
+      3.5,
+      10,
+      4,
+      12.5
+     ],
+     "texture": "#handle"
+    },
+    "west": {
+     "uv": [
+      12,
+      10,
+      12.5,
+      12.5
+     ],
+     "texture": "#handle"
+    },
+    "up": {
+     "uv": [
+      12.25,
+      12,
+      12.75,
+      12.5
+     ],
+     "texture": "#handle"
+    },
+    "down": {
+     "uv": [
+      12.25,
+      3.5,
+      12.75,
+      4
+     ],
+     "texture": "#handle"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.625,
+    0.625,
+    0.625
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
+}

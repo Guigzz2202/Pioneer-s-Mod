@@ -1819,6 +1819,9 @@
   "pioneers:advanced_drive_motor",
   "pioneers:elite_drive_motor",
   "pioneers:ultimate_drive_motor",
-  "pioneers:quarry_hut"
+  "pioneers:quarry_hut",
+  "pioneers:mason_workshop",
+  "pioneers:pottery",
+  "pioneers:village_kitchen"
  ]
 }

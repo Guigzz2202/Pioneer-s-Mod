@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "potter",
+ "tools": [
+  {
+   "tag": "pioneers:tools/knives"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "item": "minecraft:clay_ball"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:terracotta"
+   },
+   "count": 2
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 2
+  }
+ ],
+ "result": {
+  "item": "pioneers:pottery",
+  "count": 1
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "tanner",
+ "tools": [
+  {
+   "tag": "pioneers:tools/knives"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "item": "minecraft:leather"
+   },
+   "count": 6
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:stick"
+   },
+   "count": 4
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:string"
+   },
+   "count": 2
+  }
+ ],
+ "result": {
+  "item": "pioneers:tannery",
+  "count": 1
+ }
+}

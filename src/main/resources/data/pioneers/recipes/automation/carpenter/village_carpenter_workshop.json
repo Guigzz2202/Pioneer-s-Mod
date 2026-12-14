@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "joinery",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:logs"
+   },
+   "count": 2
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:stick"
+   },
+   "count": 4
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:carpenter_workshop",
+   "count": 1
+  }
+ ]
+}

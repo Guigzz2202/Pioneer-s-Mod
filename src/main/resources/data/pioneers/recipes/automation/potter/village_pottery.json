@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "glassworks",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "minecraft:clay_ball"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:terracotta"
+   },
+   "count": 2
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 2
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:pottery",
+   "count": 1
+  }
+ ]
+}

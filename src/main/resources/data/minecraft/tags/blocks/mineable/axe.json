@@ -238,6 +238,8 @@
   "pioneers:fishery_marker",
   "pioneers:shaft_marker",
   "pioneers:mine",
-  "pioneers:village_warehouse"
+  "pioneers:village_warehouse",
+  "pioneers:carpenter_workshop",
+  "pioneers:tannery"
  ]
 }

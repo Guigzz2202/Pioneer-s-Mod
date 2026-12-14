@@ -224,21 +224,49 @@ public class HabitantEntity extends Villager {
     }
 
     private void updateNeeds(ServerLevel level) {
+        //1.1.0 (lot 6) : le village d'abord (le repas a la Cuisine en depend)
+        village(level);
         long today = HabitantSchedule.day(level.getDayTime());
         Raid raid = level.getRaidAt(blockPosition());
         boolean hasJob = data.job != null || getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent();
-        data.needs[HabitantNeeds.Need.FOOD.ordinal()] = HabitantNeeds.NEUTRAL;
+        data.needs[HabitantNeeds.Need.FOOD.ordinal()] = HabitantNeeds.food(today, data.ateDay, eat(level, today));
         data.needs[HabitantNeeds.Need.SLEEP.ordinal()] = HabitantNeeds.sleep(today, data.sleptDay);
         data.needs[HabitantNeeds.Need.SAFETY.ordinal()] = HabitantNeeds.safety(today, data.hurtDay, raid != null && raid.isActive());
         data.needs[HabitantNeeds.Need.COMFORT.ordinal()] = HabitantNeeds.NEUTRAL;
         data.needs[HabitantNeeds.Need.WORK.ordinal()] = HabitantNeeds.work(hasJob,
               getVillagerData().getProfession() == VillagerProfession.NITWIT);
-        village(level);
         syncRole();
         boolean elder = "elder".equals(ageStage());
         if (entityData.get(ELDER) != elder) {
             entityData.set(ELDER, elder);
         }
+    }
+
+    /**
+     * 1.1.0 (lot 6) : repas a la Cuisine du village (une fois par jour, a partir de midi) : un aliment pris dans son stockage. Vrai si le
+     * village a une Cuisine (le besoin compte alors) ; le repas ne se prend que si la Cuisine en a.
+     */
+    private boolean eat(ServerLevel level, long today) {
+        if (data.village == null) {
+            return false;
+        }
+        boolean kitchen = false;
+        for (fr.pioneers.society.village.parcel.Parcel p : fr.pioneers.society.village.parcel.ParcelData.get(level).of(data.village)) {
+            net.minecraft.core.BlockPos jb = p.jobBlock();
+            if (jb == null || !level.isLoaded(jb) || !(level.getBlockEntity(jb) instanceof fr.pioneers.society.village.job.JobTile t)
+                || t.kind() != fr.pioneers.society.village.job.JobKind.VILLAGE_KITCHEN) {
+                continue;
+            }
+            kitchen = true;
+            if (data.ateDay < today && HabitantSchedule.hour(level.getDayTime()) >= 12) {
+                net.minecraft.world.item.ItemStack meal = t.take(level, net.minecraft.world.item.ItemStack::isEdible, 1);
+                if (!meal.isEmpty()) {
+                    data.ateDay = today;
+                    return true;
+                }
+            }
+        }
+        return kitchen;
     }
 
     /** Age affiche : enfant, adulte, ancien (60 jours de jeu et plus). */

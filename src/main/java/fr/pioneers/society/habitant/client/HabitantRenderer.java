@@ -36,8 +36,11 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
     private static final ResourceLocation GEAR = Pioneers.rl(DIR + "gear.png");
     private static final Map<String, ResourceLocation> TEX = new HashMap<>();
     /** Couleur du vetement de chaque role (melee a 45 % a celle du peuple). */
-    private static final Map<HabitantRole, Integer> ROLE_TINT = Map.of(HabitantRole.FARMER, 0x54688C, HabitantRole.FISHER, 0xCEA63C,
-          HabitantRole.QUARRYMAN, 0x806852, HabitantRole.MERCHANT, 0x802C2C, HabitantRole.UNEMPLOYED, 0x9C8868, HabitantRole.LUMBERJACK, 0x3C5434, HabitantRole.MINER, 0x4A4C52, HabitantRole.COURIER, 0x7A5A8C);
+    private static final Map<HabitantRole, Integer> ROLE_TINT = Map.ofEntries(Map.entry(HabitantRole.FARMER, 0x54688C),
+          Map.entry(HabitantRole.FISHER, 0xCEA63C), Map.entry(HabitantRole.QUARRYMAN, 0x806852), Map.entry(HabitantRole.MERCHANT, 0x802C2C),
+          Map.entry(HabitantRole.UNEMPLOYED, 0x9C8868), Map.entry(HabitantRole.LUMBERJACK, 0x3C5434), Map.entry(HabitantRole.MINER, 0x4A4C52),
+          Map.entry(HabitantRole.COURIER, 0x7A5A8C), Map.entry(HabitantRole.CARPENTER, 0x8C6A3C), Map.entry(HabitantRole.MASON, 0x6E6E74),
+          Map.entry(HabitantRole.POTTER, 0xA0583A), Map.entry(HabitantRole.TANNER, 0x6A4A2E), Map.entry(HabitantRole.COOK, 0xD8D4CC));
     /** Couleurs des trois peuples de villageois ({@code data/pioneers/peoples/*.json}). */
     private static final Map<String, Integer> PEOPLE = Map.of("restorers", 0x2F4B8C, "bare_hands", 0x8C8A84, "peddlers", 0x4E8F7E);
 
@@ -157,6 +160,8 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
         private static final Set<String> MERCHANT_HAT = Set.of("felt_crown", "felt_brim");
         //1.1.0 (lot 3) : Bucheron, hache dans le dos et bonnet a visiere
         private static final Set<String> LUMBER = Set.of("tool");
+        //1.1.0 (lot 6) : artisans, tablier de cuir
+        private static final Set<String> CRAFT = Set.of("apron");
         //1.1.0 (lot 4) : Mineur, sacoche et marteau a la ceinture
         private static final Set<String> MINER_GEAR = Set.of("satchel", "hammer_handle", "hammer_head");
 
@@ -169,6 +174,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
                 case LUMBERJACK -> LUMBER;
                 case MINER -> MINER_GEAR;
                 case COURIER -> FISHER;
+                case CARPENTER, MASON, POTTER, TANNER, COOK -> CRAFT;
                 default -> Set.of();
             };
         }
@@ -176,7 +182,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
         private static Set<String> dyed(HabitantRole role) {
             return switch (role) {
                 case FISHER -> FISHER_HAT;
-                case QUARRYMAN, LUMBERJACK, MINER, COURIER -> QUARRY_HAT;
+                case QUARRYMAN, LUMBERJACK, MINER, COURIER, MASON -> QUARRY_HAT;
                 case MERCHANT -> MERCHANT_HAT;
                 default -> Set.of();
             };

@@ -162,24 +162,38 @@ public final class CourierActivity implements Activity {
         return t.handlers(c.level);
     }
 
-    /** Nombre d'objets que le Coursier peut ramasser chez ce bloc metier (produits coches). */
-    static int products(Ctx c, JobTile t) {
+    /** Ce que le Coursier ramasse chez un bloc metier : ses produits coches (recoltes, ou resultats des recettes cochees d'un artisan). */
+    static List<java.util.function.Predicate<ItemStack>> outputs(Ctx c, JobTile t) {
+        List<java.util.function.Predicate<ItemStack>> out = new ArrayList<>();
         JobKind k = t.kind();
-        if (k == null || k.products.isEmpty()) {
-            return 0;
+        if (k == null) {
+            return out;
         }
-        int n = 0;
+        if (k.bench != null) {
+            for (fr.pioneers.tech.bronze.bench.BenchRecipe r : CraftActivity.recipes(c.level, k)) {
+                if (t.on(r.getId().toString())) {
+                    ItemStack res = r.result();
+                    out.add(s -> ItemStack.isSameItemSameTags(s, res));
+                }
+            }
+            return out;
+        }
         for (JobKind.Product p : k.products) {
             if (t.on(p.id) && !"herd".equals(p.id)) {
-                n += t.count(c.level, s -> p.match.test(s) && !isNeed(c, t, s));
+                out.add(p.match);
             }
         }
-        return n;
+        return out;
     }
 
-    /** Un objet que le bloc metier demande (graine de la Ferme, fournitures...) n'est jamais ramasse. */
-    static boolean isNeed(Ctx c, JobTile t, ItemStack s) {
-        return VillageWarehouse.needs(c.level, t).containsKey(s.getItem());
+    /** Nombre d'objets que le Coursier peut ramasser chez ce bloc metier (produits coches, hors ses demandes). */
+    static int products(Ctx c, JobTile t) {
+        Map<Item, Integer> keep = VillageWarehouse.needs(c.level, t);
+        int n = 0;
+        for (java.util.function.Predicate<ItemStack> m : outputs(c, t)) {
+            n += t.count(c.level, s -> m.test(s) && !keep.containsKey(s.getItem()));
+        }
+        return n;
     }
 
     static void pickup(Ctx c) {
@@ -189,19 +203,16 @@ public final class CourierActivity implements Activity {
         c.tile.lastPickup.put(c.target.immutable(), c.now());
         List<JobTile.Carry> carry = carry(c);
         Map<Item, Integer> keep = VillageWarehouse.needs(c.level, t);
-        for (JobKind.Product p : t.kind().products) {
-            if (!t.on(p.id) || "herd".equals(p.id)) {
-                continue;
-            }
+        for (java.util.function.Predicate<ItemStack> m : outputs(c, t)) {
             while (carry.size() < load(c)) {
-                ItemStack got = t.take(c.level, s -> p.match.test(s) && !keep.containsKey(s.getItem()), 64);
+                ItemStack got = t.take(c.level, s -> m.test(s) && !keep.containsKey(s.getItem()), 64);
                 if (got.isEmpty()) {
                     break;
                 }
                 carry.add(new JobTile.Carry(got, null, null));
             }
         }
-        if (!"".equals(t.status) && "storage_full".equals(t.status)) {
+        if ("storage_full".equals(t.status)) {
             t.status = "";
             t.setChanged();
         }

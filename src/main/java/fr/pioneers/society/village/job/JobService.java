@@ -71,6 +71,29 @@ public final class JobService {
             }
         }
         v.put("products", ps);
+        if (k != null && k.bench != null) {
+            //1.1.0 (lot 6) : produits d'artisan = recettes de l'etabli (coches d'abord) ; index = rang dans CraftActivity.recipes
+            List<fr.pioneers.tech.bronze.bench.BenchRecipe> rs = CraftActivity.recipes(level, k);
+            ListTag on = new ListTag(), off = new ListTag();
+            for (int i = 0; i < rs.size(); i++) {
+                fr.pioneers.tech.bronze.bench.BenchRecipe r = rs.get(i);
+                String id = r.getId().toString();
+                CompoundTag c = new CompoundTag();
+                c.putInt("i", i);
+                c.putString("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(r.result().getItem()).toString());
+                c.putByte("n", (byte) Math.min(127, r.result().getCount()));
+                if (t.on(id)) {
+                    c.putBoolean("on", true);
+                    c.putInt("keep", t.keep(id));
+                    c.putInt("count", t.count(level, s -> net.minecraft.world.item.ItemStack.isSameItemSameTags(s, r.result())));
+                    on.add(c);
+                } else {
+                    off.add(c);
+                }
+            }
+            on.addAll(off);
+            v.put("crafts", on);
+        }
         if (k == JobKind.VILLAGE_WAREHOUSE) {
             //1.1.0 (lot 5) : demandes du village et commandes en cours
             PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
@@ -161,6 +184,24 @@ public final class JobService {
                 }
             }
             case "hire" -> hire(level, tile, v);
+            case "craft", "craftkeep" -> {
+                if (k != null && k.bench != null) {
+                    List<fr.pioneers.tech.bronze.bench.BenchRecipe> rs = CraftActivity.recipes(level, k);
+                    int i = t.getInt("i");
+                    if (i >= 0 && i < rs.size()) {
+                        String id = rs.get(i).getId().toString();
+                        int[] p = tile.product(id);
+                        if ("craft".equals(t.getString("op"))) {
+                            p[0] = p[0] == 0 ? 1 : 0;
+                        } else {
+                            p[1] = Math.max(0, Math.min(9999, p[1] + t.getInt("delta")));
+                        }
+                        if (p[0] == 0 && p[1] == 0) {
+                            tile.products.remove(id);
+                        }
+                    }
+                }
+            }
             case "depth" -> {
                 Parcel b = tile.building(level);
                 int top = b == null ? 320 : b.base - 2;

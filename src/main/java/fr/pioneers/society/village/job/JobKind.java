@@ -37,18 +37,55 @@ public enum JobKind {
                                   || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().startsWith("raw_")),
           new Product("rock", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE)))),
     //1.1.0 (lot 5) : l'Entrepot du village et son Coursier (aucun outil, aucune parcelle de travail)
-    VILLAGE_WAREHOUSE(HabitantRole.COURIER, Set.of(), s -> false, List.of());
+    VILLAGE_WAREHOUSE(HabitantRole.COURIER, Set.of(), s -> false, List.of()),
+    //1.1.0 (lot 6) : artisans : leurs produits sont les recettes de l'etabli du meme metier (CraftActivity), aux memes couts
+    CARPENTER_WORKSHOP(HabitantRole.CARPENTER, fr.pioneers.tech.bronze.bench.BenchType.CARPENTER),
+    MASON_WORKSHOP(HabitantRole.MASON, fr.pioneers.tech.bronze.bench.BenchType.MASON),
+    POTTERY(HabitantRole.POTTER, fr.pioneers.tech.bronze.bench.BenchType.POTTER),
+    TANNERY(HabitantRole.TANNER, fr.pioneers.tech.bronze.bench.BenchType.TANNER),
+    VILLAGE_KITCHEN(HabitantRole.COOK, fr.pioneers.tech.bronze.bench.BenchType.AGRICULTURAL);
+
+    /** Outils des etablis (case Outil d'un artisan) : classe a part (un enum ne lit pas ses champs statiques dans ses constructeurs). */
+    static final class BenchTools {
+        static final List<net.minecraft.tags.TagKey<Item>> ALL = List.of(tools("saws"), tools("hammers"), tools("knives"), tools("mortars"),
+              tools("files"));
+
+        static net.minecraft.tags.TagKey<Item> tools(String n) {
+            return ItemTags.create(new net.minecraft.resources.ResourceLocation("pioneers", "tools/" + n));
+        }
+
+        static boolean test(ItemStack s) {
+            for (net.minecraft.tags.TagKey<Item> t : ALL) {
+                if (s.is(t)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     public final HabitantRole role;
     public final Set<ParcelType> works;
     public final Predicate<ItemStack> tool;
     public final List<Product> products;
+    /** 1.1.0 (lot 6) : etabli dont un artisan tire ses produits (null : metier de recolte). */
+    @Nullable
+    public final fr.pioneers.tech.bronze.bench.BenchType bench;
 
     JobKind(HabitantRole role, Set<ParcelType> works, Predicate<ItemStack> tool, List<Product> products) {
         this.role = role;
         this.works = works;
         this.tool = tool;
         this.products = products;
+        this.bench = null;
+    }
+
+    JobKind(HabitantRole role, fr.pioneers.tech.bronze.bench.BenchType bench) {
+        this.role = role;
+        this.works = Set.of();
+        this.tool = BenchTools::test;
+        this.products = List.of();
+        this.bench = bench;
     }
 
     /** Identifiant (= nom du bloc, inscrit dans la parcelle ; {@code ParcelLogic.ACCEPTS}). */

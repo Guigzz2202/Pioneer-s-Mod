@@ -30,7 +30,9 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
     @Nullable
     private static CompoundTag pending;
     private CompoundTag view = new CompoundTag();
-    private int tab;
+    private int tab, scroll;
+    /** 1.1.0 (lot 6) : lignes visibles de la liste des recettes d'un artisan. */
+    private static final int CRAFT_ROWS = 6, CRAFT_ROW = 15;
 
     public JobScreen(JobMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -129,6 +131,10 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
         if (!ps.isEmpty()) {
             GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.keep_hint"), CX, CY + 16 + ps.size() * ROW, 0.6F, DIM, CW);
         }
+        if (view.contains("crafts")) {
+            crafts(g, mx, my);
+            return;
+        }
         if (view.contains("demands")) {
             //1.1.0 (lot 5) : Entrepot : demandes des blocs metier, commandes en cours
             ListTag ds = view.getList("demands", Tag.TAG_COMPOUND);
@@ -150,6 +156,62 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
         if (view.contains("building") && !view.getBoolean("storage")) {
             GuiDraw.text(g, font, Component.translatable("job.pioneers.status.no_storage"), CX, CY + 26 + ps.size() * ROW, 0.65F, BAD, CW);
         }
+    }
+
+    /** 1.1.0 (lot 6) : recettes de l'etabli du metier (cochees en tete), molette pour defiler. */
+    private void crafts(GuiGraphics g, int mx, int my) {
+        ListTag cs = view.getList("crafts", Tag.TAG_COMPOUND);
+        scroll = Math.max(0, Math.min(scroll, cs.size() - CRAFT_ROWS));
+        for (int r = 0; r < CRAFT_ROWS && r + scroll < cs.size(); r++) {
+            CompoundTag c = cs.getCompound(r + scroll);
+            int y = CY + 12 + r * CRAFT_ROW;
+            boolean on = c.getBoolean("on");
+            g.fill(CX, y + 3, CX + 9, y + 12, 0xFF222A30);
+            if (on) {
+                g.fill(CX + 2, y + 5, CX + 7, y + 10, ACCENT);
+            }
+            net.minecraft.world.item.ItemStack it = new net.minecraft.world.item.ItemStack(
+                  net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(c.getString("item"))), c.getByte("n"));
+            g.renderItem(it, CX + 12, y);
+            GuiDraw.text(g, font, it.getHoverName(), CX + 30, y + 4, 0.7F, on ? TEXT : DIM, on ? 66 : 140);
+            if (on) {
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.stock", c.getInt("count")), CX + 98, y + 4, 0.65F, DIM, 32);
+                int keep = c.getInt("keep");
+                button(g, CX + 132, y + 3, 10, Component.literal("−"), mx, my);
+                GuiDraw.center(g, font, keep <= 0 ? Component.literal("∞") : Component.literal(String.valueOf(keep)), CX + 156, y + 4, 0.75F, ACCENT, 22);
+                button(g, CX + 168, y + 3, 10, Component.literal("+"), mx, my);
+            }
+        }
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.crafts", cs.size(), scroll + 1), CX, CY + 14 + CRAFT_ROWS * CRAFT_ROW, 0.6F, DIM, CW);
+    }
+
+    private boolean craftClick(double mx, double my) {
+        ListTag cs = view.getList("crafts", Tag.TAG_COMPOUND);
+        for (int r = 0; r < CRAFT_ROWS && r + scroll < cs.size(); r++) {
+            CompoundTag c = cs.getCompound(r + scroll);
+            int y = CY + 12 + r * CRAFT_ROW;
+            CompoundTag t = new CompoundTag();
+            t.putInt("i", c.getInt("i"));
+            if (in(mx, my, CX, y, 128, CRAFT_ROW) && !(c.getBoolean("on") && in(mx, my, CX + 130, y, 50, CRAFT_ROW))) {
+                send("craft", t);
+                return true;
+            }
+            if (c.getBoolean("on") && (in(mx, my, CX + 132, y + 3, 10, 10) || in(mx, my, CX + 168, y + 3, 10, 10))) {
+                t.putInt("delta", (in(mx, my, CX + 132, y + 3, 10, 10) ? -1 : 1) * (Screen.hasShiftDown() ? 16 : 1));
+                send("craftkeep", t);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        if ("activity".equals(TABS[tab]) && view.contains("crafts")) {
+            scroll -= (int) Math.signum(delta);
+            return true;
+        }
+        return super.mouseScrolled(mx, my, delta);
     }
 
     private void parcelRow(GuiGraphics g, CompoundTag p, int y, int mx, int my, boolean building) {
@@ -235,6 +297,9 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
         int step = Screen.hasShiftDown() ? 16 : 1;
         switch (TABS[tab]) {
             case "activity" -> {
+                if (view.contains("crafts") && craftClick(mx, my)) {
+                    return true;
+                }
                 ListTag ps = view.getList("products", Tag.TAG_COMPOUND);
                 if (view.contains("depth")) {
                     int y = CY + 40 + ps.size() * ROW;

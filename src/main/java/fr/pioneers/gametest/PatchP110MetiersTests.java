@@ -337,4 +337,60 @@ public final class PatchP110MetiersTests {
             m.clean();
         });
     }
+
+    /** 1.1.0 (lot 6) : le Charpentier fabrique une recette cochee de l'etabli du charpentier, avec les entrees et l'outil du stockage. */
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_charpentier", timeoutTicks = 600)
+    public static void p110_charpentier(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.CARPENTER_WORKSHOP, 1, 1, 8, 8, ItemStack.EMPTY);
+        List<fr.pioneers.tech.bronze.bench.BenchRecipe> rs = fr.pioneers.society.village.job.CraftActivity.recipes(m.level, JobKind.CARPENTER_WORKSHOP);
+        Gt.check(rs.size() > 50, "recettes de l'etabli du charpentier");
+        //une recette simple (2 sortes d'entrees au plus, chacune donnee par son premier objet)
+        fr.pioneers.tech.bronze.bench.BenchRecipe pick = null;
+        for (fr.pioneers.tech.bronze.bench.BenchRecipe r : rs) {
+            if (r.ingredients().size() <= 2 && r.ingredients().stream().allMatch(c -> c.ingredient().getItems().length > 0) && r.result().getMaxStackSize() > 1) {
+                pick = r;
+                break;
+            }
+        }
+        Gt.check(pick != null, "une recette simple");
+        final fr.pioneers.tech.bronze.bench.BenchRecipe r = pick;
+        ChestBlockEntity c = m.chestTile();
+        int slot = 0;
+        for (fr.pioneers.tech.bronze.bench.BenchRecipe.Counted in : r.ingredients()) {
+            c.setItem(slot++, in.ingredient().getItems()[0].copyWithCount(Math.min(64, in.count() * 2)));
+        }
+        if (!r.tools().isEmpty() && r.tools().get(0).getItems().length > 0) {
+            m.tile.tool.setStackInSlot(0, r.tools().get(0).getItems()[0].copy());
+        }
+        m.tile.product(r.getId().toString())[0] = 1;
+        m.spawn(5, 5);
+        h.succeedWhen(() -> {
+            Gt.check(m.count(s -> ItemStack.isSameItemSameTags(s, r.result())) >= r.result().getCount(), "produit au coffre (" + r.getId() + " ; " + m.why() + ")");
+            Gt.check(m.tile.xp >= 2, "experience de fabrication");
+            m.clean();
+        });
+    }
+
+    /** 1.1.0 (lot 6) : un habitant prend son repas a la Cuisine du village (besoin Nourriture plein). */
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_repas", timeoutTicks = 100)
+    public static void p110_repas(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.VILLAGE_KITCHEN, 1, 1, 6, 6, ItemStack.EMPTY);
+        m.chestTile().setItem(0, new ItemStack(Items.BREAD, 4));
+        m.level.setDayTime(7000L);
+        HabitantEntity e = HabitantTypes.HABITANT.get().create(m.level);
+        BlockPos at = Gt.standing(m.level, h.absolutePos(new BlockPos(10, 2, 10)));
+        e.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        m.level.addFreshEntity(e);
+        m.worker = e;
+        h.succeedWhen(() -> {
+            Gt.check(e.data().village != null, "habitant du village");
+            Gt.check(e.data().ateDay >= 0, "repas pris");
+            Gt.check(m.count(s -> s.is(Items.BREAD)) == 3, "un pain mange");
+            m.clean();
+        });
+    }
 }

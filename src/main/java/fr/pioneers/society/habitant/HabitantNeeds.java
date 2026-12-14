@@ -39,6 +39,18 @@ public final class HabitantNeeds {
     }
 
     /** Travail : un poste = 85, un niais = 60, sans emploi = 40. */
+    /**
+     * 1.1.0 (lot 6) : nourriture : repas de la Cuisine du village pris aujourd'hui = 100, hier = 60, avant = 20 ; un village sans Cuisine
+     * (ou un village sauvage) reste neutre (on ne punit pas un debut de partie).
+     */
+    public static int food(long today, long ateDay, boolean kitchen) {
+        if (!kitchen) {
+            return NEUTRAL;
+        }
+        long d = today - ateDay;
+        return d <= 0 ? 100 : d == 1 ? 60 : 20;
+    }
+
     public static int work(boolean hasJob, boolean nitwit) {
         return hasJob ? 85 : nitwit ? 60 : 40;
     }

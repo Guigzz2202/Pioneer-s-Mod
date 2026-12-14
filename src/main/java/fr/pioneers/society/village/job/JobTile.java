@@ -126,15 +126,28 @@ public class JobTile extends BlockEntity implements MenuProvider {
 
     public int[] product(String id) {
         int def = "herd".equals(id) ? 6 : 0;
-        return products.computeIfAbsent(id, k -> new int[]{1, def});
+        //1.1.0 (lot 6) : un produit d'artisan (une recette d'etabli) n'est fait que coche
+        JobKind k = kind();
+        int on = k != null && k.bench != null ? 0 : 1;
+        return products.computeIfAbsent(id, x -> new int[]{on, def});
+    }
+
+    /** Lecture sans ecriture (les 300 recettes d'un etabli ne vont pas toutes dans la sauvegarde). */
+    public int[] peek(String id) {
+        int[] v = products.get(id);
+        if (v != null) {
+            return v;
+        }
+        JobKind k = kind();
+        return new int[]{k != null && k.bench != null ? 0 : 1, "herd".equals(id) ? 6 : 0};
     }
 
     public boolean on(String id) {
-        return product(id)[0] != 0;
+        return peek(id)[0] != 0;
     }
 
     public int keep(String id) {
-        return product(id)[1];
+        return peek(id)[1];
     }
 
     // ------------------------------------------------------------------ parcelles
@@ -277,7 +290,7 @@ public class JobTile extends BlockEntity implements MenuProvider {
 
     /** Un produit coche dont le stock n'a pas atteint son « garder N » (0 = sans limite). */
     public boolean wants(ServerLevel level, JobKind.Product p) {
-        int[] v = product(p.id);
+        int[] v = peek(p.id);
         return v[0] != 0 && (v[1] <= 0 || count(level, p.match) < v[1]);
     }
 

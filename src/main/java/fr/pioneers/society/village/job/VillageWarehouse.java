@@ -110,6 +110,20 @@ public final class VillageWarehouse {
                 }
             }
             default -> {
+                //1.1.0 (lot 6) : artisan : les entrees de chaque produit coche, pour 2 fabrications
+                if (k.bench != null) {
+                    for (fr.pioneers.tech.bronze.bench.BenchRecipe r : CraftActivity.recipes(level, k)) {
+                        if (!t.on(r.getId().toString())) {
+                            continue;
+                        }
+                        for (fr.pioneers.tech.bronze.bench.BenchRecipe.Counted in : r.ingredients()) {
+                            ItemStack[] opts = in.ingredient().getItems();
+                            if (opts.length > 0) {
+                                n.merge(opts[0].getItem(), in.count() * 2, Integer::sum);
+                            }
+                        }
+                    }
+                }
             }
         }
         return n;
