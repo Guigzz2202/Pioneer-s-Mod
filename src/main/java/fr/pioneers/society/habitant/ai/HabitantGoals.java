@@ -97,7 +97,7 @@ public final class HabitantGoals {
     }
 
     static HabitantSchedule.Phase phase(HabitantEntity h) {
-        return HabitantSchedule.phase(h.level().getDayTime(), h.data().has(HabitantData.Trait.EARLY_BIRD));
+        return h.phase();
     }
 
     @Nullable

@@ -81,11 +81,15 @@ public final class ClanApi {
         if (level.isClientSide || !(player instanceof ServerPlayer sp) || !enabled()) {
             return true;
         }
-        UUID ownerId = ClaimIndex.owner(dim(level), ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
-        if (ownerId == null) {
+        if (sp.isCreative() && sp.hasPermissions(2)) {
             return true;
         }
-        if (sp.isCreative() && sp.hasPermissions(2)) {
+        //1.1.0 (lot 2) : le village d'un joueur dans la nation : fondateur, chef, et roles qui ont la permission de village
+        if (!fr.pioneers.society.village.hall.VillageAccess.canModify(sp, level, pos)) {
+            return false;
+        }
+        UUID ownerId = ClaimIndex.owner(dim(level), ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+        if (ownerId == null) {
             return true;
         }
         //1.9 (MAJ RP, bloc 4) : decision commune aux joueurs et aux automates (fr.pioneers.society.clan.territory.Access, banc de la matrice)

@@ -20,17 +20,22 @@ public final class HabitantSchedule {
     }
 
     public static Phase phase(long dayTime, boolean early) {
+        return phase(dayTime, early, 6, 7, 18, 21);
+    }
+
+    /** 1.1.0 (lot 2) : journee aux horaires d'un village (lever, debut et fin du travail, coucher), repas a midi. */
+    public static Phase phase(long dayTime, boolean early, int wake, int workStart, int workEnd, int sleep) {
         int h = (hour(dayTime) + (early ? 1 : 0)) % 24;
-        if (h >= 21 || h < 6) {
+        if (h >= sleep || h < wake) {
             return Phase.SLEEP;
         }
-        if (h < 7) {
+        if (h < workStart) {
             return Phase.MORNING;
         }
-        if (h == 12) {
+        if (h == 12 && workStart < 12 && workEnd > 13) {
             return Phase.MEAL;
         }
-        if (h < 18) {
+        if (h < workEnd) {
             return Phase.WORK;
         }
         return Phase.LEISURE;

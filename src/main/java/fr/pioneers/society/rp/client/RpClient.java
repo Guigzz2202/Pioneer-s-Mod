@@ -96,6 +96,7 @@ public final class RpClient {
         });
         //1.9 (bloc 3) : villageois, Tableau des besoins, bulles
         fr.pioneers.society.village.client.VillageClient.handlers();
+        fr.pioneers.society.village.client.ParcelClient.handlers();
         //1.9 (bloc 3) : Bourse, gains de jetons, Reputation
         on(RpActions.BALANCE, LedgerTab::onServer);
         //1.0.4-beta (lot 7) : contrats (vue demandee ou poussee apres un changement)

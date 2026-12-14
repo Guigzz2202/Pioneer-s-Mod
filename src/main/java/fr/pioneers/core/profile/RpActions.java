@@ -44,6 +44,8 @@ public final class RpActions {
     public static final int VILLAGER_TALK = 350, VILLAGER_TRADE = 351, VILLAGER_SHOW_BOOK = 352, BOARD_HIRE = 353, BOARD_REQUEST = 354;
     /** 1.9.1 (retours de Guillaume) : amende honorable, taches de reparation (Tableau), envoi d'un emissaire Colporteur. */
     public static final int BOARD_AMENDS = 355, BOARD_QUEST = 356, EMISSARY_SEND = 357;
+    /** 1.1.0 (refonte des villageois) : Hotel de ville (vue S2C, reglages C2S), parcelles (liste S2C, demande C2S), bloc metier (vue, reglages). */
+    public static final int HALL_VIEW = 360, HALL_EDIT = 361, PARCELS = 362, PARCEL_REQUEST = 363, JOB_VIEW = 364, JOB_EDIT = 365;
 
     // ------------------------------------------------------------------ reputation
     public static final int REPUTATION_VIEW = 400, REPUTATION_TIER = 401;

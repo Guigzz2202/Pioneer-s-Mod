@@ -42,13 +42,38 @@ public final class HabitantPois {
             level.getPoiManager().release(g.pos());
             h.getBrain().eraseMemory(MemoryModuleType.HOME);
         }
-        if (!claim) {
+        if (!claim || (h.villageSettings() != null && !h.villageSettings().autoHome)) {
             return null;
         }
+        boolean houses = h.data().village != null && hasHouse(level, h.data().village);
         Optional<BlockPos> taken = level.getPoiManager().take(t -> t.is(PoiTypes.HOME),
-              (t, p) -> isBed(level.getBlockState(p)) && !level.getBlockState(p).getValue(BedBlock.OCCUPIED), h.blockPosition(), RANGE);
+              (t, p) -> isBed(level.getBlockState(p)) && !level.getBlockState(p).getValue(BedBlock.OCCUPIED) && bedAllowed(level, h, p, houses),
+              h.blockPosition(), RANGE);
         taken.ifPresent(p -> h.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), p)));
         return taken.orElse(null);
+    }
+
+    /** 1.1.0 (lot 2) : un habitant d'un village de joueur dort dans une Maison de son village (s'il y en a une), sinon dans son village. */
+    static boolean bedAllowed(ServerLevel level, HabitantEntity h, BlockPos p, boolean houses) {
+        java.util.UUID v = h.data().village;
+        if (v == null) {
+            return true;
+        }
+        if (houses) {
+            fr.pioneers.society.village.parcel.Parcel parcel = fr.pioneers.society.village.parcel.ParcelData.get(level).at(p);
+            return parcel != null && parcel.village.equals(v) && parcel.type() == fr.pioneers.society.village.parcel.ParcelType.HOUSE;
+        }
+        var pv = fr.pioneers.society.village.hall.PlayerVillages.get(level.getServer()).at(level, p);
+        return pv != null && pv.founder.equals(v);
+    }
+
+    static boolean hasHouse(ServerLevel level, java.util.UUID village) {
+        for (fr.pioneers.society.village.parcel.Parcel p : fr.pioneers.society.village.parcel.ParcelData.get(level).of(village)) {
+            if (p.type() == fr.pioneers.society.village.parcel.ParcelType.HOUSE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean isBed(BlockState s) {

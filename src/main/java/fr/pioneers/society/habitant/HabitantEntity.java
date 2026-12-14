@@ -37,6 +37,9 @@ public class HabitantEntity extends Villager {
     private long nextNeeds;
     @Nullable
     private HabitantLook look;
+    /** Reglages du village de joueur (horaires), relus avec les besoins ; null hors d'un village de joueur. */
+    @Nullable
+    private fr.pioneers.society.village.hall.VillageSettings settings;
 
     public HabitantEntity(EntityType<? extends HabitantEntity> type, Level level) {
         super(type, level);
@@ -103,7 +106,7 @@ public class HabitantEntity extends Villager {
                 init(sl);
             }
             //reveil hors des heures de sommeil (habitant recharge endormi : aucun but ne le reveillerait)
-            if (isSleeping() && HabitantSchedule.phase(sl.getDayTime(), data.has(HabitantData.Trait.EARLY_BIRD)) != HabitantSchedule.Phase.SLEEP) {
+            if (isSleeping() && phase() != HabitantSchedule.Phase.SLEEP) {
                 stopSleeping();
             }
             if (now >= nextNeeds) {
@@ -111,6 +114,61 @@ public class HabitantEntity extends Villager {
                 updateNeeds(sl);
             }
         }
+    }
+
+    /** Moment de la journee (horaires du village de joueur s'il en a un). */
+    public HabitantSchedule.Phase phase() {
+        boolean early = data.has(HabitantData.Trait.EARLY_BIRD);
+        var st = settings;
+        return st == null ? HabitantSchedule.phase(level().getDayTime(), early)
+                          : HabitantSchedule.phase(level().getDayTime(), early, st.wake, st.workStart, st.workEnd, st.sleep);
+    }
+
+    @Nullable
+    public fr.pioneers.society.village.hall.VillageSettings villageSettings() {
+        return settings;
+    }
+
+    /** 1.1.0 (lot 2) : rattachement au village de joueur ou il vit, et resume de l'habitant dans le registre du village (fiche de l'HDV). */
+    private void village(ServerLevel level) {
+        var data2 = fr.pioneers.society.village.hall.PlayerVillages.get(level.getServer());
+        var v = data2.of(data.village);
+        if (v == null && data.village != null) {
+            data.village = null;
+        }
+        if (v == null) {
+            var here = data2.at(level, blockPosition());
+            if (here != null && here.habitants.size() < fr.pioneers.society.village.hall.VillageRules.MAX_HABITANTS) {
+                v = here;
+                data.village = here.founder;
+                here.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.joined", getName().getString());
+            }
+        }
+        settings = v == null ? null : v.settings;
+        if (v != null) {
+            net.minecraft.nbt.CompoundTag sum = new net.minecraft.nbt.CompoundTag();
+            sum.putString("name", net.minecraft.network.chat.Component.Serializer.toJson(getName()));
+            sum.putString("role", role().id());
+            sum.putString("state", data.state.id());
+            sum.putInt("mood", mood());
+            sum.putString("age", ageStage());
+            v.habitants.put(getUUID(), sum);
+            data2.setDirty();
+        }
+    }
+
+    @Override
+    public void die(@NotNull DamageSource source) {
+        if (level() instanceof ServerLevel sl && data.village != null) {
+            var data2 = fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer());
+            var v = data2.of(data.village);
+            if (v != null) {
+                v.habitants.remove(getUUID());
+                v.log(HabitantSchedule.day(sl.getDayTime()), "hall.pioneers.log.died", getName().getString());
+                data2.setDirty();
+            }
+        }
+        super.die(source);
     }
 
     /** Premiere vie d'un habitant converti ou ne : traits, naissance (un converti a deja vecu 0 a 80 jours). */
@@ -131,6 +189,7 @@ public class HabitantEntity extends Villager {
         data.needs[HabitantNeeds.Need.COMFORT.ordinal()] = HabitantNeeds.NEUTRAL;
         data.needs[HabitantNeeds.Need.WORK.ordinal()] = HabitantNeeds.work(hasJob,
               getVillagerData().getProfession() == VillagerProfession.NITWIT);
+        village(level);
         boolean elder = "elder".equals(ageStage());
         if (entityData.get(ELDER) != elder) {
             entityData.set(ELDER, elder);

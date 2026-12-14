@@ -1,0 +1,44 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "joinery",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 6
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:wooden_lath"
+   },
+   "count": 2
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:book"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:ink_sac"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:wooden_peg"
+   },
+   "count": 4
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:town_hall",
+   "count": 1
+  }
+ ]
+}

@@ -15,6 +15,9 @@ public final class VillageBootstrap {
         VillageBlocks.init();
         //1.1.0 (lot 1) : l'Habitant remplace le villageois vanilla
         fr.pioneers.society.habitant.HabitantTypes.init(modBus);
+        //1.1.0 (lot 2) : hotel de ville, parcelles
+        fr.pioneers.society.village.hall.HallBlocks.init();
+        fr.pioneers.society.village.hall.HallService.init();
         VillageItems.init();
         Villagers.init();
         Villages.init();

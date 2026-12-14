@@ -226,6 +226,7 @@
   "pioneers:archive_bin",
   "pioneers:warehouse_inlet",
   "pioneers:warehouse_outlet",
-  "pioneers:bag_interface"
+  "pioneers:bag_interface",
+  "pioneers:town_hall"
  ]
 }

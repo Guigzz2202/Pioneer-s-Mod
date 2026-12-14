@@ -25,6 +25,9 @@ public final class HabitantData {
     public final int[] needs = {70, 70, 70, 70, 70};
     /** Dernier jour ou il s'est couche, dernier jour ou il a ete blesse. */
     public long sleptDay = -1, hurtDay = -100;
+    /** 1.1.0 (lot 2) : village de joueur (son fondateur), ou null (village sauvage, sans village). */
+    @Nullable
+    public UUID village;
     /** Ce qu'il fait, pour la fiche (et les bulles, lot 9). */
     public HabitantState state = HabitantState.IDLE;
 
@@ -46,6 +49,9 @@ public final class HabitantData {
         t.putIntArray("needs", needs);
         t.putLong("slept", sleptDay);
         t.putLong("hurt", hurtDay);
+        if (village != null) {
+            t.putUUID("village", village);
+        }
         return t;
     }
 
@@ -67,6 +73,7 @@ public final class HabitantData {
         }
         sleptDay = t.contains("slept") ? t.getLong("slept") : -1;
         hurtDay = t.contains("hurt") ? t.getLong("hurt") : -100;
+        village = t.hasUUID("village") ? t.getUUID("village") : null;
     }
 
     public boolean has(Trait t) {

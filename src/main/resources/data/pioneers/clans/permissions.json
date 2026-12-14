@@ -168,6 +168,24 @@
    "family": "territory",
    "decision": "",
    "reserved": []
+  },
+  {
+   "id": "village_found",
+   "family": "territory",
+   "decision": "",
+   "reserved": []
+  },
+  {
+   "id": "village_build",
+   "family": "territory",
+   "decision": "",
+   "reserved": []
+  },
+  {
+   "id": "village_manage",
+   "family": "territory",
+   "decision": "",
+   "reserved": []
   }
  ]
 }

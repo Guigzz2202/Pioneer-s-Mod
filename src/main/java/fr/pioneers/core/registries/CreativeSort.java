@@ -624,7 +624,7 @@ public final class CreativeSort {
         //1.0.4-beta (lot 5) : eclairage (interrupteurs par age, puis luminaires du bronze a l'electrique)
         section(t, "eclairage").add("wooden_light_lever", "bronze_light_lever", "electric_light_switch", "bronze_wall_sconce", "bronze_lantern",
               "bronze_chandelier", "electric_wall_lamp", "electric_ceiling_lamp", "industrial_cage_lamp");
-        section(t, "village et commerce").add("needs_board", "village_fountain", "village_lamppost", "peddler_crate", "market_stall",
+        section(t, "village et commerce").add("town_hall", "surveyor_cord", "needs_board", "village_fountain", "village_lamppost", "peddler_crate", "market_stall",
               "market_counter", "sale_bin", "mailbox", "letter_bin", "archive_bin", "B:village_*", "B:market_*");   //1.0.4-beta (lot 29) : boite aux lettres ; 1.0.5-beta (lot 16) : bacs a lettres et d archives
         //Blocs tailles de tous les astres, par astre puis par pierre (declares avant les blocs naturels : a precision egale,
         //« smooth_lunar_basalt » est un bloc taille)

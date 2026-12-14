@@ -42,7 +42,10 @@
     "diplomacy",
     "siege",
     "moderate",
-    "pin"
+    "pin",
+    "village_found",
+    "village_build",
+    "village_manage"
    ]
   },
   {
@@ -83,7 +86,9 @@
     "transit",
     "chunkload",
     "seals",
-    "propose"
+    "propose",
+    "village_found",
+    "village_build"
    ]
   },
   {
@@ -138,7 +143,8 @@
     "machines",
     "transit",
     "seals",
-    "propose"
+    "propose",
+    "village_found"
    ]
   },
   {
@@ -153,7 +159,8 @@
     "build",
     "containers",
     "machines",
-    "propose"
+    "propose",
+    "village_found"
    ]
   },
   {

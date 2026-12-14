@@ -23,7 +23,9 @@ public enum Permission {
     //Communication
     MODERATE("communication"), PIN("communication"),
     //1.0.4-beta (lot 8) : acheter des claims au tresor (avant : Reclamer + Retirer ; ajoute EN FIN, les identifiants restent stables)
-    BUY_CLAIMS("territory");
+    BUY_CLAIMS("territory"),
+    //1.1.0 (refonte des villageois) : villages des joueurs dans la nation (EN FIN, identifiants stables)
+    VILLAGE_FOUND("territory"), VILLAGE_BUILD("territory"), VILLAGE_MANAGE("territory");
 
     public final String family;
 
