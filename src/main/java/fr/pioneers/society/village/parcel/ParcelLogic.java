@@ -110,13 +110,13 @@ public final class ParcelLogic {
     public static void attach(ParcelData d, Parcel p, ParcelType t) {
         Parcel cur = d.get(p.attached);
         Set<String> ok = ACCEPTS.getOrDefault(t, Set.of());
-        if (cur != null && ok.contains(cur.jobId())) {
+        if (cur != null && cur.jobId() != null && ok.contains(cur.jobId())) {
             return;
         }
         Parcel best = null;
         double bd = (double) ATTACH_RANGE * ATTACH_RANGE;
         for (Parcel o : d.all()) {
-            if (o.id == p.id || !o.village.equals(p.village) || !ok.contains(o.jobId())) {
+            if (o.id == p.id || !o.village.equals(p.village) || o.jobId() == null || !ok.contains(o.jobId())) {
                 continue;
             }
             double dist = o.center().distSqr(p.center());

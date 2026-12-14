@@ -1,0 +1,477 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "pioneers:block/village/job_bark",
+  "bark": "pioneers:block/village/job_bark",
+  "rings": "pioneers:block/village/job_rings",
+  "handle": "pioneers:block/village/job_handle",
+  "iron": "pioneers:block/village/job_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    9,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      7,
+      13,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      3,
+      7,
+      13,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      3,
+      7,
+      13,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      3,
+      7,
+      13,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "up": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#rings"
+    },
+    "down": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#rings",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    9,
+    7.5
+   ],
+   "to": [
+    8.5,
+    18,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#handle"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#handle"
+    }
+   },
+   "rotation": {
+    "axis": "z",
+    "angle": 22.5,
+    "origin": [
+     8,
+     9,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    5,
+    7.5,
+    7.25
+   ],
+   "to": [
+    8,
+    10.5,
+    8.75
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      5.5,
+      11,
+      8.5
+     ],
+     "texture": "#iron"
+    },
+    "south": {
+     "uv": [
+      5,
+      5.5,
+      8,
+      8.5
+     ],
+     "texture": "#iron"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      5.5,
+      8.75,
+      8.5
+     ],
+     "texture": "#iron"
+    },
+    "west": {
+     "uv": [
+      7.25,
+      5.5,
+      8.75,
+      8.5
+     ],
+     "texture": "#iron"
+    },
+    "up": {
+     "uv": [
+      5,
+      7.25,
+      8,
+      8.75
+     ],
+     "texture": "#iron"
+    },
+    "down": {
+     "uv": [
+      5,
+      7.25,
+      8,
+      8.75
+     ],
+     "texture": "#iron"
+    }
+   },
+   "rotation": {
+    "axis": "z",
+    "angle": 22.5,
+    "origin": [
+     8,
+     9,
+     8
+    ]
+   }
+  },
+  {
+   "from": [
+    2,
+    0,
+    0.5
+   ],
+   "to": [
+    14,
+    2.5,
+    3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      4,
+      14,
+      9
+     ],
+     "texture": "#rings"
+    },
+    "south": {
+     "uv": [
+      2,
+      4,
+      14,
+      9
+     ],
+     "texture": "#rings"
+    },
+    "east": {
+     "uv": [
+      13,
+      13.5,
+      15.5,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      0.5,
+      13.5,
+      3,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "up": {
+     "uv": [
+      2,
+      0.5,
+      14,
+      3
+     ],
+     "texture": "#bark"
+    },
+    "down": {
+     "uv": [
+      2,
+      13,
+      14,
+      15.5
+     ],
+     "texture": "#bark",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    0,
+    4
+   ],
+   "to": [
+    15.5,
+    2.5,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.5,
+      13.5,
+      3,
+      16
+     ],
+     "texture": "#rings"
+    },
+    "south": {
+     "uv": [
+      13,
+      13.5,
+      15.5,
+      16
+     ],
+     "texture": "#rings"
+    },
+    "east": {
+     "uv": [
+      3,
+      13.5,
+      12,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      4,
+      13.5,
+      13,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "up": {
+     "uv": [
+      13,
+      4,
+      15.5,
+      13
+     ],
+     "texture": "#bark"
+    },
+    "down": {
+     "uv": [
+      13,
+      3,
+      15.5,
+      12
+     ],
+     "texture": "#bark",
+     "cullface": "down"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    -0.531,
+    0
+   ],
+   "scale": [
+    0.59,
+    0.59,
+    0.59
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.236,
+    0.236,
+    0.236
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    -0.472,
+    0
+   ],
+   "scale": [
+    0.472,
+    0.472,
+    0.472
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.354,
+    0.354,
+    0.354
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.378,
+    0.378,
+    0.378
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.378,
+    0.378,
+    0.378
+   ]
+  }
+ }
+}

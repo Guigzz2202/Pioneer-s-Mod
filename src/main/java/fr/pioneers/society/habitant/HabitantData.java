@@ -28,6 +28,13 @@ public final class HabitantData {
     /** 1.1.0 (lot 2) : village de joueur (son fondateur), ou null (village sauvage, sans village). */
     @Nullable
     public UUID village;
+    /** 1.1.0 (lot 3) : bloc metier auquel il est affecte (position) et son metier ({@code JobKind}), ou null (sans emploi). */
+    @Nullable
+    public net.minecraft.core.BlockPos job;
+    @Nullable
+    public String jobKind;
+    /** 1.1.0 (lot 3) : raison d'arret de son activite (cle de langue {@code job.pioneers.status.<id>}), vide sinon. */
+    public String jobStatus = "";
     /** Ce qu'il fait, pour la fiche (et les bulles, lot 9). */
     public HabitantState state = HabitantState.IDLE;
 
@@ -52,6 +59,10 @@ public final class HabitantData {
         if (village != null) {
             t.putUUID("village", village);
         }
+        if (job != null && jobKind != null) {
+            t.put("job", NbtUtils.writeBlockPos(job));
+            t.putString("jobKind", jobKind);
+        }
         return t;
     }
 
@@ -74,6 +85,8 @@ public final class HabitantData {
         sleptDay = t.contains("slept") ? t.getLong("slept") : -1;
         hurtDay = t.contains("hurt") ? t.getLong("hurt") : -100;
         village = t.hasUUID("village") ? t.getUUID("village") : null;
+        job = t.contains("job") ? NbtUtils.readBlockPos(t.getCompound("job")) : null;
+        jobKind = job != null ? t.getString("jobKind") : null;
     }
 
     public boolean has(Trait t) {

@@ -33,6 +33,10 @@ public class HabitantEntity extends Villager {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> ELDER = net.minecraft.network.syncher.SynchedEntityData
           .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 
+    /** 1.1.0 (lot 3) : role affiche quand il vient d'un bloc metier ou d'un village de joueur (-1 = du metier vanilla). Change rarement. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> ROLE = net.minecraft.network.syncher.SynchedEntityData
+          .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BYTE);
+
     private final HabitantData data = new HabitantData();
     private long nextNeeds;
     @Nullable
@@ -43,10 +47,13 @@ public class HabitantEntity extends Villager {
 
     public HabitantEntity(EntityType<? extends HabitantEntity> type, Level level) {
         super(type, level);
+        //1.1.0 (lot 3) : l'outil en main est une copie de la case Outil du bloc metier : jamais lache a la mort
+        setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.0F);
     }
 
     public HabitantEntity(EntityType<? extends HabitantEntity> type, Level level, VillagerType villagerType) {
         super(type, level, villagerType);
+        setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.0F);
     }
 
     public HabitantData data() {
@@ -57,6 +64,7 @@ public class HabitantEntity extends Villager {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(ELDER, false);
+        entityData.define(ROLE, (byte) -1);
     }
 
     /** Apparence (tiree de l'UUID ; recalculee si l'habitant devient ancien). */
@@ -69,6 +77,33 @@ public class HabitantEntity extends Villager {
     }
 
     public HabitantRole role() {
+        byte r = entityData.get(ROLE);
+        if (r >= 0 && r < HabitantRole.values().length) {
+            return HabitantRole.values()[r];
+        }
+        return HabitantRole.of(getVillagerData().getProfession());
+    }
+
+    /** 1.1.0 (lot 3) : recalcule le role (serveur) et ne l'envoie qu'au changement. */
+    public void syncRole() {
+        HabitantRole role = serverRole();
+        byte b = data.jobKind == null && data.village == null ? (byte) -1 : (byte) role.ordinal();
+        if (entityData.get(ROLE) != b) {
+            entityData.set(ROLE, b);
+        }
+    }
+
+    private HabitantRole serverRole() {
+        //1.1.0 (lot 3) : dans un village de joueur, le role vient du bloc metier ; sinon du metier vanilla (villages sauvages)
+        if (data.jobKind != null) {
+            fr.pioneers.society.village.job.JobKind k = fr.pioneers.society.village.job.JobKind.byId(data.jobKind);
+            if (k != null) {
+                return k.role;
+            }
+        }
+        if (data.village != null) {
+            return HabitantRole.UNEMPLOYED;
+        }
         return HabitantRole.of(getVillagerData().getProfession());
     }
 
@@ -159,6 +194,10 @@ public class HabitantEntity extends Villager {
 
     @Override
     public void die(@NotNull DamageSource source) {
+        if (level() instanceof ServerLevel sl && data.job != null && sl.isLoaded(data.job)
+            && sl.getBlockEntity(data.job) instanceof fr.pioneers.society.village.job.JobTile t) {
+            t.release(getUUID());
+        }
         if (level() instanceof ServerLevel sl && data.village != null) {
             var data2 = fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer());
             var v = data2.of(data.village);
@@ -182,7 +221,7 @@ public class HabitantEntity extends Villager {
     private void updateNeeds(ServerLevel level) {
         long today = HabitantSchedule.day(level.getDayTime());
         Raid raid = level.getRaidAt(blockPosition());
-        boolean hasJob = getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent();
+        boolean hasJob = data.job != null || getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent();
         data.needs[HabitantNeeds.Need.FOOD.ordinal()] = HabitantNeeds.NEUTRAL;
         data.needs[HabitantNeeds.Need.SLEEP.ordinal()] = HabitantNeeds.sleep(today, data.sleptDay);
         data.needs[HabitantNeeds.Need.SAFETY.ordinal()] = HabitantNeeds.safety(today, data.hurtDay, raid != null && raid.isActive());
@@ -190,6 +229,7 @@ public class HabitantEntity extends Villager {
         data.needs[HabitantNeeds.Need.WORK.ordinal()] = HabitantNeeds.work(hasJob,
               getVillagerData().getProfession() == VillagerProfession.NITWIT);
         village(level);
+        syncRole();
         boolean elder = "elder".equals(ageStage());
         if (entityData.get(ELDER) != elder) {
             entityData.set(ELDER, elder);

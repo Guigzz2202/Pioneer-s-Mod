@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "mason",
+ "tools": [
+  {
+   "tag": "pioneers:tools/hammers"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "item": "minecraft:cobblestone"
+   },
+   "count": 6
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:flint_pickaxe"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 2
+  }
+ ],
+ "result": {
+  "item": "pioneers:quarry_hut",
+  "count": 1
+ }
+}

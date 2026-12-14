@@ -37,7 +37,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
     private static final Map<String, ResourceLocation> TEX = new HashMap<>();
     /** Couleur du vetement de chaque role (melee a 45 % a celle du peuple). */
     private static final Map<HabitantRole, Integer> ROLE_TINT = Map.of(HabitantRole.FARMER, 0x54688C, HabitantRole.FISHER, 0xCEA63C,
-          HabitantRole.QUARRYMAN, 0x806852, HabitantRole.MERCHANT, 0x802C2C, HabitantRole.UNEMPLOYED, 0x9C8868);
+          HabitantRole.QUARRYMAN, 0x806852, HabitantRole.MERCHANT, 0x802C2C, HabitantRole.UNEMPLOYED, 0x9C8868, HabitantRole.LUMBERJACK, 0x3C5434);
     /** Couleurs des trois peuples de villageois ({@code data/pioneers/peoples/*.json}). */
     private static final Map<String, Integer> PEOPLE = Map.of("restorers", 0x2F4B8C, "bare_hands", 0x8C8A84, "peddlers", 0x4E8F7E);
 
@@ -155,6 +155,8 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
         private static final Set<String> FISHER_HAT = Set.of("bucket_crown", "bucket_brim");
         private static final Set<String> QUARRY_HAT = Set.of("cap_crown", "cap_visor");
         private static final Set<String> MERCHANT_HAT = Set.of("felt_crown", "felt_brim");
+        //1.1.0 (lot 3) : Bucheron, hache dans le dos et bonnet a visiere
+        private static final Set<String> LUMBER = Set.of("tool");
 
         private static Set<String> plain(HabitantRole role) {
             return switch (role) {
@@ -162,6 +164,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
                 case FISHER -> FISHER;
                 case QUARRYMAN -> QUARRY;
                 case MERCHANT -> MERCHANT;
+                case LUMBERJACK -> LUMBER;
                 default -> Set.of();
             };
         }
@@ -169,7 +172,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
         private static Set<String> dyed(HabitantRole role) {
             return switch (role) {
                 case FISHER -> FISHER_HAT;
-                case QUARRYMAN -> QUARRY_HAT;
+                case QUARRYMAN, LUMBERJACK -> QUARRY_HAT;
                 case MERCHANT -> MERCHANT_HAT;
                 default -> Set.of();
             };

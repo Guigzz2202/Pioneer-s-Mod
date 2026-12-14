@@ -47,6 +47,7 @@ public final class ParcelClient {
 
     public static void handlers() {
         fr.pioneers.society.rp.client.RpClient.on(RpActions.PARCELS, ParcelClient::read);
+        fr.pioneers.society.rp.client.RpClient.on(RpActions.JOB_VIEW, JobScreen::receive);
         fr.pioneers.society.rp.client.RpClient.on(RpActions.HALL_VIEW, t -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof HallScreen h) {

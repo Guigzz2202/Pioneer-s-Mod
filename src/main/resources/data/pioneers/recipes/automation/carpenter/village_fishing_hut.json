@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "joinery",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "minecraft:barrel"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:bamboo_fishing_rod"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 3
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:fishing_hut",
+   "count": 1
+  }
+ ]
+}

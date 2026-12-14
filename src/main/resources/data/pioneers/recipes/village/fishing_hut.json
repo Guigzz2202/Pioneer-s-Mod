@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "carpenter",
+ "tools": [
+  {
+   "tag": "pioneers:tools/saws"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "item": "minecraft:barrel"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:bamboo_fishing_rod"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 3
+  }
+ ],
+ "result": {
+  "item": "pioneers:fishing_hut",
+  "count": 1
+ }
+}

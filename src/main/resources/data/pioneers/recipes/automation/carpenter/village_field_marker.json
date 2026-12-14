@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "joinery",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "item": "minecraft:stick"
+   },
+   "count": 2
+  },
+  {
+   "ingredient": {
+    "tag": "minecraft:wool"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:wheat"
+   },
+   "count": 1
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:field_marker",
+   "count": 1
+  }
+ ]
+}

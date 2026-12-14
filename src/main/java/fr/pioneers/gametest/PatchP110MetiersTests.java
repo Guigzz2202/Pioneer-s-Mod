@@ -1,0 +1,268 @@
+package fr.pioneers.gametest;
+
+import fr.pioneers.society.habitant.HabitantEntity;
+import fr.pioneers.society.habitant.HabitantRole;
+import fr.pioneers.society.habitant.HabitantTypes;
+import fr.pioneers.society.village.hall.PlayerVillages;
+import fr.pioneers.society.village.job.JobBlocks;
+import fr.pioneers.society.village.job.JobKind;
+import fr.pioneers.society.village.job.JobLevels;
+import fr.pioneers.society.village.job.JobTile;
+import fr.pioneers.society.village.parcel.Parcel;
+import fr.pioneers.society.village.parcel.ParcelData;
+import fr.pioneers.society.village.parcel.ParcelType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * 1.1.0 (lot 3, refonte des villageois) : niveaux des blocs metier, et un habitant de chaque metier primaire qui travaille vraiment : le
+ * Bucheron abat un arbre et replante, le Fermier recolte et replante, le Carrier extrait, le Pecheur peche ; un stockage plein arrete
+ * l'activite. Chaque test fixe l'heure (travail a 8 h) et nettoie son village et ses parcelles.
+ */
+@GameTestHolder("pioneers")
+@PrefixGameTestTemplate(false)
+public final class PatchP110MetiersTests {
+
+    private PatchP110MetiersTests() {
+    }
+
+    /** Un petit monde de test : village (chunks du gabarit), parcelle de batiment avec son bloc metier et un coffre, habitant affecte. */
+    static final class Hamlet {
+        final GameTestHelper h;
+        final ServerLevel level;
+        final PlayerVillages.Village village;
+        final List<Parcel> parcels = new ArrayList<>();
+        JobTile tile;
+        HabitantEntity worker;
+        BlockPos chest;
+
+        Hamlet(GameTestHelper h, int size) {
+            this.h = h;
+            this.level = h.getLevel();
+            level.setDayTime(2000L);
+            PlayerVillages data = PlayerVillages.get(level.getServer());
+            BlockPos origin = h.absolutePos(BlockPos.ZERO);
+            village = data.create(UUID.randomUUID(), "Gt", level.dimension(), origin.above(40));
+            BlockPos a = h.absolutePos(BlockPos.ZERO), b = h.absolutePos(new BlockPos(size - 1, 0, size - 1));
+            for (int x = Math.min(a.getX(), b.getX()) >> 4; x <= Math.max(a.getX(), b.getX()) >> 4; x++) {
+                for (int z = Math.min(a.getZ(), b.getZ()) >> 4; z <= Math.max(a.getZ(), b.getZ()) >> 4; z++) {
+                    if (!village.chunks.contains(ChunkPos.asLong(x, z))) {
+                        data.addChunk(village, ChunkPos.asLong(x, z));
+                    }
+                }
+            }
+        }
+
+        /** Parcelle aux coins relatifs (x0, z0)..(x1, z1), sol a la hauteur relative 1 (base 2). */
+        Parcel parcel(int x0, int z0, int x1, int z1, ParcelType type) {
+            BlockPos a = h.absolutePos(new BlockPos(x0, 2, z0)), b = h.absolutePos(new BlockPos(x1, 2, z1));
+            int base = a.getY();
+            Parcel p = ParcelData.get(level).add(village.founder, Math.min(a.getX(), b.getX()), base - type.down, Math.min(a.getZ(), b.getZ()),
+                  Math.max(a.getX(), b.getX()), base + type.up, Math.max(a.getZ(), b.getZ()), base);
+            parcels.add(p);
+            return p;
+        }
+
+        void job(JobKind k, int x0, int z0, int x1, int z1, ItemStack tool) {
+            parcel(x0, z0, x1, z1, ParcelType.BUILDING);
+            BlockPos jp = new BlockPos(x0, 2, z0);
+            h.setBlock(jp, JobBlocks.JOBS.get(k).getBlock().defaultBlockState());
+            ParcelData.register(level, h.absolutePos(jp), k.id());
+            chest = new BlockPos(x1, 2, z1);
+            h.setBlock(chest, Blocks.CHEST.defaultBlockState());
+            tile = (JobTile) level.getBlockEntity(h.absolutePos(jp));
+            tile.tool.setStackInSlot(0, tool);
+        }
+
+        void zone(String zone, int x, int z) {
+            BlockPos p = new BlockPos(x, 2, z);
+            h.setBlock(p, JobBlocks.ZONES.get(zone).getBlock().defaultBlockState());
+            ParcelData.register(level, h.absolutePos(p), "zone:" + zone);
+        }
+
+        void spawn(int x, int z) {
+            worker = HabitantTypes.HABITANT.get().create(level);
+            BlockPos at = Gt.standing(level, h.absolutePos(new BlockPos(x, 2, z)));
+            worker.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            level.addFreshEntity(worker);
+            Gt.check(tile.assign(worker), "affectation");
+        }
+
+        ChestBlockEntity chestTile() {
+            return (ChestBlockEntity) level.getBlockEntity(h.absolutePos(chest));
+        }
+
+        int count(Predicate<ItemStack> m) {
+            ChestBlockEntity c = chestTile();
+            int n = 0;
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                if (m.test(c.getItem(i))) {
+                    n += c.getItem(i).getCount();
+                }
+            }
+            return n;
+        }
+
+        String why() {
+            return "metier " + tile.status + ", habitant " + worker.data().state + " " + worker.data().jobStatus + " a " + worker.blockPosition()
+                   + ", parcelles " + parcels.size() + " rattache " + parcels.get(parcels.size() - 1).attached + " type "
+                   + parcels.get(parcels.size() - 1).type();
+        }
+
+        void clean() {
+            if (worker != null) {
+                worker.discard();
+            }
+            ParcelData d = ParcelData.get(level);
+            for (Parcel p : parcels) {
+                d.remove(p);
+            }
+            PlayerVillages.get(level.getServer()).remove(village);
+        }
+    }
+
+    @GameTest(template = Gt.SMALL, batch = "pioneers_p110_niveaux_metier", timeoutTicks = 20)
+    public static void p110_niveaux_metier(GameTestHelper h) {
+        Gt.begin(h);
+        Gt.equal(1, JobLevels.level(0), "niveau 1 a 0");
+        Gt.equal(2, JobLevels.level(100), "niveau 2 a 100");
+        Gt.equal(10, JobLevels.level(99999), "niveau 10 au plus");
+        Gt.equal(1, JobLevels.workers(4), "un habitant avant le niveau 5");
+        Gt.equal(2, JobLevels.workers(5), "deux au niveau 5");
+        Gt.equal(3, JobLevels.workers(10), "trois au niveau 10");
+        Gt.equal(54, JobLevels.ticks(120, 10), "geste de 6 s en 2,7 s au niveau 10");
+        Gt.check(JobLevels.ticks(120, 10) < JobLevels.ticks(120, 1), "plus rapide au niveau 10");
+        Gt.equal(0, JobLevels.yieldBonus(5), "pas de rendement avant le niveau 6");
+        Gt.equal(20, JobLevels.yieldBonus(9), "rendement +20 au niveau 9");
+        Gt.equal(HabitantRole.LUMBERJACK, JobKind.LUMBER_CAMP.role, "la cabane fait un bucheron");
+        h.succeed();
+    }
+
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_bucheron", timeoutTicks = 900)
+    public static void p110_bucheron(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.LUMBER_CAMP, 1, 1, 4, 4, new ItemStack(Items.STONE_AXE));
+        m.parcel(7, 1, 14, 8, ParcelType.UNTYPED);
+        m.zone("grove", 7, 1);
+        Gt.equal(ParcelType.GROVE, m.parcels.get(1).type(), "parcelle de bosquet");
+        Gt.equal(m.parcels.get(0).id, m.parcels.get(1).attached, "bosquet rattache a la cabane");
+        //un arbre : terre, tronc de 5, feuillage naturel
+        h.setBlock(new BlockPos(10, 1, 5), Blocks.DIRT);
+        for (int y = 2; y <= 6; y++) {
+            h.setBlock(new BlockPos(10, y, 5), Blocks.OAK_LOG);
+        }
+        for (BlockPos q : BlockPos.betweenClosed(new BlockPos(9, 6, 4), new BlockPos(11, 7, 6))) {
+            if (!(q.getX() == 10 && q.getZ() == 5 && q.getY() == 6)) {
+                h.setBlock(q, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, false));
+            }
+        }
+        m.chestTile().setItem(0, new ItemStack(Items.OAK_SAPLING, 2));
+        m.spawn(5, 5);
+        h.succeedWhen(() -> {
+            Gt.check(m.count(s -> s.is(ItemTags.LOGS)) >= 5, "5 buches au coffre");
+            h.assertBlockPresent(Blocks.OAK_SAPLING, new BlockPos(10, 2, 5));
+            Gt.check(m.tile.xp >= 5, "experience gagnee");
+            m.clean();
+        });
+    }
+
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_fermier", timeoutTicks = 600)
+    public static void p110_fermier(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.FARM, 1, 1, 4, 4, new ItemStack(Items.STONE_HOE));
+        m.parcel(7, 1, 11, 5, ParcelType.UNTYPED);
+        m.zone("field", 7, 1);
+        h.setBlock(new BlockPos(9, 1, 3), Blocks.WATER);
+        h.setBlock(new BlockPos(10, 1, 3), Blocks.FARMLAND);
+        h.setBlock(new BlockPos(10, 2, 3), ((CropBlock) Blocks.WHEAT).getStateForAge(7));
+        m.spawn(5, 5);
+        m.chestTile().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 4));
+        h.succeedWhen(() -> {
+            Gt.check(m.count(s -> s.is(Items.WHEAT)) >= 1, "ble au coffre (" + m.why() + ")");
+            h.assertBlockPresent(Blocks.WHEAT, new BlockPos(10, 2, 3));
+            Gt.check(((CropBlock) Blocks.WHEAT).getAge(h.getBlockState(new BlockPos(10, 2, 3))) < 7, "ble replante");
+            m.clean();
+        });
+    }
+
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_carrier", timeoutTicks = 600)
+    public static void p110_carrier(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.QUARRY_HUT, 1, 1, 4, 4, new ItemStack(Items.STONE_PICKAXE));
+        m.parcel(7, 1, 12, 6, ParcelType.UNTYPED);
+        m.zone("quarry", 7, 1);
+        for (BlockPos q : BlockPos.betweenClosed(new BlockPos(8, 2, 2), new BlockPos(11, 2, 5))) {
+            h.setBlock(q, Blocks.STONE);
+        }
+        m.spawn(5, 5);
+        h.succeedWhen(() -> {
+            Gt.check(m.count(s -> s.is(Items.COBBLESTONE)) >= 2, "pierre au coffre (" + m.why() + ")");
+            m.clean();
+        });
+    }
+
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_pecheur", timeoutTicks = 900)
+    public static void p110_pecheur(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.FISHING_HUT, 1, 1, 4, 4, new ItemStack(Items.FISHING_ROD));
+        m.parcel(7, 1, 12, 6, ParcelType.UNTYPED);
+        m.zone("fishery", 7, 1);
+        for (BlockPos q : BlockPos.betweenClosed(new BlockPos(9, 1, 3), new BlockPos(11, 1, 5))) {
+            h.setBlock(q, Blocks.WATER);
+        }
+        m.spawn(5, 5);
+        h.succeedWhen(() -> {
+            int n = 0;
+            ChestBlockEntity c = m.chestTile();
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                n += c.getItem(i).getCount();
+            }
+            Gt.check(n >= 1, "une prise au coffre (" + m.why() + ")");
+            m.clean();
+        });
+    }
+
+    @GameTest(template = Gt.BORDER, batch = "pioneers_p110_stockage_plein", timeoutTicks = 200)
+    public static void p110_stockage_plein(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
+        m.job(JobKind.QUARRY_HUT, 1, 1, 4, 4, new ItemStack(Items.STONE_PICKAXE));
+        m.parcel(7, 1, 12, 6, ParcelType.UNTYPED);
+        m.zone("quarry", 7, 1);
+        h.setBlock(new BlockPos(9, 2, 3), Blocks.STONE);
+        ChestBlockEntity c = m.chestTile();
+        for (int i = 0; i < c.getContainerSize(); i++) {
+            c.setItem(i, new ItemStack(Items.DIRT, 64));
+        }
+        m.spawn(5, 5);
+        h.runAfterDelay(120, () -> {
+            try {
+                h.assertBlockPresent(Blocks.STONE, new BlockPos(9, 2, 3));
+                Gt.equal("storage_full", m.tile.status, "etat Stockage plein");
+            } finally {
+                m.clean();
+            }
+            h.succeed();
+        });
+    }
+}

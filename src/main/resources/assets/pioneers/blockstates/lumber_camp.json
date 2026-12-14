@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "pioneers:block/village/lumber_camp"
+  },
+  "facing=east": {
+   "model": "pioneers:block/village/lumber_camp",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "pioneers:block/village/lumber_camp",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "pioneers:block/village/lumber_camp",
+   "y": 270
+  }
+ }
+}

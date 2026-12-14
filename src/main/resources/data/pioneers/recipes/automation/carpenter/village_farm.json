@@ -1,0 +1,32 @@
+{
+ "type": "pioneers:industrial",
+ "machine": "joinery",
+ "tier": 0,
+ "time": 160,
+ "items": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 6
+  },
+  {
+   "ingredient": {
+    "item": "pioneers:flint_hoe"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:hay_block"
+   },
+   "count": 1
+  }
+ ],
+ "results": [
+  {
+   "item": "pioneers:farm",
+   "count": 1
+  }
+ ]
+}

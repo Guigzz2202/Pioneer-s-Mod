@@ -1,0 +1,543 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "pioneers:block/village/job_stone",
+  "stone": "pioneers:block/village/job_stone",
+  "handle": "pioneers:block/village/job_handle",
+  "iron": "pioneers:block/village/job_iron",
+  "oak": "pioneers:block/village/job_oak"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    10,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      6,
+      14,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      2,
+      6,
+      14,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "east": {
+     "uv": [
+      2,
+      6,
+      14,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "west": {
+     "uv": [
+      2,
+      6,
+      14,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "up": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#stone"
+    },
+    "down": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#stone",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    0,
+    1
+   ],
+   "to": [
+    4.5,
+    15,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.5,
+      1,
+      12.5,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "south": {
+     "uv": [
+      3.5,
+      1,
+      4.5,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "east": {
+     "uv": [
+      14,
+      1,
+      15,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "west": {
+     "uv": [
+      1,
+      1,
+      2,
+      16
+     ],
+     "texture": "#handle"
+    },
+    "up": {
+     "uv": [
+      3.5,
+      1,
+      4.5,
+      2
+     ],
+     "texture": "#handle"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      14,
+      4.5,
+      15
+     ],
+     "texture": "#handle"
+    }
+   },
+   "rotation": {
+    "axis": "x",
+    "angle": 22.5,
+    "origin": [
+     4,
+     0,
+     1.5
+    ]
+   }
+  },
+  {
+   "from": [
+    1,
+    13.5,
+    0.75
+   ],
+   "to": [
+    7,
+    15.25,
+    2.25
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9,
+      0.75,
+      15,
+      2.5
+     ],
+     "texture": "#iron"
+    },
+    "south": {
+     "uv": [
+      1,
+      0.75,
+      7,
+      2.5
+     ],
+     "texture": "#iron"
+    },
+    "east": {
+     "uv": [
+      13.75,
+      0.75,
+      15.25,
+      2.5
+     ],
+     "texture": "#iron"
+    },
+    "west": {
+     "uv": [
+      0.75,
+      0.75,
+      2.25,
+      2.5
+     ],
+     "texture": "#iron"
+    },
+    "up": {
+     "uv": [
+      1,
+      0.75,
+      7,
+      2.25
+     ],
+     "texture": "#iron"
+    },
+    "down": {
+     "uv": [
+      1,
+      13.75,
+      7,
+      15.25
+     ],
+     "texture": "#iron"
+    }
+   },
+   "rotation": {
+    "axis": "x",
+    "angle": 22.5,
+    "origin": [
+     4,
+     0,
+     1.5
+    ]
+   }
+  },
+  {
+   "from": [
+    5,
+    10,
+    9
+   ],
+   "to": [
+    11,
+    10.75,
+    9.75
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      5.25,
+      11,
+      6
+     ],
+     "texture": "#iron"
+    },
+    "south": {
+     "uv": [
+      5,
+      5.25,
+      11,
+      6
+     ],
+     "texture": "#iron"
+    },
+    "east": {
+     "uv": [
+      6.25,
+      5.25,
+      7,
+      6
+     ],
+     "texture": "#iron"
+    },
+    "west": {
+     "uv": [
+      9,
+      5.25,
+      9.75,
+      6
+     ],
+     "texture": "#iron"
+    },
+    "up": {
+     "uv": [
+      5,
+      9,
+      11,
+      9.75
+     ],
+     "texture": "#iron"
+    },
+    "down": {
+     "uv": [
+      5,
+      6.25,
+      11,
+      7
+     ],
+     "texture": "#iron"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    10,
+    5
+   ],
+   "to": [
+    12,
+    11.5,
+    6.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4,
+      4.5,
+      8,
+      6
+     ],
+     "texture": "#handle"
+    },
+    "south": {
+     "uv": [
+      8,
+      4.5,
+      12,
+      6
+     ],
+     "texture": "#handle"
+    },
+    "east": {
+     "uv": [
+      9.5,
+      4.5,
+      11,
+      6
+     ],
+     "texture": "#handle"
+    },
+    "west": {
+     "uv": [
+      5,
+      4.5,
+      6.5,
+      6
+     ],
+     "texture": "#handle"
+    },
+    "up": {
+     "uv": [
+      8,
+      5,
+      12,
+      6.5
+     ],
+     "texture": "#handle"
+    },
+    "down": {
+     "uv": [
+      8,
+      9.5,
+      12,
+      11
+     ],
+     "texture": "#handle"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    10,
+    4.75
+   ],
+   "to": [
+    8,
+    12.5,
+    6.75
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      3.5,
+      9.5,
+      6
+     ],
+     "texture": "#oak"
+    },
+    "south": {
+     "uv": [
+      6.5,
+      3.5,
+      8,
+      6
+     ],
+     "texture": "#oak"
+    },
+    "east": {
+     "uv": [
+      9.25,
+      3.5,
+      11.25,
+      6
+     ],
+     "texture": "#oak"
+    },
+    "west": {
+     "uv": [
+      4.75,
+      3.5,
+      6.75,
+      6
+     ],
+     "texture": "#oak"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      4.75,
+      8,
+      6.75
+     ],
+     "texture": "#oak"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      9.25,
+      8,
+      11.25
+     ],
+     "texture": "#oak"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.625,
+    0.625,
+    0.625
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
+}

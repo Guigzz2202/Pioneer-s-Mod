@@ -71,6 +71,9 @@ public final class HabitantGoals {
         g.addGoal(5, new OpenDoorGoal(h, true));
         g.addGoal(6, new Work(h));
         g.addGoal(6, new FindJob(h));
+        //1.1.0 (lot 3) : village de joueur : travail au bloc metier, affectation automatique
+        g.addGoal(6, new JobWork(h));
+        g.addGoal(6, new VillageFindJob(h));
         g.addGoal(7, new Leisure(h));
         g.addGoal(8, new WaterAvoidingRandomStrollGoal(h, WALK) {
             @Override
@@ -390,7 +393,7 @@ public final class HabitantGoals {
         @Override
         public boolean canUse() {
             ServerLevel sl = server(h);
-            if (sl == null || h.isBaby() || phase(h) != HabitantSchedule.Phase.WORK || sl.getGameTime() < next) {
+            if (sl == null || h.isBaby() || phase(h) != HabitantSchedule.Phase.WORK || sl.getGameTime() < next || h.data().village != null) {
                 return false;
             }
             next = sl.getGameTime() + 100;
@@ -454,11 +457,168 @@ public final class HabitantGoals {
         public boolean canUse() {
             ServerLevel sl = server(h);
             if (sl == null || h.isBaby() || sl.getGameTime() < next || phase(h) != HabitantSchedule.Phase.WORK
-                || h.getVillagerData().getProfession() != VillagerProfession.NONE) {
+                || h.getVillagerData().getProfession() != VillagerProfession.NONE || h.data().village != null) {
                 return false;
             }
             next = sl.getGameTime() + 600;
             if (!HabitantPois.acquireJob(sl, h)) {
+                h.data().state = HabitantState.LOOKING_FOR_WORK;
+            }
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------------ 1.1.0 (lot 3) : metiers des villages de joueur
+
+    /**
+     * Travail au bloc metier : l'activite propose une tache (cible, duree, effet) ; il marche jusqu'a la cible, fait son geste (outil en
+     * main) puis applique l'effet. Pas de tache : il note la raison (stockage plein, pas d'outil...) et reessaie 10 s plus tard. Une cible
+     * injoignable en 20 s est ecartee 5 minutes.
+     */
+    static final class JobWork extends Goal {
+        private final HabitantEntity h;
+        private long next, repath, arrived, giveUp, swingAt;
+        @Nullable
+        private fr.pioneers.society.village.job.Activity.Ctx ctx;
+        @Nullable
+        private fr.pioneers.society.village.job.Activity.Task task;
+        private boolean done;
+
+        JobWork(HabitantEntity h) {
+            this.h = h;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            ServerLevel sl = server(h);
+            if (sl == null || h.isBaby() || h.data().job == null || phase(h) != HabitantSchedule.Phase.WORK || sl.getGameTime() < next
+                || h.isTrading()) {
+                return false;
+            }
+            next = sl.getGameTime() + 40;
+            BlockPos jp = h.data().job;
+            if (!sl.isLoaded(jp)) {
+                return false;
+            }
+            if (!(sl.getBlockEntity(jp) instanceof fr.pioneers.society.village.job.JobTile tile) || !tile.workers.contains(h.getUUID())
+                || tile.kind() == null) {
+                fr.pioneers.society.village.job.JobService.unassign(h);
+                return false;
+            }
+            fr.pioneers.society.village.parcel.Parcel b = tile.building(sl);
+            String status;
+            if (b == null || fr.pioneers.society.village.parcel.ParcelLogic.fault(sl, b) != null) {
+                status = "invalid_parcel";
+            } else if (!tile.hasStorage(sl)) {
+                status = "no_storage";
+            } else {
+                ctx = new fr.pioneers.society.village.job.Activity.Ctx(sl, h, tile, tile.kind(), b, tile.works(sl, b));
+                task = fr.pioneers.society.village.job.Activity.of(tile.kind()).next(ctx);
+                if (task != null) {
+                    if (!tile.status.isEmpty()) {
+                        tile.status = "";
+                        tile.setChanged();
+                    }
+                    h.data().jobStatus = "";
+                    return true;
+                }
+                status = ctx.status;
+            }
+            next = sl.getGameTime() + 200;
+            if (!status.equals(tile.status)) {
+                tile.status = status;
+                tile.setChanged();
+            }
+            h.data().jobStatus = status;
+            return false;
+        }
+
+        @Override
+        public void start() {
+            long now = h.level().getGameTime();
+            done = false;
+            arrived = -1;
+            repath = now + 40;
+            giveUp = now + 400;
+            h.data().state = HabitantState.GOING_TO_WORK;
+            if (ctx.tile.hasTool()) {
+                h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ctx.tile.tool.getStackInSlot(0).copy());
+            }
+            walkTo(h, task.target(), WALK);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            long now = h.level().getGameTime();
+            BlockPos t = task.target();
+            double dx = h.getX() - (t.getX() + 0.5), dz = h.getZ() - (t.getZ() + 0.5), dy = h.getY() - t.getY();
+            boolean close = dx * dx + dz * dz <= 6.25 && Math.abs(dy) <= 3.5;
+            if (arrived < 0 && close) {
+                arrived = now;
+                h.getNavigation().stop();
+                h.data().state = HabitantState.WORKING;
+            }
+            if (arrived >= 0) {
+                h.getLookControl().setLookAt(t.getX() + 0.5, t.getY() + 0.5, t.getZ() + 0.5);
+                if (now >= swingAt) {
+                    swingAt = now + 12;
+                    h.swing(InteractionHand.MAIN_HAND);
+                }
+                if (now - arrived >= task.ticks()) {
+                    ctx.target = t;
+                    task.effect().accept(ctx);
+                    ctx.tile.setChanged();
+                    done = true;
+                    next = now + 5;
+                }
+            } else if (now >= giveUp) {
+                ctx.tile.skip.put(t.immutable(), now + 6000);
+                done = true;
+            } else if (now >= repath && h.getNavigation().isDone()) {
+                repath = now + 40;
+                walkTo(h, t, WALK);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !done && phase(h) == HabitantSchedule.Phase.WORK && !h.isTrading() && h.data().job != null;
+        }
+
+        @Override
+        public void stop() {
+            h.data().state = HabitantState.IDLE;
+            h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            task = null;
+            ctx = null;
+        }
+    }
+
+    /** Sans emploi d'un village de joueur : prend une place libre si l'HDV affecte d'office (toutes les 30 s, heures de travail). */
+    static final class VillageFindJob extends Goal {
+        private final HabitantEntity h;
+        private long next;
+
+        VillageFindJob(HabitantEntity h) {
+            this.h = h;
+        }
+
+        @Override
+        public boolean canUse() {
+            ServerLevel sl = server(h);
+            if (sl == null || h.isBaby() || h.data().village == null || h.data().job != null || sl.getGameTime() < next
+                || phase(h) != HabitantSchedule.Phase.WORK) {
+                return false;
+            }
+            next = sl.getGameTime() + 600;
+            var settings = h.villageSettings();
+            if (settings != null && settings.autoJob && !fr.pioneers.society.village.job.JobService.autoJob(sl, h)) {
                 h.data().state = HabitantState.LOOKING_FOR_WORK;
             }
             return false;

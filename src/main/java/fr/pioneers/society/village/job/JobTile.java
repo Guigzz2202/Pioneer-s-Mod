@@ -1,0 +1,382 @@
+package fr.pioneers.society.village.job;
+
+import fr.pioneers.society.habitant.HabitantEntity;
+import fr.pioneers.society.village.parcel.Parcel;
+import fr.pioneers.society.village.parcel.ParcelData;
+import fr.pioneers.society.village.parcel.ParcelType;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * 1.1.0 (lot 3) : le cerveau d'une activite (specification, Blocs metier) : experience et niveau, habitants affectes, case Outil, produits
+ * coches avec leur « garder N », et le stockage = les conteneurs {@code pioneers:habitant_container} de la parcelle du batiment (relus au
+ * plus toutes les 5 s, par les blocs-entites des chunks de la parcelle : aucun balayage de blocs).
+ */
+public class JobTile extends BlockEntity implements MenuProvider {
+
+    public static final TagKey<Block> CONTAINER = BlockTags.create(new ResourceLocation("pioneers", "habitant_container"));
+    /** Parcelles de travail de base (avant les niveaux) : Ferme 4 Champs et 2 Enclos, les autres 2. */
+    static final int BASE_WORKS = 2, FARM_FIELDS = 4, FARM_PENS = 2;
+
+    public int xp;
+    public final List<UUID> workers = new ArrayList<>();
+    public final Map<UUID, String> names = new HashMap<>();
+    /** Produits : id -> {coche (0/1), garder N}. */
+    public final Map<String, int[]> products = new LinkedHashMap<>();
+    public String status = "";
+    public final ItemStackHandler tool = new ItemStackHandler(1) {
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            JobKind k = kind();
+            return k != null && k.tool.test(stack);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+
+    //memoire de travail (non sauvee) : stockage relu, curseurs de parcours, cibles injoignables
+    private final List<BlockPos> storage = new ArrayList<>();
+    private long storageAt = Long.MIN_VALUE;
+    public int cursor, cursor2;
+    public final Map<BlockPos, Long> skip = new HashMap<>();
+
+    public JobTile(BlockPos pos, BlockState state) {
+        super(JobBlocks.JOB_TILE.get(), pos, state);
+    }
+
+    @Nullable
+    public JobKind kind() {
+        return getBlockState().getBlock() instanceof JobBlock b ? b.kind : null;
+    }
+
+    public int level() {
+        return JobLevels.level(xp);
+    }
+
+    public void addXp(int n) {
+        xp += n;
+        setChanged();
+    }
+
+    public int[] product(String id) {
+        int def = "herd".equals(id) ? 6 : 0;
+        return products.computeIfAbsent(id, k -> new int[]{1, def});
+    }
+
+    public boolean on(String id) {
+        return product(id)[0] != 0;
+    }
+
+    public int keep(String id) {
+        return product(id)[1];
+    }
+
+    // ------------------------------------------------------------------ parcelles
+
+    @Nullable
+    public Parcel building(ServerLevel level) {
+        Parcel p = ParcelData.get(level).at(worldPosition);
+        return p != null && worldPosition.equals(p.jobBlock()) ? p : null;
+    }
+
+    /** Parcelles de travail rattachees, dans la limite du niveau. */
+    public List<Parcel> works(ServerLevel level, Parcel building) {
+        JobKind k = kind();
+        List<Parcel> out = new ArrayList<>();
+        if (k == null) {
+            return out;
+        }
+        int extra = JobLevels.extraWorks(level());
+        int fields = 0, pens = 0, other = 0;
+        List<Parcel> all = new ArrayList<>(ParcelData.get(level).all());
+        all.sort((a, b) -> Integer.compare(a.id, b.id));
+        for (Parcel p : all) {
+            if (p.attached != building.id || !k.works.contains(p.type())) {
+                continue;
+            }
+            if (p.type() == ParcelType.PEN) {
+                if (pens++ < FARM_PENS + extra) {
+                    out.add(p);
+                }
+            } else if (k == JobKind.FARM) {
+                if (fields++ < FARM_FIELDS + extra) {
+                    out.add(p);
+                }
+            } else if (other++ < BASE_WORKS + extra) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ stockage
+
+    private List<IItemHandler> handlers(ServerLevel level) {
+        long now = level.getGameTime();
+        if (now >= storageAt + 100 || now < storageAt) {
+            storageAt = now;
+            storage.clear();
+            Parcel b = building(level);
+            if (b != null) {
+                for (int cx = b.x0 >> 4; cx <= b.x1 >> 4; cx++) {
+                    for (int cz = b.z0 >> 4; cz <= b.z1 >> 4; cz++) {
+                        if (!level.hasChunk(cx, cz)) {
+                            continue;
+                        }
+                        LevelChunk ch = level.getChunk(cx, cz);
+                        for (BlockPos p : ch.getBlockEntities().keySet()) {
+                            if (b.contains(p) && level.getBlockState(p).is(CONTAINER)) {
+                                storage.add(p.immutable());
+                            }
+                        }
+                    }
+                }
+                storage.sort((a, c) -> Double.compare(a.distSqr(worldPosition), c.distSqr(worldPosition)));
+            }
+        }
+        List<IItemHandler> out = new ArrayList<>(storage.size());
+        for (BlockPos p : storage) {
+            BlockEntity be = level.getBlockEntity(p);
+            if (be != null) {
+                be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).ifPresent(out::add);
+            }
+        }
+        return out;
+    }
+
+    public boolean hasStorage(ServerLevel level) {
+        return !handlers(level).isEmpty();
+    }
+
+    /** Le stockage peut-il recevoir toute cette pile ? */
+    public boolean canStore(ServerLevel level, ItemStack stack) {
+        ItemStack rest = stack.copy();
+        for (IItemHandler h : handlers(level)) {
+            rest = ItemHandlerHelper.insertItemStacked(h, rest, true);
+            if (rest.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Range la pile ; rend ce qui n'a pas trouve de place. */
+    public ItemStack store(ServerLevel level, ItemStack stack) {
+        ItemStack rest = stack;
+        for (IItemHandler h : handlers(level)) {
+            rest = ItemHandlerHelper.insertItemStacked(h, rest, false);
+            if (rest.isEmpty()) {
+                break;
+            }
+        }
+        return rest;
+    }
+
+    public int count(ServerLevel level, Predicate<ItemStack> match) {
+        int n = 0;
+        for (IItemHandler h : handlers(level)) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack s = h.getStackInSlot(i);
+                if (!s.isEmpty() && match.test(s)) {
+                    n += s.getCount();
+                }
+            }
+        }
+        return n;
+    }
+
+    /** Retire jusqu'a {@code n} objets qui conviennent (une seule sorte : la premiere trouvee). */
+    public ItemStack take(ServerLevel level, Predicate<ItemStack> match, int n) {
+        ItemStack got = ItemStack.EMPTY;
+        for (IItemHandler h : handlers(level)) {
+            for (int i = 0; i < h.getSlots() && got.getCount() < n; i++) {
+                ItemStack s = h.getStackInSlot(i);
+                if (s.isEmpty() || !match.test(s) || (!got.isEmpty() && !ItemStack.isSameItemSameTags(s, got))) {
+                    continue;
+                }
+                ItemStack ex = h.extractItem(i, n - got.getCount(), false);
+                if (got.isEmpty()) {
+                    got = ex;
+                } else {
+                    got.grow(ex.getCount());
+                }
+            }
+        }
+        return got;
+    }
+
+    /** Un produit coche dont le stock n'a pas atteint son « garder N » (0 = sans limite). */
+    public boolean wants(ServerLevel level, JobKind.Product p) {
+        int[] v = product(p.id);
+        return v[0] != 0 && (v[1] <= 0 || count(level, p.match) < v[1]);
+    }
+
+    // ------------------------------------------------------------------ outil
+
+    public boolean hasTool() {
+        return !tool.getStackInSlot(0).isEmpty();
+    }
+
+    /** Use l'outil d'un geste (le niveau epargne une part des gestes) ; faux s'il n'y a pas d'outil. */
+    public boolean wear(ServerLevel level, RandomSource r) {
+        ItemStack t = tool.getStackInSlot(0);
+        if (t.isEmpty()) {
+            return false;
+        }
+        if (t.isDamageableItem() && r.nextInt(100) >= JobLevels.wearSaved(level())) {
+            if (t.hurt(1, r, null)) {
+                tool.setStackInSlot(0, ItemStack.EMPTY);
+            } else {
+                setChanged();
+            }
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ habitants
+
+    public int maxWorkers() {
+        return JobLevels.workers(level());
+    }
+
+    public boolean assign(HabitantEntity h) {
+        JobKind k = kind();
+        if (k == null || workers.contains(h.getUUID()) || workers.size() >= maxWorkers()) {
+            return false;
+        }
+        workers.add(h.getUUID());
+        names.put(h.getUUID(), Component.Serializer.toJson(h.getName()));
+        h.data().job = worldPosition.immutable();
+        h.data().jobKind = k.id();
+        h.syncRole();
+        setChanged();
+        return true;
+    }
+
+    public void release(UUID id) {
+        if (workers.remove(id)) {
+            names.remove(id);
+            setChanged();
+        }
+    }
+
+    public boolean skipped(BlockPos p, long now) {
+        Long until = skip.get(p);
+        if (until == null) {
+            return false;
+        }
+        if (now >= until) {
+            skip.remove(p);
+            return false;
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ sauvegarde, menu
+
+    @Override
+    protected void saveAdditional(@NotNull CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putInt("xp", xp);
+        ListTag w = new ListTag();
+        for (UUID u : workers) {
+            CompoundTag c = new CompoundTag();
+            c.putUUID("id", u);
+            c.putString("name", names.getOrDefault(u, ""));
+            w.add(c);
+        }
+        tag.put("workers", w);
+        CompoundTag p = new CompoundTag();
+        for (Map.Entry<String, int[]> e : products.entrySet()) {
+            p.putIntArray(e.getKey(), e.getValue());
+        }
+        tag.put("products", p);
+        tag.put("tool", tool.serializeNBT());
+        tag.putString("status", status);
+    }
+
+    @Override
+    public void load(@NotNull CompoundTag tag) {
+        super.load(tag);
+        xp = tag.getInt("xp");
+        workers.clear();
+        names.clear();
+        for (Tag x : tag.getList("workers", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) x;
+            if (c.hasUUID("id")) {
+                workers.add(c.getUUID("id"));
+                names.put(c.getUUID("id"), c.getString("name"));
+            }
+        }
+        products.clear();
+        CompoundTag p = tag.getCompound("products");
+        for (String k : p.getAllKeys()) {
+            int[] v = p.getIntArray(k);
+            if (v.length == 2) {
+                products.put(k, v);
+            }
+        }
+        if (tag.contains("tool")) {
+            tool.deserializeNBT(tag.getCompound("tool"));
+        }
+        status = tag.getString("status");
+    }
+
+    @Override
+    public @NotNull Component getDisplayName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player player) {
+        return new JobMenu(id, inv, this);
+    }
+
+    static long chunkKey(BlockPos p) {
+        return ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4);
+    }
+
+    static CompoundTag pos(BlockPos p) {
+        return NbtUtils.writeBlockPos(p);
+    }
+}

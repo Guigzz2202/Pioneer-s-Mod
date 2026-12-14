@@ -18,6 +18,8 @@ public final class VillageBootstrap {
         //1.1.0 (lot 2) : hotel de ville, parcelles
         fr.pioneers.society.village.hall.HallBlocks.init();
         fr.pioneers.society.village.hall.HallService.init();
+        //1.1.0 (lot 3) : blocs metier et blocs de zone
+        fr.pioneers.society.village.job.JobBlocks.init();
         VillageItems.init();
         Villagers.init();
         Villages.init();

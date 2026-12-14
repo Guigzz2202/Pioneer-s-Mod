@@ -11,7 +11,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  * Marchands). Un metier d'un autre mod = Marchand (ses villageois ne sont pas convertis, H12).
  */
 public enum HabitantRole {
-    FARMER, FISHER, QUARRYMAN, MERCHANT, UNEMPLOYED;
+    //1.1.0 (lot 3) : Bucheron (EN FIN, les noms servent aux textures et a la langue)
+    FARMER, FISHER, QUARRYMAN, MERCHANT, UNEMPLOYED, LUMBERJACK;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
