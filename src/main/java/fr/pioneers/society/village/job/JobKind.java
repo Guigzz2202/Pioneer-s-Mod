@@ -35,7 +35,9 @@ public enum JobKind {
           new Product("ore", s -> s.is(ItemTags.COALS) || s.is(Items.RAW_IRON) || s.is(Items.RAW_COPPER) || s.is(Items.RAW_GOLD)
                                   || s.is(Items.LAPIS_LAZULI) || s.is(Items.DIAMOND) || s.is(Items.EMERALD)
                                   || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().startsWith("raw_")),
-          new Product("rock", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE))));
+          new Product("rock", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE)))),
+    //1.1.0 (lot 5) : l'Entrepot du village et son Coursier (aucun outil, aucune parcelle de travail)
+    VILLAGE_WAREHOUSE(HabitantRole.COURIER, Set.of(), s -> false, List.of());
 
     public final HabitantRole role;
     public final Set<ParcelType> works;
@@ -65,6 +67,18 @@ public enum JobKind {
             }
         }
         return null;
+    }
+
+    /** 1.1.0 (lot 5) : outil de rechange demande a l'entrepot (null : le metier n'en a pas). */
+    @Nullable
+    public Item spareTool() {
+        return switch (this) {
+            case LUMBER_CAMP -> Items.STONE_AXE;
+            case FARM -> Items.STONE_HOE;
+            case FISHING_HUT -> Items.FISHING_ROD;
+            case QUARRY_HUT, MINE -> Items.STONE_PICKAXE;
+            default -> null;
+        };
     }
 
     @Nullable

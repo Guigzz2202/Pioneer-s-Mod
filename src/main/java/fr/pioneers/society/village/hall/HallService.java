@@ -157,6 +157,35 @@ public final class HallService {
         t.putByteArray("grid", grid);
         t.putLong("center", ChunkPos.asLong(cx, cz));
         t.put("journal", v.journal.copy());
+        //1.1.0 (lot 5) : Entrepot : stock du reseau (par une interface de sortie du village), demandes, commandes
+        fr.pioneers.society.village.job.JobTile wh = fr.pioneers.society.village.job.VillageWarehouse.of(level, v.founder);
+        if (wh != null) {
+            CompoundTag w = new CompoundTag();
+            Parcel b = wh.building(level);
+            java.util.List<fr.pioneers.logistics.warehouse.CounterTile> outs = b == null ? java.util.List.of()
+                  : fr.pioneers.society.village.job.VillageWarehouse.interfaces(level, b, fr.pioneers.logistics.warehouse.CounterTile.Role.OUTLET);
+            ListTag stock = new ListTag();
+            if (!outs.isEmpty()) {
+                java.util.List<Map.Entry<net.minecraft.world.item.ItemStack, Long>> list = new java.util.ArrayList<>(outs.get(0).counter().contents().entrySet());
+                list.sort((a, c2) -> Long.compare(c2.getValue(), a.getValue()));
+                for (int i = 0; i < list.size() && i < 40; i++) {
+                    CompoundTag e = list.get(i).getKey().copyWithCount(1).save(new CompoundTag());
+                    e.putLong("n", list.get(i).getValue());
+                    stock.add(e);
+                }
+            }
+            w.put("stock", stock);
+            ListTag ds = new ListTag();
+            for (Map.Entry<net.minecraft.world.item.Item, Integer> e : fr.pioneers.society.village.job.VillageWarehouse.demands(level, v.founder).entrySet()) {
+                CompoundTag d = new net.minecraft.world.item.ItemStack(e.getKey()).save(new CompoundTag());
+                d.putInt("n", e.getValue());
+                ds.add(d);
+            }
+            w.put("demands", ds);
+            w.putInt("orders", wh.orders.size());
+            w.putBoolean("linked", !outs.isEmpty());
+            t.put("warehouse", w);
+        }
         return t;
     }
 
@@ -195,6 +224,17 @@ public final class HallService {
                     say(player, "hall.pioneers.msg.chunk_adjacent");
                 } else {
                     data.addChunk(v, ch);
+                }
+            }
+            case "order" -> {
+                //1.1.0 (lot 5) : commande au village, livree en colis a la boite aux lettres de celui qui commande
+                fr.pioneers.society.village.job.JobTile wh = fr.pioneers.society.village.job.VillageWarehouse.of(level, v.founder);
+                net.minecraft.world.item.ItemStack proto = net.minecraft.world.item.ItemStack.of(t.getCompound("item"));
+                if (wh != null && !proto.isEmpty() && wh.orders.size() < 8) {
+                    int n = Math.max(1, Math.min(proto.getMaxStackSize(), t.getInt("count")));
+                    wh.orders.add(new fr.pioneers.society.village.job.JobTile.Order(proto, n, player.getUUID()));
+                    wh.setChanged();
+                    say(player, "hall.pioneers.msg.ordered", n, proto.getHoverName());
                 }
             }
             case "name" -> {

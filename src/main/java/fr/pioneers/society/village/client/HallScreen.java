@@ -22,7 +22,7 @@ public class HallScreen extends Screen {
 
     static final int W = 300, H = 214;
     private static final int TEXT = 0xFFE8E8E8, DIM = 0xFF8A96A2, ACCENT = 0xFF3FD0A0, BAD = 0xFFE3735F, GOOD = 0xFF6FCF7F;
-    private static final String[] TABS = {"village", "habitants", "parcels", "settings", "chunks"};
+    private static final String[] TABS = {"village", "habitants", "parcels", "warehouse", "settings", "chunks"};
     private static final String[] TOGGLES = {"job", "home", "curfew", "births", "travelers", "bell"};
     private static final String[] HOURS = {"wake", "work_start", "work_end", "sleep"};
     private CompoundTag view;
@@ -74,6 +74,7 @@ public class HallScreen extends Screen {
             case "habitants" -> habitants(g, x, y, w);
             case "parcels" -> parcels(g, x, y, w);
             case "settings" -> settings(g, x, y, w, mx, my);
+            case "warehouse" -> warehouse(g, x, y, w, mx, my);
             default -> chunks(g, x, y, mx, my);
         }
         super.render(g, mx, my, pt);
@@ -163,6 +164,71 @@ public class HallScreen extends Screen {
         }
     }
 
+    // ------------------------------------------------------------------ 1.1.0 (lot 5) : Entrepot du village
+
+    private static final int WCELL = 18, WCOLS = 8, WROWS = 5;
+
+    private void warehouse(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        if (!view.contains("warehouse")) {
+            GuiDraw.wrapped(g, font, Component.translatable("hall.pioneers.no_warehouse"), x, y, 0.75F, DIM, w, 4, 9);
+            return;
+        }
+        CompoundTag wh = view.getCompound("warehouse");
+        ListTag stock = wh.getList("stock", Tag.TAG_COMPOUND);
+        GuiDraw.text(g, font, Component.translatable(wh.getBoolean("linked") ? "hall.pioneers.wh.stock" : "hall.pioneers.wh.unlinked"), x, y,
+              0.7F, wh.getBoolean("linked") ? ACCENT : BAD, WCOLS * WCELL);
+        net.minecraft.world.item.ItemStack hover = net.minecraft.world.item.ItemStack.EMPTY;
+        for (int i = 0; i < WCOLS * WROWS; i++) {
+            int cx = x + (i % WCOLS) * WCELL, cy = y + 10 + (i / WCOLS) * WCELL;
+            GuiDraw.slot(g, cx + 1, cy + 1);
+            if (i < stock.size()) {
+                CompoundTag e = stock.getCompound(i);
+                net.minecraft.world.item.ItemStack it = net.minecraft.world.item.ItemStack.of(e);
+                g.renderItem(it, cx + 1, cy + 1);
+                long n = e.getLong("n");
+                String label = n >= 10000 ? (n / 1000) + "k" : String.valueOf(n);
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                GuiDraw.right(g, font, Component.literal(label), cx + 17, cy + 11, 0.6F, TEXT);
+                g.pose().popPose();
+                if (inside(mx, my, cx, cy, WCELL, WCELL)) {
+                    hover = it;
+                }
+            }
+        }
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.wh.hint"), x, y + 14 + WROWS * WCELL, 0.6F, DIM, WCOLS * WCELL);
+        int rx = x + WCOLS * WCELL + 8, rw = w - WCOLS * WCELL - 8;
+        ListTag ds = wh.getList("demands", Tag.TAG_COMPOUND);
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.wh.demands", ds.size()), rx, y, 0.7F, ACCENT, rw);
+        for (int i = 0; i < ds.size() && i < 8; i++) {
+            CompoundTag d = ds.getCompound(i);
+            g.renderItem(net.minecraft.world.item.ItemStack.of(d), rx, y + 10 + i * 17);
+            GuiDraw.text(g, font, Component.literal("× " + d.getInt("n")), rx + 18, y + 15 + i * 17, 0.7F, BAD, rw - 18);
+        }
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.wh.orders", wh.getInt("orders")), rx, y + 12 + 8 * 17, 0.7F, TEXT, rw);
+        if (!hover.isEmpty()) {
+            g.renderTooltip(font, hover, mx, my);
+        }
+    }
+
+    private boolean warehouseClick(double mx, double my) {
+        CompoundTag wh = view.getCompound("warehouse");
+        ListTag stock = wh.getList("stock", Tag.TAG_COMPOUND);
+        int x = left + 10, y = top + 44;
+        for (int i = 0; i < stock.size() && i < WCOLS * WROWS; i++) {
+            int cx = x + (i % WCOLS) * WCELL, cy = y + 10 + (i / WCOLS) * WCELL;
+            if (inside(mx, my, cx, cy, WCELL, WCELL)) {
+                CompoundTag t = new CompoundTag();
+                t.putString("op", "order");
+                t.put("item", stock.getCompound(i).copy());
+                t.putInt("count", Screen.hasShiftDown() ? 64 : 1);
+                send(t);
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static final int CELL = 13;
 
     private void chunks(GuiGraphics g, int x, int y, int mx, int my) {
@@ -207,6 +273,9 @@ public class HallScreen extends Screen {
             return super.mouseClicked(mx, my, b);
         }
         int x = left + 10, y = top + 44, w = W - 20;
+        if ("warehouse".equals(TABS[tab]) && view.contains("warehouse") && warehouseClick(mx, my)) {
+            return true;
+        }
         if ("settings".equals(TABS[tab])) {
             for (int i = 0; i < TOGGLES.length; i++) {
                 if (inside(mx, my, x + w - 40, y + i * 14, 40, 12)) {

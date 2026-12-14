@@ -94,6 +94,7 @@ public interface Activity {
             case FISHING_HUT -> FishActivity.INSTANCE;
             case QUARRY_HUT -> QuarryActivity.INSTANCE;
             case MINE -> MineActivity.INSTANCE;
+            case VILLAGE_WAREHOUSE -> CourierActivity.INSTANCE;
         };
     }
 }

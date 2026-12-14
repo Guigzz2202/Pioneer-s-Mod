@@ -71,6 +71,21 @@ public final class JobService {
             }
         }
         v.put("products", ps);
+        if (k == JobKind.VILLAGE_WAREHOUSE) {
+            //1.1.0 (lot 5) : demandes du village et commandes en cours
+            PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
+            ListTag ds = new ListTag();
+            if (vil != null) {
+                for (java.util.Map.Entry<net.minecraft.world.item.Item, Integer> e : VillageWarehouse.demands(level, vil.founder).entrySet()) {
+                    CompoundTag c = new CompoundTag();
+                    c.putString("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getKey()).toString());
+                    c.putInt("n", e.getValue());
+                    ds.add(c);
+                }
+            }
+            v.put("demands", ds);
+            v.putInt("orders", t.orders.size());
+        }
         if (k == JobKind.MINE) {
             v.putInt("depth", t.depth);
             v.putInt("dug", t.cursor);

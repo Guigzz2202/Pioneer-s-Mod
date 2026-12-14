@@ -78,6 +78,30 @@ public class JobTile extends BlockEntity implements MenuProvider {
     private final List<BlockPos> storage = new ArrayList<>();
     private long storageAt = Long.MIN_VALUE;
     public int cursor, cursor2;
+    /** 1.1.0 (lot 5) : commandes du village (Entrepot) : objet, nombre, joueur a qui l'envoyer, deja demandee au reseau. */
+    public final List<Order> orders = new ArrayList<>();
+    /** 1.1.0 (lot 5) : ce que porte chaque Coursier et ou (memoire de travail : rechargee, sa charge part au depot). */
+    public final Map<UUID, List<Carry>> carrying = new HashMap<>();
+    /** 1.1.0 (lot 5) : derniere tournee de ramassage par bloc metier (memoire de travail). */
+    public final Map<BlockPos, Long> lastPickup = new HashMap<>();
+
+    public static final class Order {
+        public final ItemStack proto;
+        public int count;
+        public final UUID player;
+        public boolean requested;
+
+        public Order(ItemStack proto, int count, UUID player) {
+            this.proto = proto.copyWithCount(1);
+            this.count = count;
+            this.player = player;
+        }
+    }
+
+    /** Une charge du Coursier : pile et destination (bloc metier, ou null = depot a l'entrepot, ou {@code order} = commande). */
+    public record Carry(ItemStack stack, @Nullable BlockPos dest, @Nullable Order order) {
+    }
+
     /** 1.1.0 (lot 4) : fond du puits de la Mine (hauteur absolue). */
     public int depth = MineActivity.DEFAULT_DEPTH;
     public final Map<BlockPos, Long> skip = new HashMap<>();
@@ -157,7 +181,7 @@ public class JobTile extends BlockEntity implements MenuProvider {
 
     // ------------------------------------------------------------------ stockage
 
-    private List<IItemHandler> handlers(ServerLevel level) {
+    List<IItemHandler> handlers(ServerLevel level) {
         long now = level.getGameTime();
         if (now >= storageAt + 100 || now < storageAt) {
             storageAt = now;
@@ -339,6 +363,37 @@ public class JobTile extends BlockEntity implements MenuProvider {
         tag.put("products", p);
         tag.put("tool", tool.serializeNBT());
         tag.putString("status", status);
+        if (!carrying.isEmpty()) {
+            //1.1.0 (lot 5) : charges des Coursiers (rien ne se perd au rechargement)
+            ListTag cs = new ListTag();
+            for (Map.Entry<UUID, List<Carry>> e : carrying.entrySet()) {
+                for (Carry x : e.getValue()) {
+                    CompoundTag c = new CompoundTag();
+                    c.putUUID("courier", e.getKey());
+                    c.put("item", x.stack().save(new CompoundTag()));
+                    if (x.dest() != null) {
+                        c.put("dest", NbtUtils.writeBlockPos(x.dest()));
+                    }
+                    if (x.order() != null) {
+                        c.putUUID("player", x.order().player);
+                    }
+                    cs.add(c);
+                }
+            }
+            tag.put("carrying", cs);
+        }
+        if (!orders.isEmpty()) {
+            ListTag os = new ListTag();
+            for (Order o : orders) {
+                CompoundTag c = new CompoundTag();
+                c.put("item", o.proto.save(new CompoundTag()));
+                c.putInt("count", o.count);
+                c.putUUID("player", o.player);
+                c.putBoolean("requested", o.requested);
+                os.add(c);
+            }
+            tag.put("orders", os);
+        }
         //1.1.0 (lot 4) : la Mine garde sa position de creusement (une seule position sauvee)
         if (kind() == JobKind.MINE) {
             tag.putInt("cursor", cursor);
@@ -372,6 +427,26 @@ public class JobTile extends BlockEntity implements MenuProvider {
             tool.deserializeNBT(tag.getCompound("tool"));
         }
         status = tag.getString("status");
+        carrying.clear();
+        for (Tag x : tag.getList("carrying", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) x;
+            ItemStack it = ItemStack.of(c.getCompound("item"));
+            if (!it.isEmpty() && c.hasUUID("courier")) {
+                Order o = c.hasUUID("player") ? new Order(it, it.getCount(), c.getUUID("player")) : null;
+                carrying.computeIfAbsent(c.getUUID("courier"), k -> new ArrayList<>())
+                      .add(new Carry(it, c.contains("dest") ? NbtUtils.readBlockPos(c.getCompound("dest")) : null, o));
+            }
+        }
+        orders.clear();
+        for (Tag x : tag.getList("orders", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) x;
+            ItemStack it = ItemStack.of(c.getCompound("item"));
+            if (!it.isEmpty() && c.hasUUID("player")) {
+                Order o = new Order(it, c.getInt("count"), c.getUUID("player"));
+                o.requested = c.getBoolean("requested");
+                orders.add(o);
+            }
+        }
         if (tag.contains("depth")) {
             cursor = tag.getInt("cursor");
             cursor2 = tag.getInt("cursor2");

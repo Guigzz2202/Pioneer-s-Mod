@@ -297,4 +297,44 @@ public final class PatchP110MetiersTests {
             m.clean();
         });
     }
+
+    /**
+     * 1.1.0 (lot 5) : le Coursier ramasse les produits d'un bloc metier (buches de la cabane du bucheron, pas sa hache de rechange) et les
+     * depose dans l'interface d'entree de l'entrepot ; les demandes du village (hache de rechange) deviennent une regle « garder N » de
+     * l'interface de sortie ; le colis postal rend son contenu.
+     */
+    @GameTest(template = Gt.LARGE, batch = "pioneers_p110_coursier", timeoutTicks = 1200)
+    public static void p110_coursier(GameTestHelper h) {
+        Gt.begin(h);
+        Hamlet m = new Hamlet(h, Gt.LARGE_SIZE);
+        m.job(JobKind.LUMBER_CAMP, 1, 1, 6, 6, new ItemStack(Items.STONE_AXE));
+        JobTile lumber = m.tile;
+        BlockPos lumberChest = m.chest;
+        m.chestTile().setItem(0, new ItemStack(Items.OAK_LOG, 40));
+        //entrepot : bloc metier, interfaces d'entree et de sortie du mod dans sa parcelle
+        m.job(JobKind.VILLAGE_WAREHOUSE, 12, 1, 18, 7, ItemStack.EMPTY);
+        h.setBlock(new BlockPos(14, 2, 3), fr.pioneers.logistics.warehouse.PiWarehouse.INLET.getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(16, 2, 3), fr.pioneers.logistics.warehouse.PiWarehouse.OUTLET.getBlock().defaultBlockState());
+        m.spawn(10, 8);
+        fr.pioneers.logistics.warehouse.CounterTile inlet = (fr.pioneers.logistics.warehouse.CounterTile) m.level.getBlockEntity(h.absolutePos(new BlockPos(14, 2, 3)));
+        fr.pioneers.logistics.warehouse.CounterTile outlet = (fr.pioneers.logistics.warehouse.CounterTile) m.level.getBlockEntity(h.absolutePos(new BlockPos(16, 2, 3)));
+        Gt.equal(1L, (long) fr.pioneers.society.village.job.VillageWarehouse.deficits(m.level, lumber).getOrDefault(Items.STONE_AXE, 0), "hache de rechange demandee");
+        ItemStack pack = fr.pioneers.society.village.job.PackageItem.make(List.of(new ItemStack(Items.BREAD, 3)), m.village.founder);
+        Gt.check(pack.hasTag() && pack.getTag().getList("contents", 10).size() == 1, "colis : son contenu");
+        h.succeedWhen(() -> {
+            int logs = 0;
+            for (fr.pioneers.core.inventory.ItemSlot sl : inlet.outputs()) {
+                if (sl.getStack().is(Items.OAK_LOG)) {
+                    logs += sl.getStack().getCount();
+                }
+            }
+            Gt.check(logs >= 32, "buches deposees a l'entree (" + logs + " ; " + m.why() + ")");
+            boolean axe = false;
+            for (fr.pioneers.logistics.warehouse.CounterUnit.Keep k : outlet.counter().keeps()) {
+                axe |= k.proto.is(Items.STONE_AXE);
+            }
+            Gt.check(axe, "regle garder N de la hache a la sortie");
+            m.clean();
+        });
+    }
 }

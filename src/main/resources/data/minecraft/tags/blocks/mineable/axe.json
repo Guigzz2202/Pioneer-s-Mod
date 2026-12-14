@@ -237,6 +237,7 @@
   "pioneers:quarry_marker",
   "pioneers:fishery_marker",
   "pioneers:shaft_marker",
-  "pioneers:mine"
+  "pioneers:mine",
+  "pioneers:village_warehouse"
  ]
 }

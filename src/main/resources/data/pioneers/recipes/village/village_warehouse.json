@@ -1,0 +1,33 @@
+{
+ "type": "pioneers:bench",
+ "bench": "carpenter",
+ "tools": [
+  {
+   "tag": "pioneers:tools/saws"
+  }
+ ],
+ "ingredients": [
+  {
+   "ingredient": {
+    "tag": "minecraft:planks"
+   },
+   "count": 8
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:chest"
+   },
+   "count": 1
+  },
+  {
+   "ingredient": {
+    "item": "minecraft:barrel"
+   },
+   "count": 1
+  }
+ ],
+ "result": {
+  "item": "pioneers:village_warehouse",
+  "count": 1
+ }
+}

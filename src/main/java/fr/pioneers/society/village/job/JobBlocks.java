@@ -36,6 +36,9 @@ public final class JobBlocks {
 
     public static final RegistryObject<BlockEntityType<JobTile>> JOB_TILE = PiTileEntityTypes.VANILLA_TILES.register("job_block",
           () -> BlockEntityType.Builder.of(JobTile::new, JOBS.values().stream().map(BlockEntry::getBlock).toArray(Block[]::new)).build(null));
+    /** 1.1.0 (lot 5) : colis postal des commandes du village. */
+    public static final RegistryObject<net.minecraft.world.item.Item> PACKAGE = PiCoreRegistries.ITEMS.register("village_package",
+          () -> new PackageItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final RegistryObject<MenuType<JobMenu>> MENU = PiCoreRegistries.MENUS.register("job_block",
           () -> IForgeMenuType.create(JobMenu::client));
 

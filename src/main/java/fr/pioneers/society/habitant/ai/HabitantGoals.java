@@ -509,6 +509,13 @@ public final class HabitantGoals {
                 fr.pioneers.society.village.job.JobService.unassign(h);
                 return false;
             }
+            //1.1.0 (lot 5) : outil use ou absent : il en reprend un au stockage (livre par le Coursier)
+            if (!tile.hasTool() && tile.kind().spareTool() != null) {
+                net.minecraft.world.item.ItemStack spare = tile.take(sl, tile.kind().tool, 1);
+                if (!spare.isEmpty()) {
+                    tile.tool.setStackInSlot(0, spare);
+                }
+            }
             fr.pioneers.society.village.parcel.Parcel b = tile.building(sl);
             String status;
             if (b == null || fr.pioneers.society.village.parcel.ParcelLogic.fault(sl, b) != null) {

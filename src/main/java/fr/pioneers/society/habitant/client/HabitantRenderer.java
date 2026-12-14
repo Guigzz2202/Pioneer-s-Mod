@@ -37,7 +37,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
     private static final Map<String, ResourceLocation> TEX = new HashMap<>();
     /** Couleur du vetement de chaque role (melee a 45 % a celle du peuple). */
     private static final Map<HabitantRole, Integer> ROLE_TINT = Map.of(HabitantRole.FARMER, 0x54688C, HabitantRole.FISHER, 0xCEA63C,
-          HabitantRole.QUARRYMAN, 0x806852, HabitantRole.MERCHANT, 0x802C2C, HabitantRole.UNEMPLOYED, 0x9C8868, HabitantRole.LUMBERJACK, 0x3C5434, HabitantRole.MINER, 0x4A4C52);
+          HabitantRole.QUARRYMAN, 0x806852, HabitantRole.MERCHANT, 0x802C2C, HabitantRole.UNEMPLOYED, 0x9C8868, HabitantRole.LUMBERJACK, 0x3C5434, HabitantRole.MINER, 0x4A4C52, HabitantRole.COURIER, 0x7A5A8C);
     /** Couleurs des trois peuples de villageois ({@code data/pioneers/peoples/*.json}). */
     private static final Map<String, Integer> PEOPLE = Map.of("restorers", 0x2F4B8C, "bare_hands", 0x8C8A84, "peddlers", 0x4E8F7E);
 
@@ -168,6 +168,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
                 case MERCHANT -> MERCHANT;
                 case LUMBERJACK -> LUMBER;
                 case MINER -> MINER_GEAR;
+                case COURIER -> FISHER;
                 default -> Set.of();
             };
         }
@@ -175,7 +176,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
         private static Set<String> dyed(HabitantRole role) {
             return switch (role) {
                 case FISHER -> FISHER_HAT;
-                case QUARRYMAN, LUMBERJACK, MINER -> QUARRY_HAT;
+                case QUARRYMAN, LUMBERJACK, MINER, COURIER -> QUARRY_HAT;
                 case MERCHANT -> MERCHANT_HAT;
                 default -> Set.of();
             };

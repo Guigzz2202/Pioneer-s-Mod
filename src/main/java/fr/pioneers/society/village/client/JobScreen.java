@@ -126,7 +126,20 @@ public class JobScreen extends AbstractContainerScreen<JobMenu> {
             GuiDraw.center(g, font, keep <= 0 ? Component.literal("∞") : Component.literal(String.valueOf(keep)), CX + 156, y + 1, 0.75F, ACCENT, 22);
             button(g, CX + 168, y, 10, Component.literal("+"), mx, my);
         }
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.keep_hint"), CX, CY + 16 + ps.size() * ROW, 0.6F, DIM, CW);
+        if (!ps.isEmpty()) {
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.keep_hint"), CX, CY + 16 + ps.size() * ROW, 0.6F, DIM, CW);
+        }
+        if (view.contains("demands")) {
+            //1.1.0 (lot 5) : Entrepot : demandes des blocs metier, commandes en cours
+            ListTag ds = view.getList("demands", Tag.TAG_COMPOUND);
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.demands", ds.size(), view.getInt("orders")), CX, CY + 14, 0.7F, ACCENT, CW);
+            for (int i = 0; i < ds.size() && i < 6; i++) {
+                CompoundTag d = ds.getCompound(i);
+                net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(d.getString("item")));
+                g.renderItem(new net.minecraft.world.item.ItemStack(it), CX + (i % 3) * 58, CY + 26 + (i / 3) * 18);
+                GuiDraw.text(g, font, Component.literal("× " + d.getInt("n")), CX + 18 + (i % 3) * 58, CY + 31 + (i / 3) * 18, 0.7F, TEXT, 38);
+            }
+        }
         if (view.contains("depth")) {
             //1.1.0 (lot 4) : fond du puits de la Mine
             int y = CY + 40 + ps.size() * ROW;
