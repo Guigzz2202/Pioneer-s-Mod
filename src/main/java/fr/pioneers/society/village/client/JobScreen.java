@@ -55,8 +55,17 @@ public class JobScreen extends VillageScreen {
         if (mc.screen instanceof JobScreen s && s.pos.equals(p)) {
             s.view = t;
         } else if (t.getBoolean("open")) {
-            mc.setScreen(new JobScreen(t));
+            JobScreen s = new JobScreen(t);
+            s.claimBack();
+            mc.setScreen(s);
         }
+    }
+
+    @Override
+    protected void refresh() {
+        CompoundTag t = new CompoundTag();
+        t.put("pos", NbtUtils.writeBlockPos(pos));
+        RpNet.toServer(RpActions.JOB_OPEN, t);
     }
 
     @Override
@@ -336,6 +345,7 @@ public class JobScreen extends VillageScreen {
         button(g, mx, my, x + w - 34, y, 34, 12, Component.translatable("job.pioneers.ui.settings"), true, () -> {
             CompoundTag t = new CompoundTag();
             t.putInt("id", id);
+            returnTo(this);
             RpNet.toServer(RpActions.PARCEL_OPEN, t);
         });
         y += 14;

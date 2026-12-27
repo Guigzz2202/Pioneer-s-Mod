@@ -140,6 +140,11 @@ public final class ScreenGallery {
                 } else if (item(id)) {
                     clicked = false;
                     mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+                } else if ("village:map".equals(id)) {
+                    //1.1.0 (lot 11) : plan du village (ecran client, vue demandee au serveur)
+                    mc.setScreen(new fr.pioneers.society.village.client.VillageMapScreen(null));
+                } else if ("village:notebook".equals(id)) {
+                    fr.pioneers.society.rp.client.RpClient.openNotebook("village");
                 } else {
                     server.execute(() -> open(server, mc, id));
                 }
@@ -155,6 +160,17 @@ public final class ScreenGallery {
                         wait = 100;
                         return;
                     }
+                    String name = id.replace(':', '_');
+                    Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.screen.width, mc.screen.height, mc.getWindow().getGuiScale());
+                    Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {
+                    });
+                    phase = 4;
+                    wait = 2;
+                    return;
+                }
+                if (village(id) && mc.screen != null && !(mc.screen instanceof fr.pioneers.society.village.client.VillageScreen)
+                    && !(mc.screen instanceof AbstractContainerScreen<?>)) {
+                    //1.1.0 (lot 11) : hotel de ville, Carnet : tout l'ecran
                     String name = id.replace(':', '_');
                     Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.screen.width, mc.screen.height, mc.getWindow().getGuiScale());
                     Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {

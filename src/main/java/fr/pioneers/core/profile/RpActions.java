@@ -51,6 +51,8 @@ public final class RpActions {
      * distance C2S), contour montre au joueur (S2C).
      */
     public static final int JOB_OPEN = 367, PARCEL_VIEW = 368, PARCEL_EDIT = 369, PARCEL_OPEN = 370, HIGHLIGHT = 371;
+    /** 1.1.0 (lot 11) : plan du village et tableau de bord (vue S2C, demande C2S). */
+    public static final int VILLAGE_MAP = 372, VILLAGE_MAP_REQUEST = 373;
 
     // ------------------------------------------------------------------ reputation
     public static final int REPUTATION_VIEW = 400, REPUTATION_TIER = 401;

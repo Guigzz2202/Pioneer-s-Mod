@@ -236,6 +236,13 @@ public final class RpClient {
                     Minecraft.getInstance().setScreen(null);
                 }
             }
+            case "village" -> {
+                //1.1.0 (lot 11) : annonce du village (naissance, arrivee, depart, mort, niveau, penurie), texte deja traduit cote serveur
+                String n = t.getString("notice");
+                play("death".equals(n) || "departure".equals(n) || "shortage".equals(n)
+                     ? net.minecraft.sounds.SoundEvents.VILLAGER_NO : net.minecraft.sounds.SoundEvents.VILLAGER_CELEBRATE, 1F);
+                Toasts.show(net.minecraft.network.chat.Component.Serializer.fromJson(t.getString("text")));
+            }
             case "closed", "refused" -> {
                 play(RpSounds.BOOK_CLOSE.get(), 1F);
                 if (Minecraft.getInstance().screen instanceof DeskScreen d) {

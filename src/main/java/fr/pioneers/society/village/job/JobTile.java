@@ -122,6 +122,11 @@ public class JobTile extends BlockEntity {
         xp += n;
         if (level() > before && level instanceof ServerLevel sl) {
             records.add(sl, "level_up", Component.literal(String.valueOf(level())));
+            //1.1.0 (lot 11) : annonce aux gestionnaires du village
+            fr.pioneers.society.village.map.VillageNotices.notify(sl.getServer(),
+                  fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer()).at(sl, worldPosition),
+                  fr.pioneers.society.village.map.VillageNotices.Kind.LEVEL,
+                  Component.translatable("village.pioneers.notice.level", getBlockState().getBlock().getName(), level()));
         }
         setChanged();
     }
@@ -331,6 +336,9 @@ public class JobTile extends BlockEntity {
             return false;
         }
         workers.add(h.getUUID());
+        if (level instanceof ServerLevel sl) {
+            h.identity(sl);
+        }
         names.put(h.getUUID(), Component.Serializer.toJson(h.getName()));
         if (level instanceof ServerLevel sl) {
             records.add(sl, "hired", h.getName());

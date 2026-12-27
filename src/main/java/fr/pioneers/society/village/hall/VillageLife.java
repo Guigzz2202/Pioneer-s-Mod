@@ -62,6 +62,8 @@ public final class VillageLife {
         PlayerVillages.Village v = data.of(player.getUUID());
         join(level, h, v);
         v.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.recruited", h.getName().getString());
+        fr.pioneers.society.village.map.VillageNotices.notify(level.getServer(), v, fr.pioneers.society.village.map.VillageNotices.Kind.ARRIVAL,
+              net.minecraft.network.chat.Component.translatable("village.pioneers.notice.recruit", h.getName()));
         data.setDirty();
         player.displayClientMessage(Component.translatable("hall.pioneers.msg.recruited", h.getName(), v.displayName()), false);
         player.closeContainer();
@@ -114,6 +116,7 @@ public final class VillageLife {
             return;
         }
         PlayerVillages data = PlayerVillages.get(event.getServer());
+        shortages(event.getServer(), data);
         for (PlayerVillages.Village v : data.all()) {
             if (v.hall == null || !v.settings.travelers || v.habitants.size() >= VillageRules.MAX_HABITANTS) {
                 continue;
@@ -135,6 +138,30 @@ public final class VillageLife {
         }
     }
 
+    /** 1.1.0 (lot 11) : jour de la derniere annonce de penurie de chaque village (une par jour au plus). */
+    private static final java.util.Map<java.util.UUID, Long> SHORTAGE_DAY = new java.util.HashMap<>();
+
+    /** 1.1.0 (lot 11) : penurie de repas (moins d'un repas par habitant dans les Cuisines) : une annonce par jour. */
+    static void shortages(net.minecraft.server.MinecraftServer server, PlayerVillages data) {
+        for (PlayerVillages.Village v : data.all()) {
+            ServerLevel level = server.getLevel(v.dim);
+            if (level == null || v.hall == null || !level.isLoaded(v.hall) || v.habitants.isEmpty()) {
+                continue;
+            }
+            long day = HabitantSchedule.day(level.getDayTime());
+            if (Long.valueOf(day).equals(SHORTAGE_DAY.get(v.founder)) || HabitantSchedule.hour(level.getDayTime()) < 12) {
+                continue;
+            }
+            int kitchens = fr.pioneers.society.village.map.VillageMapService.kitchens(level, v.founder);
+            //sans Cuisine, le besoin Nourriture reste neutre : pas de penurie
+            if (kitchens > 0 && fr.pioneers.society.village.map.VillageMapService.food(level, v.founder) < v.habitants.size()) {
+                SHORTAGE_DAY.put(v.founder, day);
+                fr.pioneers.society.village.map.VillageNotices.notify(server, v, fr.pioneers.society.village.map.VillageNotices.Kind.SHORTAGE,
+                      net.minecraft.network.chat.Component.translatable("village.pioneers.notice.food"));
+            }
+        }
+    }
+
     /** Un voyageur arrive a l'hotel de ville et s'installe au village. */
     public static void arrive(ServerLevel level, PlayerVillages data, PlayerVillages.Village v, long day) {
         BlockPos at = near(level, v.hall);
@@ -149,8 +176,11 @@ public final class VillageLife {
         h.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
         h.data().village = v.founder;
         level.addFreshEntity(h);
+        h.identity(level);
         v.lastTraveler = day;
         v.log(day, "hall.pioneers.log.traveler", h.getName().getString());
         data.setDirty();
+        fr.pioneers.society.village.map.VillageNotices.notify(level.getServer(), v, fr.pioneers.society.village.map.VillageNotices.Kind.ARRIVAL,
+              net.minecraft.network.chat.Component.translatable("village.pioneers.notice.traveler", h.getName()));
     }
 }

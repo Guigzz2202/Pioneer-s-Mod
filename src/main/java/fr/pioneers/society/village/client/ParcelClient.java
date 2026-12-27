@@ -53,6 +53,9 @@ public final class ParcelClient {
         fr.pioneers.society.rp.client.RpClient.on(RpActions.JOB_VIEW, JobScreen::receive);
         fr.pioneers.society.rp.client.RpClient.on(RpActions.PARCEL_VIEW, ParcelScreen::receive);
         fr.pioneers.society.rp.client.RpClient.on(RpActions.HIGHLIGHT, ParcelClient::highlight);
+        fr.pioneers.society.rp.client.RpClient.on(RpActions.VILLAGE_MAP, VillageMapData::receive);
+        //1.1.0 (lot 11) : onglet Village du Carnet
+        fr.pioneers.society.rp.client.NotebookScreen.register(new VillageTab());
         fr.pioneers.society.rp.client.RpClient.on(RpActions.HALL_VIEW, t -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof HallScreen h) {

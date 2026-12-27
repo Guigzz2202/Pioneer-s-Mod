@@ -18617,7 +18617,16 @@
       "pioneers:town_hall",
       "pioneers:surveyor_cord"
      ],
-     "text": "Poser un §6Hôtel de ville§r (établi du charpentier) sur un chunk de votre nation fonde §lvotre village§r : un par joueur, 60 habitants et 64 chunks au plus. Sans clan, n'importe quel chunk libre convient ; dans un clan, il faut un chunk du clan et la permission §6Fonder un village§r de votre rôle.\n• Clic droit : l'écran du village. §lVillage§r (journal), §lHabitants§r, §lParcelles§r (en rouge : en défaut, avec la raison), §lEntrepôt§r (stock, demandes, commandes), §lRéglages§r (affectation et logement automatiques, couvre-feu, naissances, voyageurs, cloche, horaires) et §lChunks§r (clic sur la carte : ajouter ou retirer un chunk voisin de la nation).\n• Les habitants qui se trouvent dans vos chunks rejoignent le village. Casser l'hôtel de ville suspend le village ; le reposer dans ses chunks le rouvre."
+     "text": "Poser un §6Hôtel de ville§r (établi du charpentier) sur un chunk de votre nation fonde §lvotre village§r : un par joueur, 60 habitants et 64 chunks au plus. Sans clan, n'importe quel chunk libre convient ; dans un clan, il faut un chunk du clan et la permission §6Fonder un village§r de votre rôle.\n• Clic droit : l'écran du village. §lVillage§r (tableau de bord : habitants, lits, humeur, repas, ce qui bloque, production du jour, journal ; bouton §6Plan du village§r), §lHabitants§r, §lParcelles§r (en rouge : en défaut, avec la raison), §lEntrepôt§r (stock, demandes, commandes), §lRéglages§r (affectation et logement automatiques, couvre-feu, naissances, voyageurs, cloche, horaires, annonces) et §lChunks§r (clic sur la carte : ajouter ou retirer un chunk voisin de la nation).\n• Les habitants qui se trouvent dans vos chunks rejoignent le village. Casser l'hôtel de ville suspend le village ; le reposer dans ses chunks le rouvre."
+    },
+    {
+     "section": "Le village du joueur",
+     "title": "Le plan du village",
+     "items": [
+      "pioneers:town_hall",
+      "pioneers:surveyor_cord"
+     ],
+     "text": "Le bouton §6Plan du village§r de l'hôtel de ville, ou l'onglet §lVillage§r du Carnet, ouvre le §lplan§r : le terrain relevé par la minimap, vos chunks (contour doré), les parcelles à la couleur de leur type (rouge : en défaut), les blocs métier à la couleur de leur état (vert : au travail, orange : il manque quelque chose, rouge : arrêté) et les habitants (cerclés de rouge : ils vous attendent).\n• §lSurvol§r : la fiche de l'élément ; §lclic§r : son écran, à distance (parcelle, bloc métier, bloc de l'habitant), puis retour au plan. Glisser : déplacer ; molette : zoom.\n• À droite : §lAlertes§r (ce qui bloque, du plus grave au moins grave ; clic : centrer, §6Ouvrir§r : son écran), §lBilan§r (habitants, lits, humeur, repas, production du jour), §lHabitants§r et §lProduction§r de chaque bloc sur 7 jours.\n• Le calque §lVillage§r de la minimap et de la carte montre les mêmes parcelles et blocs. Les §lannonces§r (naissance, arrivée, départ, décès, niveau d'un bloc, manque de repas) se règlent dans l'onglet Réglages de l'hôtel de ville."
     },
     {
      "section": "Le village du joueur",

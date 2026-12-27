@@ -9,13 +9,14 @@ import static fr.pioneers.client.minimap.MinimapConfig.on;
  */
 public final class MinimapLayers {
 
-    public boolean deposits, fluids, claims, rail, stations, sea, roads, robotics, points, waypoints, entities, players, mates, grid;
+    public boolean village, deposits, fluids, claims, rail, stations, sea, roads, robotics, points, waypoints, entities, players, mates, grid;
     public boolean hostile, passive, items, vehicles, robots, names, playerNames, waypointNames;
     public int radius, height;
     public int cHostile, cPassive, cItem, cPlayer, cSelf, cRail, cRoad, cText;
 
     public MinimapLayers read() {
         claims = on(MinimapConfig.L_CLAIMS, true);
+        village = on(MinimapConfig.L_VILLAGE, true);
         deposits = on(MinimapConfig.L_DEPOSITS, true);
         fluids = on(MinimapConfig.L_FLUIDS, true);
         rail = on(MinimapConfig.L_RAIL, true);

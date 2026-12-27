@@ -135,7 +135,7 @@ public class NotebookScreen extends PioneerScreen {
      */
     public static final int TAB_ICON = 8, TAB_ICON_GAP = 1;
     public static final java.util.Map<String, String> TAB_ICONS = java.util.Map.of("profile", "profile", "skills", "levels", "codex", "codex",
-          "market", "shining", "contracts", "contract", "reputation", "reputation", "clan", "clan");
+          "market", "shining", "contracts", "contract", "reputation", "reputation", "clan", "clan", "village", "village");
 
     /**
      * 1.9.1 (retours de Guillaume : « l'onglet Savoir-faire est plus petit que les autres ») : chaque onglet est large de son libelle plus

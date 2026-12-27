@@ -18617,7 +18617,16 @@
       "pioneers:town_hall",
       "pioneers:surveyor_cord"
      ],
-     "text": "Placing a §6Town Hall§r (Carpenter's Bench) on a chunk of your nation founds §lyour village§r: one per player, at most 60 villagers and 64 chunks. Without a clan any free chunk works; in a clan you need a clan chunk and your role's §6Found a Village§r permission.\n• Right-click: the village screen. §lVillage§r (journal), §lVillagers§r, §lParcels§r (red: faulty, with the reason), §lWarehouse§r (stock, requests, orders), §lSettings§r (automatic jobs and housing, curfew, births, travelers, bell, hours) and §lChunks§r (click on the map: add or remove a neighboring nation chunk).\n• Villagers standing in your chunks join the village. Breaking the town hall suspends the village; placing it again in its chunks reopens it."
+     "text": "Placing a §6Town Hall§r (Carpenter's Bench) on a chunk of your nation founds §lyour village§r: one per player, at most 60 villagers and 64 chunks. Without a clan any free chunk works; in a clan you need a clan chunk and your role's §6Found a Village§r permission.\n• Right-click: the village screen. §lVillage§r (dashboard: villagers, beds, mood, meals, what's blocking, today's production, journal; §6Village Map§r button), §lVillagers§r, §lParcels§r (red: faulty, with the reason), §lWarehouse§r (stock, requests, orders), §lSettings§r (automatic jobs and housing, curfew, births, travelers, bell, hours, announcements) and §lChunks§r (click on the map: add or remove a neighboring nation chunk).\n• Villagers standing in your chunks join the village. Breaking the town hall suspends the village; placing it again in its chunks reopens it."
+    },
+    {
+     "section": "The player village",
+     "title": "The village map",
+     "items": [
+      "pioneers:town_hall",
+      "pioneers:surveyor_cord"
+     ],
+     "text": "The town hall's §6Village Map§r button, or the Notebook's §lVillage§r tab, opens the §lmap§r: the terrain surveyed by the minimap, your chunks (gold outline), parcels in their type's color (red: faulty), job blocks in their state's color (green: working, orange: something is missing, red: stopped) and villagers (circled in red: they are waiting for you).\n• §lHover§r: the element's card; §lclick§r: its screen, remotely (parcel, job block, the villager's block), then back to the map. Drag: move; scroll: zoom.\n• On the right: §lAlerts§r (what's blocking, most serious first; click: center, §6Open§r: its screen), §lOverview§r (villagers, beds, mood, meals, today's production), §lVillagers§r and each block's §lProduction§r over 7 days.\n• The minimap and world map §lVillage§r layer shows the same parcels and blocks. §lAnnouncements§r (birth, arrival, departure, death, block level, meal shortage) are set in the town hall's Settings tab."
     },
     {
      "section": "The player village",

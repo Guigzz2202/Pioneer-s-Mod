@@ -44,5 +44,6 @@ public final class JobBlocks {
     public static void init() {
         JobService.init();
         fr.pioneers.society.village.parcel.ParcelService.init();
+        fr.pioneers.society.village.map.VillageMapService.init();
     }
 }

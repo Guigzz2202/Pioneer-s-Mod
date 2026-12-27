@@ -205,6 +205,8 @@ public final class JobService {
             c.putUUID("id", u);
             c.putString("name", Component.Serializer.toJson(t.workerName(u)));
             if (level.getEntity(u) instanceof HabitantEntity h) {
+                //1.1.0 (lot 11) : le nom de l'habitant charge (le nom garde au poste peut dater d'avant son identite)
+                c.putString("name", Component.Serializer.toJson(h.getName()));
                 c.putInt("mood", h.mood());
                 Component doing = Component.translatable("habitant.pioneers.state." + h.data().state.id());
                 if (!h.data().jobStatus.isEmpty()) {

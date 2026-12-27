@@ -188,6 +188,16 @@ public class HabitantEntity extends Villager {
         }
     }
 
+    /**
+     * 1.1.0 (lot 11) : identite (village, peuple, nom) donnee tout de suite si elle ne l'est pas encore : elle l'est d'ordinaire au tick
+     * suivant l'arrivee dans le monde ({@code Villagers.onJoin}), trop tard pour le journal, les annonces et la liste des ouvriers.
+     */
+    public void identity(ServerLevel level) {
+        if (!fr.pioneers.society.village.VillagerLore.get(this).identified) {
+            fr.pioneers.society.village.Villagers.identify(level, this);
+        }
+    }
+
     /** Moment de la journee (horaires du village de joueur s'il en a un). */
     public HabitantSchedule.Phase phase() {
         boolean early = data.has(HabitantData.Trait.EARLY_BIRD);
@@ -203,6 +213,8 @@ public class HabitantEntity extends Villager {
 
     /** 1.1.0 (lot 2) : rattachement au village de joueur ou il vit, et resume de l'habitant dans le registre du village (fiche de l'HDV). */
     private void village(ServerLevel level) {
+        //1.1.0 (lot 11) : son nom avant tout journal ou annonce (sinon le nom de type, une cle de langue sans texte)
+        identity(level);
         var data2 = fr.pioneers.society.village.hall.PlayerVillages.get(level.getServer());
         var v = data2.of(data.village);
         if (v == null && data.village != null) {
@@ -242,6 +254,8 @@ public class HabitantEntity extends Villager {
                 v.habitants.remove(getUUID());
                 v.log(HabitantSchedule.day(sl.getDayTime()), "hall.pioneers.log.died", getName().getString());
                 data2.setDirty();
+                fr.pioneers.society.village.map.VillageNotices.notify(sl.getServer(), v, fr.pioneers.society.village.map.VillageNotices.Kind.DEATH,
+                      net.minecraft.network.chat.Component.translatable("village.pioneers.notice.death", getName()));
             }
         }
         super.die(source);

@@ -16,17 +16,23 @@ import org.jetbrains.annotations.NotNull;
 /**
  * 1.1.0 (lot 2) : ecran de l'HOTEL DE VILLE : onglets Village (nom, fondateur, population, humeur, journal), Habitants (role, etat, humeur),
  * Parcelles (type, taille, etat en rouge avec sa raison), Reglages (interrupteurs et horaires) et Chunks (carte 11 x 11 : clic = ajouter ou
- * retirer un chunk de la nation au village). Tout reglage part au serveur ({@code HALL_EDIT}) qui renvoie la vue a jour.
+ * retirer un chunk de la nation au village). Tout reglage part au serveur ({@code HALL_EDIT}) qui renvoie la vue a jour. Lot 11 : l'onglet
+ * Village devient le TABLEAU DE BORD (cases Habitants, Lits, Humeur, Repas ; ce qui bloque ; production du jour ; journal), bouton « Plan
+ * du village » en tete, et les Reglages gagnent les Annonces (sortes de messages envoyes aux gestionnaires).
  */
 public class HallScreen extends Screen {
 
-    static final int W = 300, H = 214;
+    static final int W = 300, H = 232;
     private static final int TEXT = 0xFFE8E8E8, DIM = 0xFF8A96A2, ACCENT = 0xFF3FD0A0, BAD = 0xFFE3735F, GOOD = 0xFF6FCF7F;
     private static final String[] TABS = {"village", "habitants", "parcels", "warehouse", "settings", "chunks"};
     private static final String[] TOGGLES = {"job", "home", "curfew", "births", "travelers", "bell"};
     private static final String[] HOURS = {"wake", "work_start", "work_end", "sleep"};
+    /** 1.1.0 (lot 11) : sortes d'annonces, dans l'ordre des bits de {@code VillageNotices.Kind}. */
+    private static final String[] NOTICES = {"birth", "arrival", "departure", "death", "level", "shortage"};
+    private static final int WARN = 0xFFE8C04A;
     private CompoundTag view;
     private int tab, left, top, scroll;
+    private long nextMap;
 
     public HallScreen(CompoundTag t) {
         super(Component.translatable("hall.pioneers.screen"));
@@ -56,11 +62,40 @@ public class HallScreen extends Screen {
         return view.getUUID("founder");
     }
 
+    /** 1.1.0 (lot 11) : tableau de bord : la vue complete du plan pour ce village, demandee toutes les 5 s. */
+    @Override
+    public void tick() {
+        long now = net.minecraft.Util.getMillis();
+        if (now >= nextMap && view.hasUUID("founder")) {
+            nextMap = now + 5000;
+            VillageMapData.ask(true, founder());
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private CompoundTag mapView() {
+        CompoundTag m = VillageMapData.view();
+        return m != null && m.getBoolean("full") && m.hasUUID("founder") && view.hasUUID("founder") && m.getUUID("founder").equals(founder()) ? m
+                                                                                                                                             : null;
+    }
+
+    private void openPlan() {
+        UUID f = view.hasUUID("founder") ? founder() : null;
+        VillageMapScreen s = new VillageMapScreen(f);
+        s.back = this;
+        minecraft.setScreen(s);
+    }
+
     @Override
     public void render(@NotNull GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         GuiDraw.panel(g, left, top, W, H);
-        GuiDraw.text(g, font, Component.literal(view.getString("name")), left + 8, top + 8, 1, TEXT, W - 16);
+        GuiDraw.text(g, font, Component.literal(view.getString("name")), left + 8, top + 8, 1, TEXT, W - 104);
+        //1.1.0 (lot 11) : bouton du plan du village
+        boolean hp = inside(mx, my, left + W - 92, top + 5, 84, 14);
+        g.fill(left + W - 92, top + 5, left + W - 8, top + 19, hp ? 0xFF3CC596 : 0xFF2E9E78);
+        g.renderOutline(left + W - 92, top + 5, 84, 14, 0xFF7FE6C0);
+        GuiDraw.center(g, font, Component.translatable("hall.pioneers.plan"), left + W - 50, top + 8.5F, 0.8F, 0xFFFFFFFF, 80);
         int tw = (W - 16) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
             int x = left + 8 + i * tw;
@@ -70,7 +105,7 @@ public class HallScreen extends Screen {
         }
         int x = left + 10, y = top + 44, w = W - 20;
         switch (TABS[tab]) {
-            case "village" -> village(g, x, y, w);
+            case "village" -> village(g, x, y, w, mx, my);
             case "habitants" -> habitants(g, x, y, w);
             case "parcels" -> parcels(g, x, y, w);
             case "settings" -> settings(g, x, y, w, mx, my);
@@ -80,19 +115,93 @@ public class HallScreen extends Screen {
         super.render(g, mx, my, pt);
     }
 
-    private void village(GuiGraphics g, int x, int y, int w) {
-        GuiDraw.text(g, font, Component.translatable("hall.pioneers.founder", view.getString("founderName")), x, y, 0.8F, DIM, w);
-        GuiDraw.text(g, font, Component.translatable("hall.pioneers.population", view.getList("habitants", Tag.TAG_COMPOUND).size()), x, y + 12, 0.8F,
-              TEXT, w);
-        GuiDraw.text(g, font, Component.translatable("hall.pioneers.mood", view.getInt("mood")), x, y + 24, 0.8F, TEXT, w);
-        GuiDraw.text(g, font, Component.translatable("hall.pioneers.chunks", view.getInt("chunks")), x, y + 36, 0.8F, TEXT, w);
-        GuiDraw.text(g, font, Component.translatable("hall.pioneers.journal"), x, y + 54, 0.8F, ACCENT, w);
+    private void village(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.founder", view.getString("founderName")), x, y, 0.7F, DIM, w / 2F);
+        GuiDraw.right(g, font, Component.translatable("hall.pioneers.chunks", view.getInt("chunks")), x + w, y, 0.7F, DIM);
+        y += 11;
+        CompoundTag map = mapView();
+        if (map == null) {
+            GuiDraw.text(g, font, Component.translatable("hall.pioneers.population", view.getList("habitants", Tag.TAG_COMPOUND).size()), x, y, 0.8F,
+                  TEXT, w);
+            GuiDraw.text(g, font, Component.translatable("hall.pioneers.mood", view.getInt("mood")), x, y + 12, 0.8F, TEXT, w);
+            y += 30;
+        } else {
+            //1.1.0 (lot 11) : tableau de bord
+            CompoundTag d = map.getCompound("dash");
+            int pop = d.getInt("adults") + d.getInt("children"), beds = d.getInt("beds"), mood = d.getInt("mood"), days = d.getInt("foodDays");
+            int tw = (w - 12) / 4;
+            tile(g, x, y, tw, Component.translatable("village.pioneers.dash.habitants"), String.valueOf(pop),
+                  d.getInt("children") > 0 ? Component.translatable("village.pioneers.dash.children", d.getInt("children")) : null, GOOD);
+            tile(g, x + tw + 4, y, tw, Component.translatable("village.pioneers.dash.beds"), String.valueOf(beds),
+                  pop > beds ? Component.translatable("village.pioneers.dash.beds_missing", pop - beds) : null, pop > beds ? WARN : GOOD);
+            tile(g, x + 2 * (tw + 4), y, tw, Component.translatable("village.pioneers.dash.mood"), mood + "/10", null,
+                  mood >= 6 ? GOOD : mood >= 3 ? WARN : BAD);
+            boolean kitchen = d.getInt("kitchens") > 0;
+            tile(g, x + 3 * (tw + 4), y, tw, Component.translatable("village.pioneers.dash.food"), kitchen ? String.valueOf(d.getInt("food")) : "-",
+                  !kitchen ? Component.translatable("village.pioneers.dash.no_kitchen")
+                           : days < 0 ? null : Component.translatable("village.pioneers.dash.food_days", days),
+                  !kitchen || days < 0 ? DIM : days >= 2 ? GOOD : days >= 1 ? WARN : BAD);
+            y += 36;
+            ListTag ps = map.getList("problems", Tag.TAG_COMPOUND);
+            GuiDraw.text(g, font, Component.translatable("village.pioneers.map.blocking"), x, y, 0.75F, ACCENT, w);
+            y += 10;
+            if (ps.isEmpty()) {
+                GuiDraw.text(g, font, Component.translatable("village.pioneers.map.all_good"), x, y, 0.7F, GOOD, w);
+                y += 10;
+            }
+            for (int i = 0; i < ps.size() && i < 3; i++) {
+                CompoundTag p = ps.getCompound(i);
+                int sev = p.getByte("sev");
+                int c = sev == 2 ? BAD : sev == 1 ? WARN : DIM;
+                GuiDraw.text(g, font, Component.literal(sev == 2 ? "✗" : sev == 1 ? "!" : "•"), x, y, 0.75F, c, 8);
+                Component text = Component.Serializer.fromJson(p.getString("text"));
+                GuiDraw.text(g, font, text == null ? Component.empty() : text, x + 9, y, 0.68F, TEXT, w - 9);
+                y += 10;
+            }
+            if (ps.size() > 3) {
+                GuiDraw.text(g, font, Component.translatable("hall.pioneers.more_problems", ps.size() - 3), x + 9, y, 0.65F, DIM, w - 9);
+                y += 10;
+            }
+            y += 3;
+            ListTag today = map.getList("today", Tag.TAG_COMPOUND);
+            GuiDraw.text(g, font, Component.translatable("village.pioneers.dash.today"), x, y, 0.75F, ACCENT, w);
+            y += 10;
+            if (today.isEmpty()) {
+                GuiDraw.text(g, font, Component.translatable("village.pioneers.dash.nothing"), x, y, 0.68F, DIM, w);
+                y += 12;
+            } else {
+                for (int i = 0; i < today.size() && i < 14; i++) {
+                    CompoundTag c = today.getCompound(i);
+                    net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                          net.minecraft.resources.ResourceLocation.tryParse(c.getString("item")));
+                    int ix = x + i * 20;
+                    g.renderItem(new net.minecraft.world.item.ItemStack(it), ix, y);
+                    GuiDraw.right(g, font, Component.literal(String.valueOf(c.getInt("n"))), ix + 18, y + 11, 0.55F, TEXT);
+                    if (inside(mx, my, ix, y, 16, 16)) {
+                        g.renderTooltip(font, new net.minecraft.world.item.ItemStack(it), mx, my);
+                    }
+                }
+                y += 20;
+            }
+        }
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.journal"), x, y, 0.75F, ACCENT, w);
         ListTag j = view.getList("journal", Tag.TAG_COMPOUND);
-        int line = 0;
-        for (int i = j.size() - 1; i >= 0 && line < 9; i--, line++) {
+        int line = 0, max = Math.max(1, (top + H - 8 - (y + 10)) / 10);
+        for (int i = j.size() - 1; i >= 0 && line < max; i--, line++) {
             CompoundTag e = j.getCompound(i);
             GuiDraw.text(g, font, Component.translatable("hall.pioneers.log.line", e.getLong("day") + 1,
-                  Component.translatable(e.getString("key"), e.getString("arg"))), x, y + 66 + line * 10, 0.7F, DIM, w);
+                  Component.translatable(e.getString("key"), e.getString("arg"))), x, y + 10 + line * 10, 0.7F, DIM, w);
+        }
+    }
+
+    /** 1.1.0 (lot 11) : case du tableau de bord (titre, nombre, sous-titre ; liseré de la couleur de l'etat). */
+    private void tile(GuiGraphics g, int x, int y, int w, Component title, String value, @org.jetbrains.annotations.Nullable Component sub, int c) {
+        g.fill(x, y, x + w, y + 32, 0xFF1A2228);
+        g.fill(x, y, x + 2, y + 32, c);
+        GuiDraw.text(g, font, title, x + 6, y + 3, 0.62F, DIM, w - 8);
+        GuiDraw.text(g, font, Component.literal(value), x + 6, y + 12, 1.1F, 0xFFFFFFFF, w - 8);
+        if (sub != null) {
+            GuiDraw.text(g, font, sub, x + 6, y + 23, 0.56F, c, w - 8);
         }
     }
 
@@ -141,27 +250,43 @@ public class HallScreen extends Screen {
         }
     }
 
+    /** 1.1.0 (lot 11) : Reglages sur deux colonnes : comportements et horaires a gauche, Annonces a droite. */
     private void settings(GuiGraphics g, int x, int y, int w, int mx, int my) {
         CompoundTag s = view.getCompound("settings");
+        int cw = (w - 10) / 2;
         for (int i = 0; i < TOGGLES.length; i++) {
-            int yy = y + i * 14;
-            boolean on = s.getBoolean(TOGGLES[i]);
-            GuiDraw.text(g, font, Component.translatable("hall.pioneers.setting." + TOGGLES[i]), x, yy + 2, 0.8F, TEXT, w - 50);
-            int bx = x + w - 40;
-            g.fill(bx, yy, bx + 40, yy + 12, manage() && inside(mx, my, bx, yy, 40, 12) ? 0xFF33424A : 0xFF222A30);
-            GuiDraw.text(g, font, Component.translatable(on ? "hall.pioneers.on" : "hall.pioneers.off"), bx + 6, yy + 2, 0.8F, on ? GOOD : DIM, 30);
+            onOff(g, mx, my, x, y + i * 14, cw, Component.translatable("hall.pioneers.setting." + TOGGLES[i]), s.getBoolean(TOGGLES[i]));
         }
         int[] hours = s.getIntArray("hours");
         for (int i = 0; i < HOURS.length && i < hours.length; i++) {
             int yy = y + (TOGGLES.length + i) * 14 + 6;
-            GuiDraw.text(g, font, Component.translatable("hall.pioneers.setting." + HOURS[i]), x, yy + 2, 0.8F, TEXT, w - 70);
-            int bx = x + w - 64;
-            g.fill(bx, yy, bx + 12, yy + 12, 0xFF222A30);
-            g.fill(bx + 52, yy, bx + 64, yy + 12, 0xFF222A30);
+            GuiDraw.text(g, font, Component.translatable("hall.pioneers.setting." + HOURS[i]), x, yy + 2, 0.75F, TEXT, cw - 68);
+            int bx = x + cw - 64;
+            g.fill(bx, yy, bx + 12, yy + 12, manage() && inside(mx, my, bx, yy, 12, 12) ? 0xFF33424A : 0xFF222A30);
+            g.fill(bx + 52, yy, bx + 64, yy + 12, manage() && inside(mx, my, bx + 52, yy, 12, 12) ? 0xFF33424A : 0xFF222A30);
             GuiDraw.text(g, font, Component.literal("−"), bx + 3, yy + 2, 0.8F, TEXT, 10);
             GuiDraw.text(g, font, Component.literal("+"), bx + 55, yy + 2, 0.8F, TEXT, 10);
             GuiDraw.text(g, font, Component.literal(hours[i] + " h"), bx + 18, yy + 2, 0.8F, ACCENT, 30);
         }
+        int rx = x + cw + 10, bits = s.contains("notices") ? s.getInt("notices") : (1 << NOTICES.length) - 1;
+        g.fill(rx - 6, y, rx - 5, y + 140, 0xFF2C3640);
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.notices"), rx, y + 2, 0.8F, ACCENT, cw);
+        GuiDraw.wrapped(g, font, Component.translatable("hall.pioneers.notices_hint"), rx, y + 12, 0.6F, DIM, cw, 3, 7);
+        for (int i = 0; i < NOTICES.length; i++) {
+            onOff(g, mx, my, rx, noticeY(y, i), cw, Component.translatable("hall.pioneers.notice." + NOTICES[i]), (bits & (1 << i)) != 0);
+        }
+    }
+
+    private static int noticeY(int y, int i) {
+        return y + 34 + i * 14;
+    }
+
+    /** Ligne Oui / Non : libelle a gauche, bouton a droite de la colonne. */
+    private void onOff(GuiGraphics g, int mx, int my, int x, int y, int w, Component label, boolean on) {
+        GuiDraw.text(g, font, label, x, y + 2, 0.75F, TEXT, w - 46);
+        int bx = x + w - 40;
+        g.fill(bx, y, bx + 40, y + 12, manage() && inside(mx, my, bx, y, 40, 12) ? 0xFF33424A : 0xFF222A30);
+        GuiDraw.text(g, font, Component.translatable(on ? "hall.pioneers.on" : "hall.pioneers.off"), bx + 6, y + 2, 0.8F, on ? GOOD : DIM, 30);
     }
 
     // ------------------------------------------------------------------ 1.1.0 (lot 5) : Entrepot du village
@@ -261,6 +386,12 @@ public class HallScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && inside(mx, my, left + W - 92, top + 5, 84, 14)) {
+            net.minecraft.client.Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                  net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            openPlan();
+            return true;
+        }
         int tw = (W - 16) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
             if (inside(mx, my, left + 8 + i * tw, top + 22, tw - 2, 14)) {
@@ -277,8 +408,9 @@ public class HallScreen extends Screen {
             return true;
         }
         if ("settings".equals(TABS[tab])) {
+            int cw = (w - 10) / 2;
             for (int i = 0; i < TOGGLES.length; i++) {
-                if (inside(mx, my, x + w - 40, y + i * 14, 40, 12)) {
+                if (inside(mx, my, x + cw - 40, y + i * 14, 40, 12)) {
                     CompoundTag t = new CompoundTag();
                     t.putString("op", "setting");
                     t.putString("key", TOGGLES[i]);
@@ -286,8 +418,18 @@ public class HallScreen extends Screen {
                     return true;
                 }
             }
+            //1.1.0 (lot 11) : annonces
+            for (int i = 0; i < NOTICES.length; i++) {
+                if (inside(mx, my, x + cw + 10 + cw - 40, noticeY(y, i), 40, 12)) {
+                    CompoundTag t = new CompoundTag();
+                    t.putString("op", "setting");
+                    t.putString("key", "notice_" + NOTICES[i]);
+                    send(t);
+                    return true;
+                }
+            }
             for (int i = 0; i < HOURS.length; i++) {
-                int yy = y + (TOGGLES.length + i) * 14 + 6, bx = x + w - 64;
+                int yy = y + (TOGGLES.length + i) * 14 + 6, bx = x + cw - 64;
                 int delta = inside(mx, my, bx, yy, 12, 12) ? -1 : inside(mx, my, bx + 52, yy, 12, 12) ? 1 : 0;
                 if (delta != 0) {
                     CompoundTag t = new CompoundTag();

@@ -118,6 +118,35 @@ final class VillageGallery {
         }
         tile.records.add(level, "level_up", Component.literal("3"));
         tile.records.produce(level, new ItemStack(Items.WHEAT, 31));
+        //1.1.0 (lot 11) : de quoi remplir le plan : une Cabane du bucheron sans hache (son ouvrier attend), son Bosquet, deux sans-emploi
+        int lx = x + 20;
+        d.add(v.founder, lx, base - 4, z, lx + 5, base + 16, z + 5, base);
+        BlockPos camp = new BlockPos(lx, base, z);
+        level.setBlock(camp, JobBlocks.JOBS.get(JobKind.LUMBER_CAMP).getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, camp, JobKind.LUMBER_CAMP.id());
+        level.setBlock(new BlockPos(lx + 5, base, z + 5), Blocks.BARREL.defaultBlockState(), 3);
+        Parcel grove = d.add(v.founder, lx - 2, base - 4, z + 8, lx + 11, base + 40, z + 21, base);
+        grove.name = "Bois de l'est";
+        level.setBlock(new BlockPos(lx - 2, base, z + 8), JobBlocks.ZONES.get("grove").getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, new BlockPos(lx - 2, base, z + 8), "zone:grove");
+        for (int i = 0; i < 4; i++) {
+            level.setBlock(new BlockPos(lx + 1 + i * 3, base, z + 12 + (i % 2) * 4), Blocks.OAK_SAPLING.defaultBlockState(), 3);
+        }
+        if (level.getBlockEntity(camp) instanceof JobTile lumber) {
+            HabitantEntity w = HabitantTypes.HABITANT.get().create(level);
+            if (w != null) {
+                w.moveTo(lx + 2.5, base, z + 2.5, 0, 0);
+                level.addFreshEntity(w);
+                lumber.assign(w);
+            }
+        }
+        for (int i = 0; i < 2; i++) {
+            HabitantEntity idle = HabitantTypes.HABITANT.get().create(level);
+            if (idle != null) {
+                idle.moveTo(x + 10.5 + i * 2, base, z - 4.5, 0, 0);
+                level.addFreshEntity(idle);
+            }
+        }
         p.teleportTo(level, x + 3.5, base, z - 3.5, 0F, 30F);
         Pioneers.LOGGER.info("GALERIE : village pret (ferme {}, champ {}, maison {})", farm, field, house);
     }
@@ -136,6 +165,8 @@ final class VillageGallery {
                     ParcelService.open(p, level, q);
                 }
             }
+            //1.1.0 (lot 11) : l'ecran de l'hotel de ville (tableau de bord)
+            case "hall" -> fr.pioneers.society.village.hall.HallService.open(level, p, p.getUUID());
             default -> Pioneers.LOGGER.info("GALERIE village:{} INCONNU", what);
         }
     }

@@ -843,6 +843,13 @@ public final class HabitantGoals {
             baby.moveTo(h.getX(), h.getY(), h.getZ(), 0.0F, 0.0F);
             sl.addFreshEntityWithPassengers(baby);
             sl.broadcastEntityEvent(baby, (byte) 12);
+            //1.1.0 (lot 11) : annonce de naissance aux gestionnaires du village
+            if (h.data().village != null) {
+                fr.pioneers.society.village.map.VillageNotices.notify(sl.getServer(),
+                      fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer()).of(h.data().village),
+                      fr.pioneers.society.village.map.VillageNotices.Kind.BIRTH,
+                      net.minecraft.network.chat.Component.translatable("village.pioneers.notice.birth", h.getName(), other.getName()));
+            }
         }
 
         @Override

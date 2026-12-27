@@ -149,6 +149,33 @@ final class MapRenderer {
                 segment(e.x0(), e.z0(), e.x1(), e.z1(), 1, argb(e.argb(), 1));
             }
         }
+        //1.1.0 (lot 11) : calque Village : parcelles (aplat et contour de la couleur de leur type), puis contour dore des chunks du village
+        if (l.village) {
+            VillageLayer.refresh();
+        }
+        boolean villageDim = l.village && dim.equals(VillageLayer.dim);
+        if (villageDim) {
+            for (VillageLayer.Rect r : VillageLayer.parcels) {
+                if (r.x1() < minX || r.x0() > maxX || r.z1() < minZ || r.z0() > maxZ) {
+                    continue;
+                }
+                if (m.clipWorldRect(r.x0(), r.z0(), r.x1(), r.z1()) > 0) {
+                    fan(m.outX, m.outY, m.outN, argb(r.fill(), 1));
+                }
+                int line = argb(r.line(), 1);
+                segment(r.x0(), r.z0(), r.x1(), r.z0(), 1, line);
+                segment(r.x1(), r.z0(), r.x1(), r.z1(), 1, line);
+                segment(r.x1(), r.z1(), r.x0(), r.z1(), 1, line);
+                segment(r.x0(), r.z1(), r.x0(), r.z0(), 1, line);
+            }
+            int halo = argb(0xC0101418, 1), gold = argb(0xFFE8C66A, 1);
+            for (VillageLayer.Edge e : VillageLayer.edges) {
+                segment(e.x0(), e.z0(), e.x1(), e.z1(), 3, halo);
+            }
+            for (VillageLayer.Edge e : VillageLayer.edges) {
+                segment(e.x0(), e.z0(), e.x1(), e.z1(), 1, gold);
+            }
+        }
         //1.0.7 : gisements connus, filons puis fluides (aplat de leur couleur sur toute leur etendue, liseré sombre puis clair)
         boolean knownDim = dim.equals(DepositLayer.dim);
         for (DepositLayer.Kind kind : DepositLayer.Kind.values()) {
@@ -258,6 +285,38 @@ final class MapRenderer {
                         hoveredText = kind.name(e.type());
                         hoveredLines = DepositLayer.tooltip(e, mc.player.getX(), mc.player.getZ());
                     }
+                }
+            }
+        }
+        //1.1.0 (lot 11) : blocs metier du village (pastille de la couleur de leur etat), nom des parcelles sur la carte agrandie
+        if (villageDim) {
+            colors();
+            for (VillageLayer.Job j : VillageLayer.jobs) {
+                float sx = m.screenX(j.x() + 0.5, j.z() + 0.5), sy = m.screenY(j.x() + 0.5, j.z() + 0.5);
+                if (m.inside(sx, sy)) {
+                    square(sx, sy, 1.5F, VillageLayer.STATE[j.state()]);
+                }
+            }
+            flushColors();
+            double mwx = o.mouseX == Integer.MIN_VALUE ? 0 : m.worldX(o.mouseX, o.mouseY);
+            double mwz = o.mouseX == Integer.MIN_VALUE ? 0 : m.worldZ(o.mouseX, o.mouseY);
+            for (VillageLayer.Job j : VillageLayer.jobs) {
+                float sx = m.screenX(j.x() + 0.5, j.z() + 0.5), sy = m.screenY(j.x() + 0.5, j.z() + 0.5);
+                if (m.inside(sx, sy)) {
+                    hover(o, sx, sy, j, j.text());
+                }
+            }
+            for (VillageLayer.Rect r : VillageLayer.parcels) {
+                if (o.full && m.scale >= 3) {
+                    float sx = m.screenX((r.x0() + r.x1()) / 2.0, (r.z0() + r.z1()) / 2.0), sy = m.screenY((r.x0() + r.x1()) / 2.0, r.z0() + 1.0);
+                    if (m.inside(sx, sy)) {
+                        label(g, font, r.name().getString(), sx, sy, 0xFF000000 | (r.line() & 0xFFFFFF), o);
+                    }
+                }
+                if (o.mouseX != Integer.MIN_VALUE && hovered == null && mwx >= r.x0() && mwx < r.x1() && mwz >= r.z0() && mwz < r.z1()) {
+                    hovered = r;
+                    hoveredText = r.name();
+                    hoveredLines = null;
                 }
             }
         }

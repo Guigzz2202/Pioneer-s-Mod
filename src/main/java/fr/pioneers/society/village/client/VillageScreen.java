@@ -21,8 +21,47 @@ public abstract class VillageScreen extends RoboticsScreen {
     public static final int OK = 0, WARN = 1, BAD = 2, INFO = 3;
     protected static final int C_OK = 0xFF6FCF7F, C_WARN = 0xFFE8C04A, C_BAD = 0xFFE3735F, C_INFO = 0xFF8FA3A0;
 
+    /** 1.1.0 (lot 11) : ecran a rouvrir a la fermeture (le plan, ou le bloc metier, qui a ouvert cet ecran). */
+    @Nullable
+    protected net.minecraft.client.gui.screens.Screen back;
+    @Nullable
+    private static net.minecraft.client.gui.screens.Screen pendingBack;
+    private static long pendingUntil;
+
     protected VillageScreen(Component title, int width, int height) {
         super(title, null, width, height);
+    }
+
+    /** Le prochain ecran du village ouvert dans les 5 s reviendra a {@code s} en se fermant. */
+    public static void returnTo(net.minecraft.client.gui.screens.Screen s) {
+        pendingBack = s;
+        pendingUntil = net.minecraft.Util.getMillis() + 5000;
+    }
+
+    /** A l'ouverture d'un ecran du village : prend l'ecran de retour en attente (s'il est recent). */
+    protected void claimBack() {
+        if (pendingBack != null && pendingBack != this && net.minecraft.Util.getMillis() < pendingUntil) {
+            back = pendingBack;
+        }
+        pendingBack = null;
+    }
+
+    /** Ecran rouvert en revenant d'un autre : redemande sa vue au serveur (rien par defaut). */
+    protected void refresh() {
+    }
+
+    @Override
+    public void onClose() {
+        if (back != null) {
+            net.minecraft.client.gui.screens.Screen b = back;
+            back = null;
+            minecraft.setScreen(b);
+            if (b instanceof VillageScreen v) {
+                v.refresh();
+            }
+            return;
+        }
+        super.onClose();
     }
 
     /** Place du panneau (galerie des ecrans) : gauche, haut, largeur, hauteur. */

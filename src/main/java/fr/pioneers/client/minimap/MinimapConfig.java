@@ -60,6 +60,8 @@ public final class MinimapConfig {
     // calques
     public static ForgeConfigSpec.BooleanValue L_CLAIMS, L_RAIL, L_STATIONS, L_SEA, L_ROADS, L_ROBOTICS, L_POINTS, L_WAYPOINTS, L_ENTITIES, L_PLAYERS,
           L_MATES, L_GRID;
+    /** 1.1.0 (lot 11) : calque Village (chunks, parcelles et blocs metier du village du joueur). */
+    public static ForgeConfigSpec.BooleanValue L_VILLAGE;
     /** 1.0.7 : filons connus (calque), filons epuises montres. */
     public static ForgeConfigSpec.BooleanValue L_DEPOSITS, D_EXHAUSTED, L_FLUIDS, F_EXHAUSTED;
     /** 1.0.7 : minerais masques sur les cartes (identifiants des gisements). */
@@ -119,6 +121,7 @@ public final class MinimapConfig {
         L_GRID = b.comment("Grille des chunks.").define("grid", false);
         L_DEPOSITS = b.comment("Filons connus (trouves au marteau de prospecteur ou au scanner de gisements).").define("deposits", true);
         L_FLUIDS = b.comment("Gisements fluides connus : petrole, gaz, saumure, eau, lave (trouves au scanner de gisements).").define("fluids", true);
+        L_VILLAGE = b.comment("Ton village : chunks, parcelles et blocs metier (couleur de leur etat).").define("village", true);
         b.pop();
         b.push("deposits");
         D_EXHAUSTED = b.comment("Filons epuises (en gris).").define("exhausted", true);

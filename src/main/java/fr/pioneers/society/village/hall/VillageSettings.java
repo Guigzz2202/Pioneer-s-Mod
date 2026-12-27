@@ -10,6 +10,8 @@ public final class VillageSettings {
 
     public boolean autoJob = true, autoHome = true, curfew, births = true, travelers = true, bellGather = true;
     public int wake = 6, workStart = 7, workEnd = 18, sleep = 21;
+    /** 1.1.0 (lot 11) : sortes d'annonces envoyees aux gestionnaires (bits de {@code VillageNotices.Kind}). */
+    public int notices = fr.pioneers.society.village.map.VillageNotices.ALL;
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -20,6 +22,7 @@ public final class VillageSettings {
         t.putBoolean("travelers", travelers);
         t.putBoolean("bell", bellGather);
         t.putIntArray("hours", new int[]{wake, workStart, workEnd, sleep});
+        t.putInt("notices", notices);
         return t;
     }
 
@@ -34,6 +37,7 @@ public final class VillageSettings {
         s.births = t.getBoolean("births");
         s.travelers = t.getBoolean("travelers");
         s.bellGather = t.getBoolean("bell");
+        s.notices = t.contains("notices") ? t.getInt("notices") : fr.pioneers.society.village.map.VillageNotices.ALL;
         int[] h = t.getIntArray("hours");
         if (h.length == 4) {
             s.wake = h[0];
@@ -71,6 +75,15 @@ public final class VillageSettings {
             case "work_end" -> workEnd += delta;
             case "sleep" -> sleep += delta;
             default -> {
+                //1.1.0 (lot 11) : « notice_<sorte> » coche ou decoche une sorte d'annonce
+                if (key.startsWith("notice_")) {
+                    for (fr.pioneers.society.village.map.VillageNotices.Kind k : fr.pioneers.society.village.map.VillageNotices.Kind.values()) {
+                        if (k.id().equals(key.substring(7))) {
+                            notices ^= k.bit();
+                            return true;
+                        }
+                    }
+                }
                 return false;
             }
         }

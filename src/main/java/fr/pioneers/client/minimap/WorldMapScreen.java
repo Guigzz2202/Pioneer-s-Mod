@@ -361,7 +361,8 @@ public final class WorldMapScreen extends RoboticsScreen {
               {MinimapConfig.L_POINTS, "minimap.pioneers.layer.points"}, {MinimapConfig.L_WAYPOINTS, "minimap.pioneers.layer.waypoints"},
               {MinimapConfig.L_ENTITIES, "minimap.pioneers.layer.entities"}, {MinimapConfig.L_PLAYERS, "minimap.pioneers.layer.players"},
               {MinimapConfig.L_MATES, "minimap.pioneers.layer.mates"}, {MinimapConfig.L_GRID, "minimap.pioneers.layer.grid"},
-              {MinimapConfig.L_DEPOSITS, "minimap.pioneers.layer.deposits"}, {MinimapConfig.L_FLUIDS, "minimap.pioneers.layer.fluids"}};
+              {MinimapConfig.L_DEPOSITS, "minimap.pioneers.layer.deposits"}, {MinimapConfig.L_FLUIDS, "minimap.pioneers.layer.fluids"},
+              {MinimapConfig.L_VILLAGE, "minimap.pioneers.layer.village"}};
     }
 
     // ------------------------------------------------------------------ bas de la carte, legende

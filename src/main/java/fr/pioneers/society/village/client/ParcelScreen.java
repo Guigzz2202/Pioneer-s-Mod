@@ -56,7 +56,9 @@ public class ParcelScreen extends VillageScreen {
         if (mc.screen instanceof ParcelScreen s && s.id == t.getInt("id")) {
             s.view = t;
         } else if (t.getBoolean("open")) {
-            mc.setScreen(new ParcelScreen(t));
+            ParcelScreen s = new ParcelScreen(t);
+            s.claimBack();
+            mc.setScreen(s);
         }
     }
 
@@ -121,6 +123,13 @@ public class ParcelScreen extends VillageScreen {
     public void onClose() {
         rename();
         super.onClose();
+    }
+
+    @Override
+    protected void refresh() {
+        CompoundTag t = new CompoundTag();
+        t.putInt("id", id);
+        RpNet.toServer(RpActions.PARCEL_OPEN, t);
     }
 
     @Override
@@ -373,6 +382,7 @@ public class ParcelScreen extends VillageScreen {
                     primary(g, mx, my, x, y, 110, 14, Component.translatable("parcel.pioneers.ui.open_job"), true, () -> {
                         CompoundTag t = new CompoundTag();
                         t.put("pos", view.getCompound("job"));
+                        returnTo(this);
                         RpNet.toServer(RpActions.JOB_OPEN, t);
                     });
                     y += 20;
@@ -401,6 +411,8 @@ public class ParcelScreen extends VillageScreen {
         button(g, mx, my, x, y, 70, 14, Component.translatable("parcel.pioneers.ui.show"), true, () -> send("show"));
         button(g, mx, my, x + 74, y, 100, 14, Component.translatable("parcel.pioneers.ui.resize"), true, () -> {
             send("resize");
+            //le Cordeau se tend dans le monde : l'ecran se ferme pour de bon (sans revenir au plan)
+            back = null;
             onClose();
         });
         tooltip(mx, my, x + 74, y, 100, 14, Component.translatable("parcel.pioneers.ui.resize_tip"));
