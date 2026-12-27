@@ -65,6 +65,11 @@ public final class ScreenGallery {
         return id.startsWith("item:") || map(id);
     }
 
+    /** 1.1.0 (lot 10) : {@code village:farm|field|house} : scene de village ({@link VillageGallery}) et son ecran. */
+    private static boolean village(String id) {
+        return id.startsWith("village:");
+    }
+
     /** 1.0.7 : {@code map:deposits} : carte plein ecran, onglet Filons, avec les filons proches connus. */
     private static boolean map(String id) {
         return id.startsWith("map:");
@@ -152,6 +157,17 @@ public final class ScreenGallery {
                     }
                     String name = id.replace(':', '_');
                     Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.screen.width, mc.screen.height, mc.getWindow().getGuiScale());
+                    Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {
+                    });
+                    phase = 4;
+                    wait = 2;
+                    return;
+                }
+                if (mc.screen instanceof fr.pioneers.society.village.client.VillageScreen vs) {
+                    //1.1.0 (lot 10) : ecrans du village (sans menu) : la place de leur panneau
+                    int[] r = vs.rect();
+                    String name = id.replace(':', '_');
+                    Pioneers.LOGGER.info("GALERIE {} {} {} {} {} {}", name, r[0], r[1], r[2], r[3], mc.getWindow().getGuiScale());
                     Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {
                     });
                     phase = 4;
@@ -275,6 +291,14 @@ public final class ScreenGallery {
             p.setItemInHand(InteractionHand.MAIN_HAND, stack);
             return false;
         }
+        if (village(id) && p != null) {
+            fr.pioneers.core.profile.PioneerProfile profile = fr.pioneers.core.profile.PioneerCap.find(p);
+            if (profile != null) {
+                profile.initiated = true;
+            }
+            VillageGallery.setup(server, p, spot(p));
+            return false;
+        }
         Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(Pioneers.MODID, id));
         if (p == null || block == null || block == Blocks.AIR) {
             Pioneers.LOGGER.info("GALERIE {} BLOC INCONNU", id);
@@ -309,6 +333,10 @@ public final class ScreenGallery {
     private static void open(MinecraftServer server, Minecraft mc, String id) {
         ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
         if (p == null) {
+            return;
+        }
+        if (village(id)) {
+            VillageGallery.open(p, id.substring(8));
             return;
         }
         ServerLevel level = p.serverLevel();

@@ -4,373 +4,474 @@ import fr.pioneers.client.gui.GuiDraw;
 import fr.pioneers.core.profile.RpActions;
 import fr.pioneers.core.profile.RpNet;
 import fr.pioneers.society.village.job.JobLevels;
-import fr.pioneers.society.village.job.JobMenu;
-import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.IntConsumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 1.1.0 (lot 3) : interface d'un bloc metier : onglets Activite (etat, produits coches et « garder N »), Parcelles (batiment et parcelles
- * de travail, hauteurs), Habitants (affectes, embaucher, liberer), Niveau ; case Outil a droite, inventaire en bas. Les donnees viennent de
- * {@code JOB_VIEW}, chaque reglage part par {@code JOB_EDIT}.
+ * 1.1.0 (lot 10) : ECRAN D'UN BLOC METIER (specification phase 2, Interfaces claires). En-tete : niveau et sa barre, ETAT en une phrase
+ * (pastille coloree), case Outil (clic : la reprendre ; on la remplit par clic droit sur le bloc avec l'outil). A gauche, toujours : « Ce
+ * qu'il faut » (lignes cochees ou barrees, avec quoi faire). Onglets : Production (cocher, garder N, recherche, quantite par jour),
+ * Parcelles (montrer, regler), Ouvriers (embaucher, renvoyer), Stock et demandes, Journal, Niveau. Vue {@code JOB_VIEW}, reglages
+ * {@code JOB_EDIT} ; ouvert au clic droit ou a distance ({@code JOB_OPEN}).
  */
-public class JobScreen extends AbstractContainerScreen<JobMenu> {
+public class JobScreen extends VillageScreen {
 
-    private static final int TEXT = 0xFFE8E8E8, DIM = 0xFF8A96A2, ACCENT = 0xFF3FD0A0, BAD = 0xFFE3735F, GOOD = 0xFF6FCF7F;
-    private static final String[] TABS = {"activity", "parcels", "workers", "level"};
-    private static final int CX = 8, CY = 38, CW = 178, ROW = 12;
-    @Nullable
-    private static CompoundTag pending;
-    private CompoundTag view = new CompoundTag();
+    private static final String[] TABS = {"production", "parcels", "workers", "stock", "journal", "level"};
+    private static final int W = 344, H = 232, LEFT_W = 116, ROW = 18;
+    private CompoundTag view;
+    private final BlockPos pos;
     private int tab, scroll;
-    /** 1.1.0 (lot 6) : lignes visibles de la liste des recettes d'un artisan. */
-    private static final int CRAFT_ROWS = 6, CRAFT_ROW = 15;
+    private EditBox search;
 
-    public JobScreen(JobMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        imageWidth = 222;
-        imageHeight = 222;
-        inventoryLabelY = imageHeight - 94;
-        inventoryLabelX = JobMenu.INV_X;
-        if (pending != null && NbtUtils.readBlockPos(pending.getCompound("pos")).equals(menu.pos)) {
-            view = pending;
-        }
-        pending = null;
+    public JobScreen(CompoundTag view) {
+        super(titleOf(view), W, H);
+        this.view = view;
+        this.pos = NbtUtils.readBlockPos(view.getCompound("pos"));
     }
 
-    /** Vue recue avant que l'ecran ne soit ouvert (meme paquet que l'ouverture du menu). */
+    private static Component titleOf(CompoundTag v) {
+        String kind = v.getString("kind");
+        return kind.isEmpty() ? Component.empty() : Component.translatable("block.pioneers." + kind);
+    }
+
+    /** Vue recue du serveur : ouvre l'ecran ({@code open}) ou met a jour celui qui est ouvert sur ce bloc. */
     static void receive(CompoundTag t) {
-        if (net.minecraft.client.Minecraft.getInstance().screen instanceof JobScreen s
-            && NbtUtils.readBlockPos(t.getCompound("pos")).equals(s.menu.pos)) {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos p = NbtUtils.readBlockPos(t.getCompound("pos"));
+        if (mc.screen instanceof JobScreen s && s.pos.equals(p)) {
             s.view = t;
-        } else {
-            pending = t;
+        } else if (t.getBoolean("open")) {
+            mc.setScreen(new JobScreen(t));
         }
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics g, float pt, int mx, int my) {
-        GuiDraw.panel(g, leftPos, topPos, imageWidth, imageHeight);
-        GuiDraw.slot(g, leftPos + JobMenu.TOOL_X, topPos + JobMenu.TOOL_Y);
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 9; c++) {
-                GuiDraw.slot(g, leftPos + JobMenu.INV_X + c * 18, topPos + JobMenu.INV_Y + r * 18);
-            }
-        }
-        for (int c = 0; c < 9; c++) {
-            GuiDraw.slot(g, leftPos + JobMenu.INV_X + c * 18, topPos + JobMenu.INV_Y + 58);
-        }
-    }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics g, int mx, int my) {
-        GuiDraw.text(g, font, title, 8, 6, 1, TEXT, 170);
-        GuiDraw.center(g, font, Component.translatable("job.pioneers.ui.tool"), JobMenu.TOOL_X + 8, JobMenu.TOOL_Y - 10, 0.7F, DIM, 40);
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.level", view.getInt("level")), 192, 46, 0.7F, ACCENT, 28);
-        int tw = CW / TABS.length;
-        for (int i = 0; i < TABS.length; i++) {
-            int x = CX + i * tw;
-            boolean on = i == tab, hover = in(mx - leftPos, my - topPos, x, 20, tw - 2, 13);
-            g.fill(x, 20, x + tw - 2, 33, on ? 0xFF2C3E46 : hover ? 0xFF252F36 : 0xFF1A2026);
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.tab." + TABS[i]), x + 3, 23, 0.7F, on ? ACCENT : TEXT, tw - 6);
-        }
-        switch (TABS[tab]) {
-            case "activity" -> activity(g, mx - leftPos, my - topPos);
-            case "parcels" -> parcels(g, mx - leftPos, my - topPos);
-            case "workers" -> workers(g, mx - leftPos, my - topPos);
-            default -> level(g);
-        }
-    }
-
-    @Override
-    public void render(@NotNull GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
-        super.render(g, mx, my, pt);
-        renderTooltip(g, mx, my);
-    }
-
-    private void button(GuiGraphics g, int x, int y, int w, Component label, int mx, int my) {
-        g.fill(x, y, x + w, y + 10, in(mx, my, x, y, w, 10) ? 0xFF33424A : 0xFF222A30);
-        GuiDraw.center(g, font, label, x + w / 2F, y + 2, 0.7F, TEXT, w - 2);
-    }
-
-    private void activity(GuiGraphics g, int mx, int my) {
-        String st = view.getString("status");
-        Component status = st.isEmpty() ? Component.translatable("job.pioneers.status.working")
-                                        : Component.translatable("job.pioneers.status." + st);
-        GuiDraw.text(g, font, status, CX, CY, 0.75F, st.isEmpty() ? GOOD : BAD, CW);
-        ListTag ps = view.getList("products", Tag.TAG_COMPOUND);
-        String kind = view.getString("kind");
-        for (int i = 0; i < ps.size(); i++) {
-            CompoundTag p = ps.getCompound(i);
-            int y = CY + 14 + i * ROW;
-            boolean on = p.getBoolean("on");
-            g.fill(CX, y, CX + 9, y + 9, 0xFF222A30);
-            if (on) {
-                g.fill(CX + 2, y + 2, CX + 7, y + 7, ACCENT);
-            }
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.product." + kind + "." + p.getString("id")), CX + 13, y + 1, 0.75F,
-                  on ? TEXT : DIM, 70);
-            int count = p.getInt("count");
-            if (count >= 0) {
-                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.stock", count), CX + 86, y + 1, 0.7F, DIM, 44);
-            }
-            int keep = p.getInt("keep");
-            button(g, CX + 132, y, 10, Component.literal("−"), mx, my);
-            GuiDraw.center(g, font, keep <= 0 ? Component.literal("∞") : Component.literal(String.valueOf(keep)), CX + 156, y + 1, 0.75F, ACCENT, 22);
-            button(g, CX + 168, y, 10, Component.literal("+"), mx, my);
-        }
-        if (!ps.isEmpty()) {
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.keep_hint"), CX, CY + 16 + ps.size() * ROW, 0.6F, DIM, CW);
-        }
-        if (view.contains("crafts")) {
-            crafts(g, mx, my);
-            return;
-        }
-        if (view.contains("demands")) {
-            //1.1.0 (lot 5) : Entrepot : demandes des blocs metier, commandes en cours
-            ListTag ds = view.getList("demands", Tag.TAG_COMPOUND);
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.demands", ds.size(), view.getInt("orders")), CX, CY + 14, 0.7F, ACCENT, CW);
-            for (int i = 0; i < ds.size() && i < 6; i++) {
-                CompoundTag d = ds.getCompound(i);
-                net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(d.getString("item")));
-                g.renderItem(new net.minecraft.world.item.ItemStack(it), CX + (i % 3) * 58, CY + 26 + (i / 3) * 18);
-                GuiDraw.text(g, font, Component.literal("× " + d.getInt("n")), CX + 18 + (i % 3) * 58, CY + 31 + (i / 3) * 18, 0.7F, TEXT, 38);
-            }
-        }
-        if (view.contains("depth")) {
-            //1.1.0 (lot 4) : fond du puits de la Mine
-            int y = CY + 40 + ps.size() * ROW;
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.depth", view.getInt("depth"), view.getInt("dug")), CX, y + 1, 0.7F, TEXT, 120);
-            button(g, CX + 132, y, 10, Component.literal("−"), mx, my);
-            button(g, CX + 168, y, 10, Component.literal("+"), mx, my);
-        }
-        if (view.contains("building") && !view.getBoolean("storage")) {
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.status.no_storage"), CX, CY + 26 + ps.size() * ROW, 0.65F, BAD, CW);
-        }
-    }
-
-    /** 1.1.0 (lot 6) : recettes de l'etabli du metier (cochees en tete), molette pour defiler. */
-    private void crafts(GuiGraphics g, int mx, int my) {
-        ListTag cs = view.getList("crafts", Tag.TAG_COMPOUND);
-        scroll = Math.max(0, Math.min(scroll, cs.size() - CRAFT_ROWS));
-        for (int r = 0; r < CRAFT_ROWS && r + scroll < cs.size(); r++) {
-            CompoundTag c = cs.getCompound(r + scroll);
-            int y = CY + 12 + r * CRAFT_ROW;
-            boolean on = c.getBoolean("on");
-            g.fill(CX, y + 3, CX + 9, y + 12, 0xFF222A30);
-            if (on) {
-                g.fill(CX + 2, y + 5, CX + 7, y + 10, ACCENT);
-            }
-            net.minecraft.world.item.ItemStack it = new net.minecraft.world.item.ItemStack(
-                  net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(c.getString("item"))), c.getByte("n"));
-            g.renderItem(it, CX + 12, y);
-            GuiDraw.text(g, font, it.getHoverName(), CX + 30, y + 4, 0.7F, on ? TEXT : DIM, on ? 66 : 140);
-            if (on) {
-                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.stock", c.getInt("count")), CX + 98, y + 4, 0.65F, DIM, 32);
-                int keep = c.getInt("keep");
-                button(g, CX + 132, y + 3, 10, Component.literal("−"), mx, my);
-                GuiDraw.center(g, font, keep <= 0 ? Component.literal("∞") : Component.literal(String.valueOf(keep)), CX + 156, y + 4, 0.75F, ACCENT, 22);
-                button(g, CX + 168, y + 3, 10, Component.literal("+"), mx, my);
-            }
-        }
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.crafts", cs.size(), scroll + 1), CX, CY + 14 + CRAFT_ROWS * CRAFT_ROW, 0.6F, DIM, CW);
-    }
-
-    private boolean craftClick(double mx, double my) {
-        ListTag cs = view.getList("crafts", Tag.TAG_COMPOUND);
-        for (int r = 0; r < CRAFT_ROWS && r + scroll < cs.size(); r++) {
-            CompoundTag c = cs.getCompound(r + scroll);
-            int y = CY + 12 + r * CRAFT_ROW;
-            CompoundTag t = new CompoundTag();
-            t.putInt("i", c.getInt("i"));
-            if (in(mx, my, CX, y, 128, CRAFT_ROW) && !(c.getBoolean("on") && in(mx, my, CX + 130, y, 50, CRAFT_ROW))) {
-                send("craft", t);
-                return true;
-            }
-            if (c.getBoolean("on") && (in(mx, my, CX + 132, y + 3, 10, 10) || in(mx, my, CX + 168, y + 3, 10, 10))) {
-                t.putInt("delta", (in(mx, my, CX + 132, y + 3, 10, 10) ? -1 : 1) * (Screen.hasShiftDown() ? 16 : 1));
-                send("craftkeep", t);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
-        if ("activity".equals(TABS[tab]) && view.contains("crafts")) {
-            scroll -= (int) Math.signum(delta);
-            return true;
-        }
-        return super.mouseScrolled(mx, my, delta);
-    }
-
-    private void parcelRow(GuiGraphics g, CompoundTag p, int y, int mx, int my, boolean building) {
-        int col = p.contains("fault") ? BAD : building || p.getBoolean("used") ? TEXT : DIM;
-        GuiDraw.text(g, font, Component.translatable("parcel.pioneers.type." + p.getString("type")).append(" " + p.getInt("w") + "×" + p.getInt("d")),
-              CX, y + 1, 0.7F, col, 70);
-        GuiDraw.text(g, font, Component.literal("↑" + p.getInt("up")), CX + 76, y + 1, 0.7F, TEXT, 20);
-        button(g, CX + 96, y, 9, Component.literal("−"), mx, my);
-        button(g, CX + 106, y, 9, Component.literal("+"), mx, my);
-        GuiDraw.text(g, font, Component.literal("↓" + p.getInt("down")), CX + 120, y + 1, 0.7F, TEXT, 20);
-        button(g, CX + 140, y, 9, Component.literal("−"), mx, my);
-        button(g, CX + 150, y, 9, Component.literal("+"), mx, my);
-        if (p.contains("fault")) {
-            GuiDraw.text(g, font, Component.literal("!"), CX + 166, y + 1, 0.8F, BAD, 8);
-        }
-    }
-
-    private void parcels(GuiGraphics g, int mx, int my) {
-        if (!view.contains("building")) {
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.status.invalid_parcel"), CX, CY, 0.75F, BAD, CW);
-            return;
-        }
-        parcelRow(g, view.getCompound("building"), CY, mx, my, true);
-        ListTag ws = view.getList("works", Tag.TAG_COMPOUND);
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.works", ws.size()), CX, CY + 16, 0.7F, ACCENT, CW);
-        for (int i = 0; i < ws.size() && i < 6; i++) {
-            parcelRow(g, ws.getCompound(i), CY + 28 + i * ROW, mx, my, false);
-        }
-        if (ws.isEmpty()) {
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.no_works"), CX, CY + 28, 0.65F, DIM, CW);
-        }
-    }
-
-    private void workers(GuiGraphics g, int mx, int my) {
-        ListTag ws = view.getList("workers", Tag.TAG_COMPOUND);
-        int max = view.getInt("maxWorkers");
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.places", ws.size(), max), CX, CY, 0.75F, TEXT, CW);
-        for (int i = 0; i < ws.size(); i++) {
-            CompoundTag w = ws.getCompound(i);
-            Component name = Component.Serializer.fromJson(w.getString("name"));
-            GuiDraw.text(g, font, name == null ? Component.literal("?") : name, CX, CY + 15 + i * ROW, 0.75F, TEXT, 120);
-            button(g, CX + 130, CY + 14 + i * ROW, 48, Component.translatable("job.pioneers.ui.free"), mx, my);
-        }
-        if (ws.size() < max) {
-            button(g, CX, CY + 18 + ws.size() * ROW, 80, Component.translatable("job.pioneers.ui.hire"), mx, my);
-        }
-    }
-
-    private void level(GuiGraphics g) {
-        int lvl = view.getInt("level"), xp = view.getInt("xp"), from = view.getInt("xpFrom"), to = view.getInt("xpTo");
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.level_long", lvl, JobLevels.MAX), CX, CY, 0.85F, ACCENT, CW);
-        double frac = to < 0 ? 1 : (xp - from) / (double) Math.max(1, to - from);
-        GuiDraw.bar(g, CX, CY + 12, CW, 6, frac, ACCENT);
-        GuiDraw.text(g, font, to < 0 ? Component.translatable("job.pioneers.ui.xp_max", xp) : Component.translatable("job.pioneers.ui.xp", xp, to),
-              CX, CY + 21, 0.7F, DIM, CW);
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.speed", view.getInt("speed") + " %"), CX, CY + 34, 0.75F, TEXT, CW);
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.workers_max", view.getInt("maxWorkers")), CX, CY + 46, 0.75F, TEXT, CW);
-        if (lvl < JobLevels.MAX) {
-            GuiDraw.wrapped(g, font, Component.translatable("job.pioneers.ui.next." + (lvl + 1)), CX, CY + 60, 0.7F, DIM, CW, 3, 8);
-        }
-    }
-
-    private static boolean in(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
+    protected void init() {
+        super.init();
+        search = new EditBox(font, left + LEFT_W + 16, top + 58, panelWidth - LEFT_W - 24, 12, Component.translatable("job.pioneers.ui.search"));
+        search.setHint(Component.translatable("job.pioneers.ui.search").withStyle(ChatFormatting.DARK_GRAY));
+        search.setBordered(true);
+        search.setResponder(s -> scroll = 0);
+        addRenderableWidget(search);
     }
 
     private void send(String op, CompoundTag t) {
-        t.put("pos", NbtUtils.writeBlockPos(menu.pos));
+        t.put("pos", NbtUtils.writeBlockPos(pos));
         t.putString("op", op);
         RpNet.toServer(RpActions.JOB_EDIT, t);
     }
 
-    @Override
-    public boolean mouseClicked(double mxs, double mys, int b) {
-        double mx = mxs - leftPos, my = mys - topPos;
-        int tw = CW / TABS.length;
-        for (int i = 0; i < TABS.length; i++) {
-            if (in(mx, my, CX + i * tw, 20, tw - 2, 13)) {
-                tab = i;
-                return true;
-            }
-        }
-        int step = Screen.hasShiftDown() ? 16 : 1;
-        switch (TABS[tab]) {
-            case "activity" -> {
-                if (view.contains("crafts") && craftClick(mx, my)) {
-                    return true;
-                }
-                ListTag ps = view.getList("products", Tag.TAG_COMPOUND);
-                if (view.contains("depth")) {
-                    int y = CY + 40 + ps.size() * ROW;
-                    if (in(mx, my, CX + 132, y, 10, 10) || in(mx, my, CX + 168, y, 10, 10)) {
-                        CompoundTag t = new CompoundTag();
-                        t.putInt("delta", (in(mx, my, CX + 132, y, 10, 10) ? -1 : 1) * (Screen.hasShiftDown() ? 8 : 1));
-                        send("depth", t);
-                        return true;
-                    }
-                }
-                for (int i = 0; i < ps.size(); i++) {
-                    int y = CY + 14 + i * ROW;
-                    String id = ps.getCompound(i).getString("id");
-                    CompoundTag t = new CompoundTag();
-                    t.putString("id", id);
-                    if (in(mx, my, CX, y, 80, 10)) {
-                        send("product", t);
-                        return true;
-                    }
-                    if (in(mx, my, CX + 132, y, 10, 10) || in(mx, my, CX + 168, y, 10, 10)) {
-                        t.putInt("delta", in(mx, my, CX + 132, y, 10, 10) ? -step : step);
-                        send("keep", t);
-                        return true;
-                    }
-                }
-            }
-            case "parcels" -> {
-                if (view.contains("building")) {
-                    if (height(view.getCompound("building"), CY, mx, my, step)) {
-                        return true;
-                    }
-                    ListTag ws = view.getList("works", Tag.TAG_COMPOUND);
-                    for (int i = 0; i < ws.size() && i < 6; i++) {
-                        if (height(ws.getCompound(i), CY + 28 + i * ROW, mx, my, step)) {
-                            return true;
-                        }
-                    }
-                }
-            }
-            case "workers" -> {
-                ListTag ws = view.getList("workers", Tag.TAG_COMPOUND);
-                for (int i = 0; i < ws.size(); i++) {
-                    if (in(mx, my, CX + 130, CY + 14 + i * ROW, 48, 10)) {
-                        CompoundTag t = new CompoundTag();
-                        t.putUUID("id", ws.getCompound(i).getUUID("id"));
-                        send("free", t);
-                        return true;
-                    }
-                }
-                if (ws.size() < view.getInt("maxWorkers") && in(mx, my, CX, CY + 18 + ws.size() * ROW, 80, 10)) {
-                    send("hire", new CompoundTag());
-                    return true;
-                }
-            }
-            default -> {
-            }
-        }
-        return super.mouseClicked(mxs, mys, b);
+    private void send(String op) {
+        send(op, new CompoundTag());
     }
 
-    private boolean height(CompoundTag p, int y, double mx, double my, int step) {
-        int[][] btn = {{CX + 96, 0, -1}, {CX + 106, 0, 1}, {CX + 140, 1, -1}, {CX + 150, 1, 1}};
-        for (int[] bt : btn) {
-            if (in(mx, my, bt[0], y, 9, 10)) {
-                CompoundTag t = new CompoundTag();
-                t.putInt("parcel", p.getInt("id"));
-                t.putInt(bt[1] == 0 ? "up" : "down", bt[2] * step);
-                send("height", t);
-                return true;
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        scroll = Math.max(0, scroll - (int) Math.signum(delta));
+        return true;
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphics g, int mx, int my, float pt) {
+        search.visible = "production".equals(TABS[tab]) && view.contains("crafts");
+        super.render(g, mx, my, pt);
+    }
+
+    @Override
+    protected void drawContents(GuiGraphics g, int mx, int my, float pt) {
+        header(g, mx, my);
+        int tw = (panelWidth - 16 - 5 * 3) / TABS.length;
+        for (int i = 0; i < TABS.length; i++) {
+            int idx = i;
+            chip(g, mx, my, left + 8 + i * (tw + 3), top + 40, tw, 13, Component.translatable("job.pioneers.tab." + TABS[i]), i == tab, 0x2E9E78, () -> {
+                tab = idx;
+                scroll = 0;
+            });
+        }
+        int y0 = top + 58, bottom = top + panelHeight - 8;
+        g.fill(left + LEFT_W + 10, y0, left + LEFT_W + 11, bottom, D_LINE);
+        checks(g, left + 8, y0, LEFT_W, mx, my);
+        int x = left + LEFT_W + 16, w = panelWidth - LEFT_W - 24;
+        beginClip(g, x - 2, y0, x + w + 2, bottom);
+        switch (TABS[tab]) {
+            case "production" -> production(g, x, y0, w, bottom, mx, my);
+            case "parcels" -> parcels(g, x, y0, w, mx, my);
+            case "workers" -> workers(g, x, y0, w, mx, my);
+            case "stock" -> stock(g, x, y0, w, mx, my);
+            case "journal" -> journal(g, x, y0, w, bottom);
+            default -> level(g, x, y0, w);
+        }
+        endClip(g);
+    }
+
+    // ------------------------------------------------------------------ en-tete et « Ce qu'il faut »
+
+    private void header(GuiGraphics g, int mx, int my) {
+        int lvl = view.getInt("level"), xp = view.getInt("xp"), from = view.getInt("xpFrom"), to = view.getInt("xpTo");
+        int y = top + 21;
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.level", lvl), left + 8, y, 0.8F, D_TEXT, 40);
+        double frac = to < 0 ? 1 : (xp - from) / (double) Math.max(1, to - from);
+        GuiDraw.bar(g, left + 46, y + 1, 70, 5, frac, ACCENT);
+        GuiDraw.text(g, font, to < 0 ? Component.translatable("job.pioneers.ui.mastery") : Component.literal(xp + " / " + to), left + 120, y,
+              0.62F, D_DIM, 50);
+        tooltip(mx, my, left + 8, y - 2, 112, 10, Component.translatable("job.pioneers.ui.speed", view.getInt("speed") + " %"));
+        pill(g, left + 172, top + 17, panelWidth - 172 - 34, 15, json(view.getString("phrase")), view.getInt("phraseState"));
+        if (view.getBoolean("usesTool")) {
+            int sx = left + panelWidth - 25, sy = top + 16;
+            darkSlot(g, sx, sy);
+            ItemStack tool = view.contains("tool") ? ItemStack.of(view.getCompound("tool")) : ItemStack.EMPTY;
+            if (!tool.isEmpty()) {
+                g.renderItem(tool, sx, sy);
+                g.renderItemDecorations(font, tool, sx, sy);
+                if (over(mx, my, sx, sy, 16, 16)) {
+                    List<Component> tip = new ArrayList<>(getTooltipFromItem(minecraft, tool));
+                    tip.add(Component.translatable("job.pioneers.ui.tool_take").withStyle(ChatFormatting.GRAY));
+                    tooltip(tip);
+                }
+                click(sx, sy, 16, 16, () -> send("tool_take"));
+            } else {
+                g.renderOutline(sx - 1, sy - 1, 18, 18, C_BAD);
+                tooltip(mx, my, sx, sy, 16, 16, Component.translatable("job.pioneers.ui.tool_empty"));
             }
         }
-        return false;
+    }
+
+    private void checks(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.needs_title"));
+        ListTag cs = view.getList("checks", Tag.TAG_COMPOUND);
+        for (int i = 0; i < cs.size(); i++) {
+            CompoundTag c = cs.getCompound(i);
+            int state = c.getByte("state");
+            ItemStack icon = stack(c.getString("icon"));
+            int y1 = check(g, x, y, w, state, json(c.getString("label")), c.contains("hint") ? json(c.getString("hint")) : null, mx, my);
+            if (!icon.isEmpty() && state != OK && state != INFO) {
+                item(g, icon, x + w - 11, y, 0.6F);
+            }
+            y = y1;
+        }
+    }
+
+    // ------------------------------------------------------------------ production
+
+    private void production(GuiGraphics g, int x, int y, int w, int bottom, int mx, int my) {
+        if (view.contains("crafts")) {
+            crafts(g, x, y + 16, w, bottom, mx, my);
+            return;
+        }
+        ListTag ps = view.getList("products", Tag.TAG_COMPOUND);
+        String kind = view.getString("kind");
+        if (!ps.isEmpty()) {
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.col_product"), x + 22, y, 0.6F, D_FAINT, 80);
+            GuiDraw.right(g, font, Component.translatable("job.pioneers.ui.col_stock"), x + w - 92, y, 0.6F, D_FAINT);
+            GuiDraw.center(g, font, Component.translatable("job.pioneers.ui.col_keep"), x + w - 56, y, 0.6F, D_FAINT, 46);
+            GuiDraw.right(g, font, Component.translatable("job.pioneers.ui.col_day"), x + w, y, 0.6F, D_FAINT);
+            y += 10;
+        }
+        for (int i = 0; i < ps.size(); i++) {
+            CompoundTag p = ps.getCompound(i);
+            String id = p.getString("id");
+            Component name = id.startsWith("crop:") ? stack(p.getString("item")).getHoverName()
+                                                    : Component.translatable("job.pioneers.product." + kind + "." + id);
+            row(g, x, y, w, mx, my, p.getBoolean("on"), stack(p.getString("item")), name, p.getInt("count"), p.getInt("keep"), p.getInt("perDay"),
+                  () -> {
+                      CompoundTag t = new CompoundTag();
+                      t.putString("id", id);
+                      send("product", t);
+                  }, v -> {
+                      CompoundTag t = new CompoundTag();
+                      t.putString("id", id);
+                      t.putInt("value", v);
+                      send("keep", t);
+                  });
+            y += ROW;
+        }
+        if (ps.isEmpty() && "farm".equals(kind)) {
+            y += wrapped(g, Component.translatable("job.pioneers.ui.farm_no_field"), x, y, 0.68F, D_DIM, w, 4) + 4;
+        }
+        if (view.contains("depth")) {
+            //1.1.0 (lot 4) : fond du puits de la Mine
+            y += 4;
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.depth_label"), x, y + 2, 0.7F, D_TEXT, 90);
+            stepper(g, mx, my, x + w - 70, y, 70, view.getInt("depth"), view.getInt("depthMin"), view.getInt("depthMax"), 8, v -> {
+                CompoundTag t = new CompoundTag();
+                t.putInt("value", v);
+                send("depth", t);
+            });
+            y += 16;
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.dug", view.getInt("dug")), x, y, 0.62F, D_DIM, w);
+            y += 12;
+        }
+        if (view.contains("demands")) {
+            //1.1.0 (lot 5) : Entrepot : demandes des blocs metier, commandes en cours
+            ListTag ds = view.getList("demands", Tag.TAG_COMPOUND);
+            y = section(g, x, y, w, Component.translatable("job.pioneers.ui.demands", ds.size(), view.getInt("orders")));
+            y = grid(g, ds, x, y, w, mx, my);
+        }
+        if (!ps.isEmpty()) {
+            wrapped(g, Component.translatable("job.pioneers.ui.keep_hint"), x, Math.max(y + 4, bottom - 18), 0.58F, D_FAINT, w, 3);
+        }
+    }
+
+    /** Ligne d'un produit : case, icone, nom, stock, « garder N » (0 = sans limite), quantite par jour. */
+    private void row(GuiGraphics g, int x, int y, int w, int mx, int my, boolean on, ItemStack icon, Component name, int count, int keep, int perDay,
+          Runnable toggle, IntConsumer setKeep) {
+        boolean hover = over(mx, my, x, y, w - 100, ROW - 2);
+        if (hover) {
+            g.fill(x - 2, y - 1, x + w + 2, y + ROW - 2, 0x30FFFFFF);
+        }
+        g.fill(x, y + 4, x + 9, y + 13, 0xFF222A30);
+        g.renderOutline(x, y + 4, 9, 9, on ? ACCENT : 0xFF3C4A57);
+        if (on) {
+            g.fill(x + 2, y + 6, x + 7, y + 11, ACCENT);
+        }
+        item(g, icon, x + 11, y + 1, 0.85F);
+        GuiDraw.text(g, font, name, x + 27, y + 5, 0.7F, on ? D_TEXT : D_DIM, w - 27 - 100);
+        click(x, y, w - 100, ROW - 2, toggle);
+        if (count >= 0) {
+            GuiDraw.right(g, font, Component.literal(compact(count)), x + w - 92, y + 5, 0.68F, D_DIM);
+        }
+        keepControl(g, mx, my, x + w - 82, y + 2, keep, setKeep);
+        if (perDay >= 0) {
+            GuiDraw.right(g, font, Component.literal(perDay > 0 ? "≈ " + perDay : "—"), x + w, y + 5, 0.68F, D_DIM);
+        }
+    }
+
+    /** « garder N » : − valeur + (Maj : pas de 16) ; 0 s'affiche ∞ (jusqu'au stockage plein). */
+    private void keepControl(GuiGraphics g, int mx, int my, int x, int y, int value, IntConsumer set) {
+        int step = hasShiftDown() ? 16 : 1;
+        button(g, mx, my, x, y, 11, 12, Component.literal("-"), value > 0, () -> set.accept(Math.max(0, value - step)));
+        g.fill(x + 12, y, x + 40, y + 12, 0xFF0E1419);
+        GuiDraw.center(g, font, Component.literal(value <= 0 ? "∞" : String.valueOf(value)), x + 26, y + 3, 0.75F, ACCENT, 26);
+        button(g, mx, my, x + 41, y, 11, 12, Component.literal("+"), value < 9999, () -> set.accept(Math.min(9999, value + step)));
+    }
+
+    /** Recettes d'un artisan (cochees en tete), filtrees par la recherche, molette pour defiler. */
+    private void crafts(GuiGraphics g, int x, int y, int w, int bottom, int mx, int my) {
+        ListTag cs = view.getList("crafts", Tag.TAG_COMPOUND);
+        String q = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
+        List<CompoundTag> shown = new ArrayList<>();
+        for (int i = 0; i < cs.size(); i++) {
+            CompoundTag c = cs.getCompound(i);
+            if (q.isEmpty() || stack(c.getString("item")).getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) {
+                shown.add(c);
+            }
+        }
+        int rows = Math.max(1, (bottom - y - 12) / ROW);
+        scroll = Math.max(0, Math.min(scroll, shown.size() - rows));
+        for (int r = 0; r < rows && r + scroll < shown.size(); r++) {
+            CompoundTag c = shown.get(r + scroll);
+            int i = c.getInt("i");
+            ItemStack it = stack(c.getString("item"));
+            it.setCount(Math.max(1, c.getByte("n")));
+            boolean on = c.getBoolean("on");
+            row(g, x, y, w, mx, my, on, it, it.getHoverName(), on ? c.getInt("count") : -1, on ? c.getInt("keep") : 0,
+                  on ? c.getInt("perDay") : -1, () -> {
+                      CompoundTag t = new CompoundTag();
+                      t.putInt("i", i);
+                      send("craft", t);
+                  }, v -> {
+                      CompoundTag t = new CompoundTag();
+                      t.putInt("i", i);
+                      t.putInt("value", v);
+                      send("craftkeep", t);
+                  });
+            y += ROW;
+        }
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.crafts_count", shown.size(), cs.size()), x, bottom - 9, 0.58F, D_FAINT, w);
+    }
+
+    // ------------------------------------------------------------------ parcelles
+
+    private void parcels(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        if (!view.contains("building")) {
+            wrapped(g, Component.translatable("job.pioneers.ui.no_building"), x, y, 0.7F, C_BAD, w, 4);
+            return;
+        }
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.building"));
+        y = parcelRow(g, view.getCompound("building"), x, y, w, mx, my, true);
+        ListTag ws = view.getList("works", Tag.TAG_COMPOUND);
+        y = section(g, x, y + 4, w, Component.translatable("job.pioneers.ui.works", ws.size()));
+        if (ws.isEmpty()) {
+            wrapped(g, Component.translatable("job.pioneers.ui.no_works"), x, y, 0.66F, D_DIM, w, 4);
+            return;
+        }
+        for (int i = scroll; i < ws.size(); i++) {
+            y = parcelRow(g, ws.getCompound(i), x, y, w, mx, my, false);
+        }
+    }
+
+    private int parcelRow(GuiGraphics g, CompoundTag p, int x, int y, int w, int mx, int my, boolean building) {
+        String type = p.getString("type");
+        int color = 0xFF000000 | fr.pioneers.society.village.parcel.ParcelType.byId(type).color;
+        g.fill(x, y + 3, x + 6, y + 9, color);
+        Component name = p.getString("name").isEmpty() ? Component.translatable("parcel.pioneers.type." + type) : Component.literal(p.getString("name"));
+        boolean dim = !building && !p.getBoolean("used");
+        GuiDraw.text(g, font, name, x + 9, y + 2, 0.72F, p.contains("fault") ? C_BAD : dim ? D_DIM : D_TEXT, w - 110);
+        String size = p.getInt("w") + "×" + p.getInt("d");
+        if (p.contains("crop")) {
+            item(g, stack(p.getString("crop")), x + w - 104, y, 0.6F);
+        }
+        GuiDraw.right(g, font, Component.literal(size), x + w - 72, y + 3, 0.62F, D_DIM);
+        int id = p.getInt("id");
+        button(g, mx, my, x + w - 68, y, 32, 12, Component.translatable("job.pioneers.ui.show"), true, () -> {
+            CompoundTag t = new CompoundTag();
+            t.putInt("id", id);
+            t.putString("op", "show");
+            RpNet.toServer(RpActions.PARCEL_EDIT, t);
+        });
+        button(g, mx, my, x + w - 34, y, 34, 12, Component.translatable("job.pioneers.ui.settings"), true, () -> {
+            CompoundTag t = new CompoundTag();
+            t.putInt("id", id);
+            RpNet.toServer(RpActions.PARCEL_OPEN, t);
+        });
+        y += 14;
+        if (p.contains("fault")) {
+            y += wrapped(g, Component.translatable("parcel.pioneers.fault." + p.getString("fault")), x + 9, y, 0.6F, C_BAD, w - 9, 2) + 2;
+        } else if (dim) {
+            y += wrapped(g, Component.translatable("job.pioneers.ui.unused"), x + 9, y, 0.6F, D_FAINT, w - 9, 2) + 2;
+        }
+        return y + 2;
+    }
+
+    // ------------------------------------------------------------------ ouvriers
+
+    private void workers(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        ListTag ws = view.getList("workers", Tag.TAG_COMPOUND);
+        int max = view.getInt("maxWorkers");
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.places", ws.size(), max));
+        for (int i = 0; i < ws.size(); i++) {
+            CompoundTag c = ws.getCompound(i);
+            GuiDraw.text(g, font, json(c.getString("name")), x, y + 1, 0.8F, D_TEXT, w - 70);
+            int mood = c.getInt("mood");
+            if (mood >= 0) {
+                int col = mood >= 7 ? C_OK : mood >= 4 ? C_WARN : C_BAD;
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.mood", mood), x, y + 11, 0.6F, col, 60);
+                GuiDraw.text(g, font, json(c.getString("doing")), x + 50, y + 11, 0.6F, D_DIM, w - 50);
+            } else {
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.far"), x, y + 11, 0.6F, D_FAINT, w);
+            }
+            java.util.UUID id = c.getUUID("id");
+            button(g, mx, my, x + w - 58, y, 58, 12, Component.translatable("job.pioneers.ui.free"), true, () -> {
+                CompoundTag t = new CompoundTag();
+                t.putUUID("id", id);
+                send("free", t);
+            });
+            y += 24;
+        }
+        int free = view.getInt("unemployed");
+        if (ws.size() < max) {
+            primary(g, mx, my, x, y + 2, 120, 14, Component.translatable("job.pioneers.ui.hire_n", free), free > 0, () -> send("hire"));
+            if (free == 0) {
+                wrapped(g, Component.translatable("job.pioneers.hint.workers"), x, y + 20, 0.62F, D_DIM, w, 4);
+            }
+        } else {
+            wrapped(g, Component.translatable("job.pioneers.ui.full", max), x, y + 2, 0.62F, D_DIM, w, 3);
+        }
+    }
+
+    // ------------------------------------------------------------------ stock et demandes
+
+    private void stock(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        ListTag st = view.getList("stock", Tag.TAG_COMPOUND);
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.stock_title"));
+        if (!view.getBoolean("storage")) {
+            y += wrapped(g, Component.translatable("job.pioneers.hint.storage"), x, y, 0.66F, C_BAD, w, 3) + 4;
+        } else if (st.isEmpty()) {
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.stock_empty"), x, y, 0.66F, D_DIM, w);
+            y += 12;
+        } else {
+            y = grid(g, st, x, y, w, mx, my);
+        }
+        ListTag ns = view.getList("needs", Tag.TAG_COMPOUND);
+        y = section(g, x, y + 4, w, Component.translatable("job.pioneers.ui.needs_list", ns.size()));
+        if (ns.isEmpty()) {
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.needs_none"), x, y, 0.66F, D_DIM, w);
+            return;
+        }
+        boolean wh = view.getBoolean("warehouse");
+        for (int i = 0; i < ns.size() && i < 6; i++) {
+            CompoundTag c = ns.getCompound(i);
+            ItemStack s = stack(c.getString("item"));
+            item(g, s, x, y, 0.75F);
+            GuiDraw.text(g, font, Component.literal(c.getInt("n") + " × ").append(s.getHoverName()), x + 15, y + 3, 0.66F, D_TEXT, w - 15);
+            y += 13;
+        }
+        wrapped(g, Component.translatable(wh ? "job.pioneers.ui.needs_wh" : "job.pioneers.ui.needs_you"), x, y + 2, 0.6F, D_DIM, w, 3);
+    }
+
+    /** Grille d'objets avec leur nombre (infobulle : le nom). Renvoie le y suivant. */
+    private int grid(GuiGraphics g, ListTag items, int x, int y, int w, int mx, int my) {
+        int per = Math.max(1, w / 20);
+        for (int i = 0; i < items.size(); i++) {
+            CompoundTag c = items.getCompound(i);
+            ItemStack s = stack(c.getString("item"));
+            int cx = x + (i % per) * 20, cy = y + (i / per) * 20;
+            darkSlot(g, cx + 1, cy + 1);
+            g.renderItem(s, cx + 1, cy + 1);
+            String n = compact(c.getInt("n"));
+            GuiDraw.right(g, font, Component.literal(n), cx + 18, cy + 12, 0.55F, 0xFFFFFFFF);
+            if (over(mx, my, cx, cy, 18, 18)) {
+                tooltip(List.of(s.getHoverName(), Component.literal("× " + c.getInt("n")).withStyle(ChatFormatting.GRAY)));
+            }
+        }
+        return y + ((items.size() + per - 1) / per) * 20 + 2;
+    }
+
+    // ------------------------------------------------------------------ journal et niveau
+
+    private void journal(GuiGraphics g, int x, int y, int w, int bottom) {
+        ListTag js = view.getList("journal", Tag.TAG_COMPOUND);
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.journal_title"));
+        if (js.isEmpty()) {
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.journal_empty"), x, y, 0.66F, D_DIM, w);
+            return;
+        }
+        long today = view.getLong("today");
+        scroll = Math.min(scroll, Math.max(0, js.size() - 1));
+        for (int i = scroll; i < js.size() && y < bottom - 8; i++) {
+            CompoundTag c = js.getCompound(i);
+            long d = c.getLong("d");
+            Component when = d == today ? Component.translatable("job.pioneers.ui.today_at", c.getByte("h"))
+                                        : Component.translatable("job.pioneers.ui.day_at", d + 1, c.getByte("h"));
+            GuiDraw.text(g, font, when, x, y, 0.58F, D_FAINT, w);
+            y += 7;
+            y += wrapped(g, json(c.getString("text")), x, y, 0.66F, D_TEXT, w, 3) + 3;
+        }
+    }
+
+    private void level(GuiGraphics g, int x, int y, int w) {
+        int lvl = view.getInt("level"), xp = view.getInt("xp"), from = view.getInt("xpFrom"), to = view.getInt("xpTo");
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.level_long", lvl, JobLevels.MAX));
+        double frac = to < 0 ? 1 : (xp - from) / (double) Math.max(1, to - from);
+        GuiDraw.bar(g, x, y, w, 6, frac, ACCENT);
+        y += 9;
+        GuiDraw.text(g, font, to < 0 ? Component.translatable("job.pioneers.ui.xp_max", xp) : Component.translatable("job.pioneers.ui.xp", xp, to),
+              x, y, 0.66F, D_DIM, w);
+        y += 12;
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.speed", view.getInt("speed") + " %"), x, y, 0.72F, D_TEXT, w);
+        y += 11;
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.workers_max", view.getInt("maxWorkers")), x, y, 0.72F, D_TEXT, w);
+        y += 14;
+        if (lvl < JobLevels.MAX) {
+            y = section(g, x, y, w, Component.translatable("job.pioneers.ui.next_title"));
+            for (int n = lvl + 1; n <= Math.min(JobLevels.MAX, lvl + 3); n++) {
+                y += wrapped(g, Component.translatable("job.pioneers.ui.next." + n), x, y, 0.64F, n == lvl + 1 ? D_TEXT : D_DIM, w, 3) + 3;
+            }
+        }
+        wrapped(g, Component.translatable("job.pioneers.ui.xp_hint"), x, y + 4, 0.58F, D_FAINT, w, 3);
     }
 }

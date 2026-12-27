@@ -113,6 +113,11 @@ public final class ParcelLogic {
         if (cur != null && cur.jobId() != null && ok.contains(cur.jobId())) {
             return;
         }
+        //1.1.0 (lot 10) : detachee a la main : elle reste sans batiment tant que le joueur ne la rattache pas
+        if (p.pinned && p.attached < 0) {
+            return;
+        }
+        p.pinned = false;
         Parcel best = null;
         double bd = (double) ATTACH_RANGE * ATTACH_RANGE;
         for (Parcel o : d.all()) {

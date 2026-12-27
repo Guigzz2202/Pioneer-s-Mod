@@ -19,10 +19,8 @@ import net.minecraft.world.item.Items;
 public enum JobKind {
     LUMBER_CAMP(HabitantRole.LUMBERJACK, Set.of(ParcelType.GROVE), s -> s.is(ItemTags.AXES), List.of(
           new Product("logs", s -> s.is(ItemTags.LOGS)), new Product("saplings", s -> s.is(ItemTags.SAPLINGS)))),
-    FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD, ParcelType.PEN), s -> s.is(ItemTags.HOES), List.of(
-          new Product("wheat", Items.WHEAT, Items.WHEAT_SEEDS), new Product("carrots", Items.CARROT, Items.CARROT),
-          new Product("potatoes", Items.POTATO, Items.POTATO), new Product("beetroots", Items.BEETROOT, Items.BEETROOT_SEEDS),
-          new Product("herd", s -> false))),
+    //1.1.0 (lot 10) : les cultures sont celles de ses Champs (ecran du Champ, produits « crop:<graine> » : FarmActivity.crops)
+    FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD, ParcelType.PEN), s -> s.is(ItemTags.HOES), List.of(new Product("herd", s -> false))),
     FISHING_HUT(HabitantRole.FISHER, Set.of(ParcelType.FISHERY), s -> s.is(Items.FISHING_ROD), List.of(
           new Product("fish", s -> s.is(ItemTags.FISHES)))),
     QUARRY_HUT(HabitantRole.QUARRYMAN, Set.of(ParcelType.QUARRY), s -> s.is(ItemTags.PICKAXES), List.of(

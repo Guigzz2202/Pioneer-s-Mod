@@ -6,16 +6,14 @@ import fr.pioneers.core.registry.PiCoreRegistries;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.registries.RegistryObject;
 
-/** 1.1.0 (lot 3) : blocs metier primaires, blocs de zone, bloc-entite et menu des blocs metier. */
+/** 1.1.0 (lot 3) : blocs metier primaires, blocs de zone et bloc-entite des blocs metier (lot 10 : ecran sans menu, JobScreen). */
 public final class JobBlocks {
 
     public static final Map<JobKind, BlockEntry<JobBlock>> JOBS = new EnumMap<>(JobKind.class);
@@ -39,13 +37,12 @@ public final class JobBlocks {
     /** 1.1.0 (lot 5) : colis postal des commandes du village. */
     public static final RegistryObject<net.minecraft.world.item.Item> PACKAGE = PiCoreRegistries.ITEMS.register("village_package",
           () -> new PackageItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
-    public static final RegistryObject<MenuType<JobMenu>> MENU = PiCoreRegistries.MENUS.register("job_block",
-          () -> IForgeMenuType.create(JobMenu::client));
 
     private JobBlocks() {
     }
 
     public static void init() {
         JobService.init();
+        fr.pioneers.society.village.parcel.ParcelService.init();
     }
 }

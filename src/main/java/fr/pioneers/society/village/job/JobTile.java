@@ -23,10 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +40,7 @@ import org.jetbrains.annotations.NotNull;
  * coches avec leur « garder N », et le stockage = les conteneurs {@code pioneers:habitant_container} de la parcelle du batiment (relus au
  * plus toutes les 5 s, par les blocs-entites des chunks de la parcelle : aucun balayage de blocs).
  */
-public class JobTile extends BlockEntity implements MenuProvider {
+public class JobTile extends BlockEntity {
 
     public static final TagKey<Block> CONTAINER = BlockTags.create(new ResourceLocation("pioneers", "habitant_container"));
     /** Parcelles de travail de base (avant les niveaux) : Ferme 4 Champs et 2 Enclos, les autres 2. */
@@ -56,6 +52,8 @@ public class JobTile extends BlockEntity implements MenuProvider {
     /** Produits : id -> {coche (0/1), garder N}. */
     public final Map<String, int[]> products = new LinkedHashMap<>();
     public String status = "";
+    /** 1.1.0 (lot 10) : journal et production (ecran du bloc, statistiques du village). */
+    public final JobRecords records = new JobRecords();
     public final ItemStackHandler tool = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
@@ -120,7 +118,11 @@ public class JobTile extends BlockEntity implements MenuProvider {
     }
 
     public void addXp(int n) {
+        int before = level();
         xp += n;
+        if (level() > before && level instanceof ServerLevel sl) {
+            records.add(sl, "level_up", Component.literal(String.valueOf(level())));
+        }
         setChanged();
     }
 
@@ -308,6 +310,7 @@ public class JobTile extends BlockEntity implements MenuProvider {
         }
         if (t.isDamageableItem() && r.nextInt(100) >= JobLevels.wearSaved(level())) {
             if (t.hurt(1, r, null)) {
+                records.add(level, "tool_broke", t.getHoverName());
                 tool.setStackInSlot(0, ItemStack.EMPTY);
             } else {
                 setChanged();
@@ -329,6 +332,9 @@ public class JobTile extends BlockEntity implements MenuProvider {
         }
         workers.add(h.getUUID());
         names.put(h.getUUID(), Component.Serializer.toJson(h.getName()));
+        if (level instanceof ServerLevel sl) {
+            records.add(sl, "hired", h.getName());
+        }
         h.data().job = worldPosition.immutable();
         h.data().jobKind = k.id();
         h.syncRole();
@@ -338,9 +344,20 @@ public class JobTile extends BlockEntity implements MenuProvider {
 
     public void release(UUID id) {
         if (workers.remove(id)) {
-            names.remove(id);
+            String n = names.remove(id);
+            if (level instanceof ServerLevel sl) {
+                Component c = n == null || n.isEmpty() ? null : Component.Serializer.fromJson(n);
+                records.add(sl, "left", c == null ? Component.literal("?") : c);
+            }
             setChanged();
         }
+    }
+
+    /** Nom d'un ouvrier (enregistre a l'embauche). */
+    public Component workerName(UUID id) {
+        String n = names.get(id);
+        Component c = n == null || n.isEmpty() ? null : Component.Serializer.fromJson(n);
+        return c == null ? Component.literal("?") : c;
     }
 
     public boolean skipped(BlockPos p, long now) {
@@ -376,6 +393,7 @@ public class JobTile extends BlockEntity implements MenuProvider {
         tag.put("products", p);
         tag.put("tool", tool.serializeNBT());
         tag.putString("status", status);
+        tag.put("records", records.save());
         if (!carrying.isEmpty()) {
             //1.1.0 (lot 5) : charges des Coursiers (rien ne se perd au rechargement)
             ListTag cs = new ListTag();
@@ -440,6 +458,7 @@ public class JobTile extends BlockEntity implements MenuProvider {
             tool.deserializeNBT(tag.getCompound("tool"));
         }
         status = tag.getString("status");
+        records.load(tag.getCompound("records"));
         carrying.clear();
         for (Tag x : tag.getList("carrying", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) x;
@@ -467,14 +486,8 @@ public class JobTile extends BlockEntity implements MenuProvider {
         }
     }
 
-    @Override
     public @NotNull Component getDisplayName() {
         return getBlockState().getBlock().getName();
-    }
-
-    @Override
-    public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player player) {
-        return new JobMenu(id, inv, this);
     }
 
     static long chunkKey(BlockPos p) {

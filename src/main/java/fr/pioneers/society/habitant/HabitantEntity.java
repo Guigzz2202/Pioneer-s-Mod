@@ -14,6 +14,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,6 +40,9 @@ public class HabitantEntity extends Villager {
     /** 1.1.0 (lot 3) : role affiche quand il vient d'un bloc metier ou d'un village de joueur (-1 = du metier vanilla). Change rarement. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> ROLE = net.minecraft.network.syncher.SynchedEntityData
           .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BYTE);
+    /** 1.1.0 (lot 10) : l'objet qui lui manque (montre dans la bulle) ; vide sinon. Change rarement. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<ItemStack> NEED = net.minecraft.network.syncher.SynchedEntityData
+          .defineId(HabitantEntity.class, net.minecraft.network.syncher.EntityDataSerializers.ITEM_STACK);
 
     private final HabitantData data = new HabitantData();
     /** 1.1.0 (lot 4) : sur l'echelle d'un puits (gravite coupee par le but de travail) ; non sauve : au chargement il retombe. */
@@ -71,6 +75,7 @@ public class HabitantEntity extends Villager {
         entityData.define(ELDER, false);
         entityData.define(ROLE, (byte) -1);
         entityData.define(BUBBLE, (byte) 0);
+        entityData.define(NEED, ItemStack.EMPTY);
     }
 
     /** Apparence (tiree de l'UUID ; recalculee si l'habitant devient ancien). */
@@ -98,6 +103,18 @@ public class HabitantEntity extends Villager {
     public void bubble(int b) {
         if (entityData.get(BUBBLE) != (byte) b) {
             entityData.set(BUBBLE, (byte) b);
+        }
+    }
+
+    public ItemStack need() {
+        return entityData.get(NEED);
+    }
+
+    /** 1.1.0 (lot 10) : l'objet qui manque (serveur), envoye seulement s'il change. */
+    public void need(ItemStack s) {
+        ItemStack cur = entityData.get(NEED);
+        if (s.isEmpty() ? !cur.isEmpty() : !ItemStack.isSameItem(cur, s)) {
+            entityData.set(NEED, s.isEmpty() ? ItemStack.EMPTY : s.copyWithCount(1));
         }
     }
 

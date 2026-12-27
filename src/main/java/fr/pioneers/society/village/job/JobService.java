@@ -10,28 +10,76 @@ import fr.pioneers.society.village.parcel.ParcelData;
 import fr.pioneers.society.village.parcel.ParcelLogic;
 import fr.pioneers.society.village.parcel.ParcelRules;
 import fr.pioneers.society.village.parcel.ParcelType;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.items.IItemHandler;
 
 /**
  * 1.1.0 (lot 3) : vue et reglages d'un bloc metier ({@code JOB_VIEW} 364 / {@code JOB_EDIT} 365), affectation des habitants (automatique
- * selon l'HDV, ou a la main depuis l'interface).
+ * selon l'HDV, ou a la main depuis l'interface). Lot 10 : ecran sans menu (ouvert au clic droit, ou a distance par {@code JOB_OPEN} depuis
+ * le plan du village), etat en une phrase, liste « Ce qu'il faut », stock, demandes, journal ; case Outil remplie au clic droit avec l'outil.
  */
 public final class JobService {
+
+    /** Icone de chaque produit de recolte (ligne de l'onglet Production). */
+    static final Map<String, Item> ICONS = Map.ofEntries(Map.entry("logs", Items.OAK_LOG), Map.entry("saplings", Items.OAK_SAPLING),
+          Map.entry("fish", Items.COD), Map.entry("stone", Items.COBBLESTONE), Map.entry("gravel", Items.GRAVEL), Map.entry("sand", Items.SAND),
+          Map.entry("clay", Items.CLAY_BALL), Map.entry("dirt", Items.DIRT), Map.entry("ore", Items.RAW_IRON), Map.entry("rock", Items.COBBLESTONE),
+          Map.entry("herd", Items.WHEAT));
 
     private JobService() {
     }
 
     static void init() {
         RpNet.onServer(RpActions.JOB_EDIT, JobService::edit);
+        RpNet.onServer(RpActions.JOB_OPEN, (p, t) -> {
+            if (p.level() instanceof ServerLevel sl && t.contains("pos")) {
+                open(p, sl, NbtUtils.readBlockPos(t.getCompound("pos")));
+            }
+        });
+    }
+
+    /** Le joueur peut-il regler ce bloc (droits sur le village, ou a portee hors de tout village) ? */
+    public static boolean canUse(ServerPlayer p, ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        PlayerVillages.Village v = PlayerVillages.get(level.getServer()).at(level, pos);
+        if (v != null) {
+            return VillageAccess.build(level.getServer(), p.getUUID(), v);
+        }
+        return p.distanceToSqr(Vec3.atCenterOf(pos)) <= 100;
+    }
+
+    /** Ouvre l'ecran du bloc (clic droit, ou a distance depuis le plan). */
+    public static void open(ServerPlayer p, ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof JobTile t)) {
+            return;
+        }
+        if (!canUse(p, level, pos)) {
+            p.displayClientMessage(Component.translatable("parcel.pioneers.msg.no_right"), true);
+            return;
+        }
+        CompoundTag v = view(level, t);
+        v.putBoolean("open", true);
+        RpNet.send(p, RpActions.JOB_VIEW, v);
     }
 
     public static void push(ServerLevel level, ServerPlayer player, JobTile t) {
@@ -41,6 +89,7 @@ public final class JobService {
     static CompoundTag view(ServerLevel level, JobTile t) {
         CompoundTag v = new CompoundTag();
         JobKind k = t.kind();
+        t.records.roll(level);
         v.put("pos", NbtUtils.writeBlockPos(t.getBlockPos()));
         v.putString("kind", k == null ? "" : k.id());
         int lvl = t.level();
@@ -51,26 +100,30 @@ public final class JobService {
         v.putInt("speed", JobLevels.speed(lvl));
         v.putInt("maxWorkers", t.maxWorkers());
         v.putString("status", t.status);
-        ListTag ws = new ListTag();
-        for (UUID u : t.workers) {
-            CompoundTag c = new CompoundTag();
-            c.putUUID("id", u);
-            c.putString("name", t.names.getOrDefault(u, ""));
-            ws.add(c);
+        v.putString("phrase", Component.Serializer.toJson(JobStatus.phrase(t)));
+        v.putInt("phraseState", JobStatus.phraseState(t));
+        v.putBoolean("usesTool", k != null && JobStatus.usesTool(k));
+        ItemStack tool = t.tool.getStackInSlot(0);
+        if (!tool.isEmpty()) {
+            v.put("tool", tool.save(new CompoundTag()));
         }
-        v.put("workers", ws);
-        ListTag ps = new ListTag();
-        if (k != null) {
-            for (JobKind.Product p : k.products) {
-                CompoundTag c = new CompoundTag();
-                c.putString("id", p.id);
-                c.putBoolean("on", t.on(p.id));
-                c.putInt("keep", t.keep(p.id));
-                c.putInt("count", "herd".equals(p.id) ? -1 : t.count(level, p.match));
-                ps.add(c);
+        ListTag cs = new ListTag();
+        for (JobStatus.Check c : JobStatus.checks(level, t)) {
+            CompoundTag x = new CompoundTag();
+            x.putString("id", c.id());
+            x.putByte("state", (byte) c.state());
+            x.putString("label", Component.Serializer.toJson(c.label()));
+            if (c.hint() != null) {
+                x.putString("hint", Component.Serializer.toJson(c.hint()));
             }
+            if (!c.icon().isEmpty()) {
+                x.putString("icon", BuiltInRegistries.ITEM.getKey(c.icon().getItem()).toString());
+            }
+            cs.add(x);
         }
-        v.put("products", ps);
+        v.put("checks", cs);
+        workers(level, t, v);
+        products(level, t, k, v);
         if (k != null && k.bench != null) {
             //1.1.0 (lot 6) : produits d'artisan = recettes de l'etabli (coches d'abord) ; index = rang dans CraftActivity.recipes
             List<fr.pioneers.tech.bronze.bench.BenchRecipe> rs = CraftActivity.recipes(level, k);
@@ -80,12 +133,13 @@ public final class JobService {
                 String id = r.getId().toString();
                 CompoundTag c = new CompoundTag();
                 c.putInt("i", i);
-                c.putString("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(r.result().getItem()).toString());
+                c.putString("item", BuiltInRegistries.ITEM.getKey(r.result().getItem()).toString());
                 c.putByte("n", (byte) Math.min(127, r.result().getCount()));
                 if (t.on(id)) {
                     c.putBoolean("on", true);
                     c.putInt("keep", t.keep(id));
-                    c.putInt("count", t.count(level, s -> net.minecraft.world.item.ItemStack.isSameItemSameTags(s, r.result())));
+                    c.putInt("count", t.count(level, s -> ItemStack.isSameItemSameTags(s, r.result())));
+                    c.putInt("perDay", t.records.perDay(it -> it == r.result().getItem()));
                     on.add(c);
                 } else {
                     off.add(c);
@@ -97,21 +151,15 @@ public final class JobService {
         if (k == JobKind.VILLAGE_WAREHOUSE) {
             //1.1.0 (lot 5) : demandes du village et commandes en cours
             PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
-            ListTag ds = new ListTag();
-            if (vil != null) {
-                for (java.util.Map.Entry<net.minecraft.world.item.Item, Integer> e : VillageWarehouse.demands(level, vil.founder).entrySet()) {
-                    CompoundTag c = new CompoundTag();
-                    c.putString("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getKey()).toString());
-                    c.putInt("n", e.getValue());
-                    ds.add(c);
-                }
-            }
-            v.put("demands", ds);
+            v.put("demands", items(vil == null ? Map.of() : VillageWarehouse.demands(level, vil.founder), 18));
             v.putInt("orders", t.orders.size());
         }
         if (k == JobKind.MINE) {
             v.putInt("depth", t.depth);
             v.putInt("dug", t.cursor);
+            Parcel b = t.building(level);
+            v.putInt("depthMax", b == null ? 320 : b.base - 2);
+            v.putInt("depthMin", MineActivity.MIN_DEPTH);
         }
         Parcel b = t.building(level);
         if (b != null) {
@@ -127,50 +175,176 @@ public final class JobService {
             }
             v.put("works", works);
             v.putBoolean("storage", t.hasStorage(level));
+            v.put("stock", stock(t.handlers(level)));
+            v.put("needs", items(VillageWarehouse.deficits(level, t), 18));
+            PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
+            v.putBoolean("warehouse", vil != null && VillageWarehouse.of(level, vil.founder) != null);
         }
+        ListTag log = new ListTag();
+        for (JobRecords.Entry e : t.records.log()) {
+            CompoundTag c = new CompoundTag();
+            c.putLong("d", e.day());
+            c.putByte("h", (byte) e.hour());
+            Object[] args = new Object[e.args().size()];
+            for (int i = 0; i < args.length; i++) {
+                Component a = Component.Serializer.fromJson(e.args().get(i));
+                args[i] = a == null ? Component.literal("?") : a;
+            }
+            c.putString("text", Component.Serializer.toJson(Component.translatable("job.pioneers.log." + e.key(), args)));
+            log.add(c);
+        }
+        v.put("journal", log);
+        v.putLong("today", JobRecords.dayOf(level));
         return v;
     }
 
-    static CompoundTag parcel(ServerLevel level, Parcel p) {
+    private static void workers(ServerLevel level, JobTile t, CompoundTag v) {
+        ListTag ws = new ListTag();
+        for (UUID u : t.workers) {
+            CompoundTag c = new CompoundTag();
+            c.putUUID("id", u);
+            c.putString("name", Component.Serializer.toJson(t.workerName(u)));
+            if (level.getEntity(u) instanceof HabitantEntity h) {
+                c.putInt("mood", h.mood());
+                Component doing = Component.translatable("habitant.pioneers.state." + h.data().state.id());
+                if (!h.data().jobStatus.isEmpty()) {
+                    doing = Component.translatable("job.pioneers.status." + h.data().jobStatus);
+                }
+                c.putString("doing", Component.Serializer.toJson(doing));
+            } else {
+                c.putInt("mood", -1);
+            }
+            ws.add(c);
+        }
+        v.put("workers", ws);
+        PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
+        v.putInt("unemployed", vil == null ? 0 : unemployed(level, t.getBlockPos(), vil).size());
+    }
+
+    private static void products(ServerLevel level, JobTile t, @Nullable JobKind k, CompoundTag v) {
+        ListTag ps = new ListTag();
+        if (k == JobKind.FARM) {
+            //1.1.0 (lot 10) : une ligne par culture de ses Champs (choisie dans l'ecran du Champ)
+            for (Item seed : FarmActivity.crops(level, t)) {
+                Item prod = FarmActivity.produceOf(level, seed);
+                CompoundTag c = new CompoundTag();
+                String id = FarmActivity.cropId(seed);
+                c.putString("id", id);
+                c.putString("item", BuiltInRegistries.ITEM.getKey(prod).toString());
+                c.putBoolean("on", t.on(id));
+                c.putInt("keep", t.keep(id));
+                c.putInt("count", t.count(level, s -> s.is(prod)));
+                c.putInt("perDay", t.records.perDay(it -> it == prod));
+                ps.add(c);
+            }
+        }
+        if (k != null) {
+            for (JobKind.Product p : k.products) {
+                CompoundTag c = new CompoundTag();
+                c.putString("id", p.id);
+                c.putString("item", BuiltInRegistries.ITEM.getKey(ICONS.getOrDefault(p.id, Items.CHEST)).toString());
+                c.putBoolean("on", t.on(p.id));
+                c.putInt("keep", t.keep(p.id));
+                boolean herd = "herd".equals(p.id);
+                c.putInt("count", herd ? -1 : t.count(level, p.match));
+                c.putInt("perDay", herd ? -1 : t.records.perDay(it -> p.match.test(new ItemStack(it))));
+                ps.add(c);
+            }
+        }
+        v.put("products", ps);
+    }
+
+    /** Contenu du stockage, regroupe par objet (les 36 plus nombreux). */
+    static ListTag stock(List<IItemHandler> hs) {
+        Map<Item, Integer> m = new LinkedHashMap<>();
+        for (IItemHandler h : hs) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack s = h.getStackInSlot(i);
+                if (!s.isEmpty()) {
+                    m.merge(s.getItem(), s.getCount(), Integer::sum);
+                }
+            }
+        }
+        List<Map.Entry<Item, Integer>> l = new ArrayList<>(m.entrySet());
+        l.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
+        Map<Item, Integer> top = new LinkedHashMap<>();
+        for (int i = 0; i < l.size() && i < 36; i++) {
+            top.put(l.get(i).getKey(), l.get(i).getValue());
+        }
+        return items(top, 36);
+    }
+
+    static ListTag items(Map<Item, Integer> m, int max) {
+        ListTag ds = new ListTag();
+        for (Map.Entry<Item, Integer> e : m.entrySet()) {
+            if (ds.size() >= max) {
+                break;
+            }
+            CompoundTag c = new CompoundTag();
+            c.putString("item", BuiltInRegistries.ITEM.getKey(e.getKey()).toString());
+            c.putInt("n", e.getValue());
+            ds.add(c);
+        }
+        return ds;
+    }
+
+    public static CompoundTag parcel(ServerLevel level, Parcel p) {
         CompoundTag c = new CompoundTag();
         c.putInt("id", p.id);
         c.putString("type", p.type().id());
+        c.putString("name", p.name);
         c.putInt("w", p.width());
         c.putInt("d", p.depth());
         c.putInt("up", p.y1 - p.base);
         c.putInt("down", p.base - p.y0);
+        c.putInt("maxUp", p.type().maxUp);
+        c.putInt("maxDown", p.type().maxDown);
         String f = ParcelLogic.fault(level, p);
         if (f != null) {
             c.putString("fault", f);
         }
+        if (p.type() == ParcelType.FIELD) {
+            c.putString("crop", BuiltInRegistries.ITEM.getKey(FarmActivity.seedOf(p, 0)).toString());
+            c.putString("produce", BuiltInRegistries.ITEM.getKey(FarmActivity.produceOf(level, FarmActivity.seedOf(p, 0))).toString());
+            c.putBoolean("fallow", p.settings.getBoolean("fallow"));
+        }
         return c;
     }
 
-    /** Reglages : {@code op} = product (id), keep (id, delta), free (id), hire, height (parcel, up, down). */
+    private static boolean validProduct(@Nullable JobKind k, String id) {
+        return k != null && (k.product(id) != null || k == JobKind.FARM && id.startsWith("crop:"));
+    }
+
+    /** Valeur absolue ({@code value}) ou relative ({@code delta}) d'un reglage. */
+    private static int setOrAdd(CompoundTag t, int cur) {
+        return t.contains("value") ? t.getInt("value") : cur + t.getInt("delta");
+    }
+
+    /**
+     * Reglages : {@code op} = product (id), keep (id, value|delta), free (id), hire, craft (i), craftkeep (i, value|delta), depth
+     * (value|delta), height (parcel, up, down), tool_take.
+     */
     static void edit(ServerPlayer player, CompoundTag t) {
         if (!(player.level() instanceof ServerLevel level) || !t.contains("pos")) {
             return;
         }
         BlockPos pos = NbtUtils.readBlockPos(t.getCompound("pos"));
-        if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 100 || !(level.getBlockEntity(pos) instanceof JobTile tile)) {
+        if (!canUse(player, level, pos) || !(level.getBlockEntity(pos) instanceof JobTile tile)) {
             return;
         }
         PlayerVillages.Village v = PlayerVillages.get(level.getServer()).at(level, pos);
-        if (v != null && !VillageAccess.build(level.getServer(), player.getUUID(), v)) {
-            return;
-        }
         JobKind k = tile.kind();
         switch (t.getString("op")) {
             case "product" -> {
-                if (k != null && k.product(t.getString("id")) != null) {
+                if (validProduct(k, t.getString("id"))) {
                     int[] p = tile.product(t.getString("id"));
                     p[0] = p[0] == 0 ? 1 : 0;
                 }
             }
             case "keep" -> {
-                if (k != null && k.product(t.getString("id")) != null) {
+                if (validProduct(k, t.getString("id"))) {
                     int[] p = tile.product(t.getString("id"));
-                    p[1] = Math.max(0, Math.min(9999, p[1] + t.getInt("delta")));
+                    p[1] = Math.max(0, Math.min(9999, setOrAdd(t, p[1])));
                 }
             }
             case "free" -> {
@@ -194,7 +368,7 @@ public final class JobService {
                         if ("craft".equals(t.getString("op"))) {
                             p[0] = p[0] == 0 ? 1 : 0;
                         } else {
-                            p[1] = Math.max(0, Math.min(9999, p[1] + t.getInt("delta")));
+                            p[1] = Math.max(0, Math.min(9999, setOrAdd(t, p[1])));
                         }
                         if (p[0] == 0 && p[1] == 0) {
                             tile.products.remove(id);
@@ -205,19 +379,21 @@ public final class JobService {
             case "depth" -> {
                 Parcel b = tile.building(level);
                 int top = b == null ? 320 : b.base - 2;
-                tile.depth = Math.max(MineActivity.MIN_DEPTH, Math.min(top, tile.depth + t.getInt("delta")));
+                tile.depth = Math.max(MineActivity.MIN_DEPTH, Math.min(top, setOrAdd(t, tile.depth)));
             }
             case "height" -> {
                 Parcel p = ParcelData.get(level).get(t.getInt("parcel"));
                 Parcel b = tile.building(level);
                 if (p != null && b != null && (p.id == b.id || p.attached == b.id)) {
-                    ParcelType type = p.type();
-                    int up = Math.max(0, Math.min(type.maxUp, p.y1 - p.base + t.getInt("up")));
-                    int down = Math.max(0, Math.min(type.maxDown, p.base - p.y0 + t.getInt("down")));
-                    if (up + down + 1 <= ParcelRules.MAX_HEIGHT && type != ParcelType.SHAFT) {
-                        p.heights(up, down);
-                        ParcelData.get(level).reindex(p);
-                        ParcelData.get(level).setDirty();
+                    heights(level, p, t);
+                }
+            }
+            case "tool_take" -> {
+                ItemStack tool = tile.tool.getStackInSlot(0);
+                if (!tool.isEmpty()) {
+                    tile.tool.setStackInSlot(0, ItemStack.EMPTY);
+                    if (!player.getInventory().add(tool)) {
+                        player.drop(tool, false);
                     }
                 }
             }
@@ -229,24 +405,40 @@ public final class JobService {
         push(level, player, tile);
     }
 
+    /** Hauteurs d'une parcelle ({@code up} / {@code down} absolus, ou deltas {@code dUp} / {@code dDown}), dans les bornes de son type. */
+    public static void heights(ServerLevel level, Parcel p, CompoundTag t) {
+        ParcelType type = p.type();
+        if (type == ParcelType.SHAFT) {
+            return;
+        }
+        int curUp = p.y1 - p.base, curDown = p.base - p.y0;
+        int up = t.contains("up") ? t.getInt("up") : curUp + t.getInt("dUp");
+        int down = t.contains("down") ? t.getInt("down") : curDown + t.getInt("dDown");
+        up = Math.max(0, Math.min(type.maxUp, up));
+        down = Math.max(0, Math.min(type.maxDown, down));
+        if (up + down + 1 <= ParcelRules.MAX_HEIGHT) {
+            p.heights(up, down);
+            ParcelData.get(level).reindex(p);
+            ParcelData.get(level).setDirty();
+        }
+    }
+
+    /** Sans-emploi du village pres du bloc, du plus proche au plus loin. */
+    static List<HabitantEntity> unemployed(ServerLevel level, BlockPos pos, PlayerVillages.Village v) {
+        List<HabitantEntity> out = new ArrayList<>(level.getEntitiesOfClass(HabitantEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(96),
+              h -> !h.isBaby() && v.founder.equals(h.data().village) && h.data().job == null));
+        out.sort((a, b) -> Double.compare(a.distanceToSqr(Vec3.atCenterOf(pos)), b.distanceToSqr(Vec3.atCenterOf(pos))));
+        return out;
+    }
+
     /** Embauche le sans-emploi du village le plus proche (interface). */
     static void hire(ServerLevel level, JobTile tile, @Nullable PlayerVillages.Village v) {
         if (v == null || tile.workers.size() >= tile.maxWorkers()) {
             return;
         }
-        BlockPos pos = tile.getBlockPos();
-        HabitantEntity best = null;
-        double bd = Double.MAX_VALUE;
-        for (HabitantEntity h : level.getEntitiesOfClass(HabitantEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(96),
-              h -> !h.isBaby() && v.founder.equals(h.data().village) && h.data().job == null)) {
-            double d = h.distanceToSqr(pos.getX(), pos.getY(), pos.getZ());
-            if (d < bd) {
-                bd = d;
-                best = h;
-            }
-        }
-        if (best != null) {
-            tile.assign(best);
+        List<HabitantEntity> free = unemployed(level, tile.getBlockPos(), v);
+        if (!free.isEmpty()) {
+            tile.assign(free.get(0));
         }
     }
 
@@ -256,6 +448,7 @@ public final class JobService {
         h.data().jobStatus = "";
         h.syncRole();
         h.bubble(0);
+        h.need(ItemStack.EMPTY);
     }
 
     /** Affectation automatique (HDV) : premier bloc metier du village qui a une place. */

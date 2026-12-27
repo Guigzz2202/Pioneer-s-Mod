@@ -214,7 +214,7 @@ public final class LumberActivity implements Activity {
             BlockState s = level.getBlockState(l);
             for (ItemStack d : Block.getDrops(s, level, l, null, c.h, axe)) {
                 d.setCount(c.bonus(d.getCount()));
-                c.store(d);
+                c.produce(d);
             }
             level.setBlock(l, Blocks.AIR.defaultBlockState(), 3);
             c.tile.wear(level, level.random);
@@ -223,7 +223,7 @@ public final class LumberActivity implements Activity {
         for (BlockPos l : leaves) {
             BlockState s = level.getBlockState(l);
             for (ItemStack d : Block.getDrops(s, level, l, null)) {
-                c.store(d);
+                c.produce(d);
             }
             level.setBlock(l, Blocks.AIR.defaultBlockState(), 3);
         }

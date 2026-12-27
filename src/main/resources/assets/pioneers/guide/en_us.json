@@ -18627,7 +18627,7 @@
       "pioneers:field_marker",
       "pioneers:grove_marker"
      ],
-     "text": "The §6Surveyor's Cord§r (Tanner's Bench) draws §lparcels§r: click one ground corner, then the opposite one (3 to 64 blocks per side); Shift + click erases the parcel aimed at; in hand, it shows outlines (red = faulty).\n• What you place inside decides what it is: a §lbed§r = a House; a §ljob block§r = a job building; a §lzone marker§r = a work parcel (Field, Pen, Grove, Quarry, Fishery, Mine Shaft), attached by itself to the nearest matching building (48 blocks).\n• One job block per parcel; two parcels never overlap, except the Shaft inside its Mine. Once the village has Houses, villagers sleep only in their beds."
+     "text": "The §6Surveyor's Cord§r (Tanner's Bench) draws §lparcels§r: click one ground corner, then the opposite one (3 to 64 blocks per side); §lShift + click§r inside a parcel opens §lits screen§r (name, heights, building, top view, Show, Resize, Delete); in hand, it shows outlines (red = faulty).\n• What you place inside decides what it is: a §lbed§r = a House; a §ljob block§r = a job building; a §lzone marker§r = a work parcel (Field, Pen, Grove, Quarry, Fishery, Mine Shaft), attached by itself to the nearest matching building (48 blocks); right-clicking the marker opens its parcel screen.\n• One job block per parcel; two parcels never overlap, except the Shaft inside its Mine. Once the village has Houses, villagers sleep only in their beds."
     },
     {
      "section": "The player village",
@@ -18637,7 +18637,16 @@
       "pioneers:farm",
       "pioneers:quarry_hut"
      ],
-     "text": "The §ljob block§r is the brain of an activity: place it in a parcel with a §lchest§r or §lbarrel§r (the storage), and put the tool in its §lTool slot§r. A jobless villager takes the place on their own (or the §6Hire§r button).\n• §lActivity§r: check the products and set “keep N” (∞ = until storage is full). Storage full or enough in stock: the villager stops; a red “!” above their head means they are waiting for you (the reason is in the tab and on their sheet).\n• §lLevel§r 1 to 10: it gains experience from work. Faster at each level (×2.2 at level 10), a 2nd villager at level 5, a 3rd at level 10, less tool wear, more work parcels, richer harvests. The level stays in the item when the block is broken.\n• Harvest jobs: §6Lumber Camp§r (Groves), §6Farm§r (Fields and Pens), §6Fishing Hut§r (Fisheries), §6Quarry Workshop§r (Quarries, in steps)."
+     "text": "The §ljob block§r is the brain of an activity: place it in a parcel with a §lchest§r or §lbarrel§r (the storage); §lright-clicking it with the tool§r sets it in its Tool slot. A jobless villager takes the place on their own (or the §6Hire§r button).\n• §lRight-click§r: its screen. At the top, the §lstate§r in one sentence; on the left, §lWhat it needs§r: each crossed-out line says what to do. Tabs §lProduction§r (check, “keep N”: ∞ = until storage is full, amount per day, search), §lParcels§r (Show, Set up), §lWorkers§r, §lStock§r (and what is missing), §lLog§r, §lLevel§r.\n• A red “!” above a villager means they are waiting for you; the item they lack floats beside it (hoe, seeds, ladder…).\n• §lLevel§r 1 to 10: it gains experience from work. Faster at each level (×2.2 at level 10), a 2nd villager at level 5, a 3rd at level 10, less tool wear, more work parcels, richer harvests. The level stays in the item when the block is broken.\n• Harvest jobs: §6Lumber Camp§r (Groves), §6Farm§r (Fields and Pens), §6Fishing Hut§r (Fisheries), §6Quarry Workshop§r (Quarries, in steps)."
+    },
+    {
+     "section": "The player village",
+     "title": "The field",
+     "items": [
+      "pioneers:farm",
+      "pioneers:field_marker"
+     ],
+     "text": "Right-click the §6Field marker§r: the field screen, with its top view (ripe, growing, tilled, water).\n• §lCrop§r: click the icon and pick any seed, vanilla or modded (genetic seeds included). The Farmer sows that crop, and nothing else.\n• §lAlternating rows§r: every other row takes a second crop. §lFertilizer§r: they apply bone meal from storage. §lFallow§r: they sow nothing more.\n• They harvest what is ripe while the stock stays under “keep N” (Farm Production tab); beyond that, the rest waits in the field. Seeds come from the Farm's storage."
     },
     {
      "section": "The player village",
@@ -18646,7 +18655,7 @@
       "pioneers:mine",
       "pioneers:shaft_marker"
      ],
-     "text": "Build a §lMine§r parcel with the §6Mine Post§r and a chest (ladders, oak fences, lanterns, stone), then draw a §l5 × 5 Shaft§r §linside§r it and place the shaft marker in a corner.\n• The miner climbs down the ladder and digs layer by layer: the 9 center blocks, the wall sealed with its rock, a ladder on the north side; a prop in each corner every 4 layers, a lantern every 8.\n• At the bottom (−32 by default, set in the Activity tab), each stroke yields rock and, 25% of the time (+3 per level), a raw ore depending on depth. Over a mod deposit, its ore joins the table. Never redstone."
+     "text": "Build a §lMine§r parcel with the §6Mine Post§r and a chest (ladders, oak fences, lanterns, stone), then draw a §l5 × 5 Shaft§r §linside§r it and place the shaft marker in a corner.\n• The miner climbs down the ladder and digs layer by layer: the 9 center blocks, the wall sealed with its rock, a ladder on the north side; a prop in each corner every 4 layers, a lantern every 8.\n• At the bottom (−32 by default, set in the Production tab), each stroke yields rock and, 25% of the time (+3 per level), a raw ore depending on depth. Over a mod deposit, its ore joins the table. Never redstone."
     },
     {
      "section": "The player village",

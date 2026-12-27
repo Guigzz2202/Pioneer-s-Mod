@@ -93,10 +93,9 @@ public final class VillageWarehouse {
                 n.put(Items.LANTERN, 2);
             }
             case FARM -> {
-                for (JobKind.Product p : k.products) {
-                    if (p.seed != null && t.on(p.id)) {
-                        n.merge(p.seed, 16, Math::max);
-                    }
+                //1.1.0 (lot 10) : les graines des cultures de ses Champs
+                for (Item seed : FarmActivity.crops(level, t)) {
+                    n.merge(seed, 16, Math::max);
                 }
                 Parcel b = t.building(level);
                 if (b != null) {

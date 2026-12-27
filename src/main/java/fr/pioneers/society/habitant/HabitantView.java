@@ -28,6 +28,23 @@ public final class HabitantView {
         }
         t.putInt("mood", h.mood());
         t.putIntArray("needs", d.needs.clone());
+        //1.1.0 (lot 10) : son metier, sa maison, et son besoin le plus bas (sous 50) avec ce qu'il faut faire
+        if (d.jobKind != null) {
+            t.putString("job", d.jobKind);
+        }
+        t.putBoolean("home", h.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME).isPresent());
+        int low = -1;
+        for (int i = 0; i < d.needs.length; i++) {
+            if (d.needs[i] < 50 && (low < 0 || d.needs[i] < d.needs[low])) {
+                low = i;
+            }
+        }
+        if (low >= 0) {
+            t.putString("lowest", HabitantNeeds.Need.values()[low].id());
+        }
+        if (!h.need().isEmpty()) {
+            t.putString("needItem", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(h.need().getItem()).toString());
+        }
         ListTag tr = new ListTag();
         for (HabitantData.Trait x : d.traits) {
             tr.add(StringTag.valueOf(x.id()));

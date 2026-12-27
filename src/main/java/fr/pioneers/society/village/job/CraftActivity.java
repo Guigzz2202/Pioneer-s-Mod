@@ -163,7 +163,7 @@ public final class CraftActivity implements Activity {
             }
         }
         JobEnergy.consume(c.level, c.tile.getBlockPos(), c.kind.energy);
-        c.store(r.result().copy());
+        c.produce(r.result().copy());
         if (!r.tools().isEmpty() && c.kind != JobKind.MILL) {
             c.tile.wear(c.level, c.level.random);
         }

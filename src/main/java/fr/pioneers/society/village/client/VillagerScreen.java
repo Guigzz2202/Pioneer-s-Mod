@@ -177,48 +177,73 @@ public class VillagerScreen extends Screen {
 
     private static final String[] NEEDS = {"food", "sleep", "safety", "comfort", "work"};
 
-    /** 1.1.0 (lot 1) : volet de l'Habitant. */
+    /** 1.1.0 (lot 1) : volet de l'Habitant ; lot 10 : son metier, ce qu'il fait, l'objet qui lui manque, son besoin le plus bas et quoi faire. */
     private void habitantPanel(GuiGraphics g, int x0, int y0) {
         CompoundTag h = habitant;
         GuiDraw.panel(g, x0, y0, HAB_W, H);
-        int x = x0 + 8, w = HAB_W - 16, y = y0 + 10;
+        int x = x0 + 8, w = HAB_W - 16, y = y0 + 9;
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.role." + h.getString("role")), x, y, 1, TEXT, w);
-        y += 12;
-        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.age." + h.getString("age")), x, y, 0.8F, DIM, w);
+        y += 11;
+        Component age = Component.translatable("habitant.pioneers.age." + h.getString("age"));
+        if (h.contains("job")) {
+            age = age.copy().append(" · ").append(Component.translatable("block.pioneers." + h.getString("job")));
+        }
+        GuiDraw.text(g, font, age, x, y, 0.7F, DIM, w);
         y += 10;
-        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.state." + h.getString("state")), x, y, 0.8F, ACCENT, w);
-        y += 14;
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.now", Component.translatable("habitant.pioneers.state." + h.getString("state"))),
+              x, y, 0.75F, ACCENT, w);
+        y += 11;
         if (h.contains("jobStatus")) {
-            //1.1.0 (lot 9) : pourquoi son activite est arretee
-            GuiDraw.wrapped(g, font, Component.translatable("job.pioneers.status." + h.getString("jobStatus")), x, y - 4, 0.65F, BAD, w, 2, 7);
-            y += 12;
+            //1.1.0 (lot 9) : pourquoi son activite est arretee ; lot 10 : l'objet qui lui manque
+            int tx = x;
+            if (h.contains("needItem")) {
+                net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                      net.minecraft.resources.ResourceLocation.tryParse(h.getString("needItem")));
+                g.pose().pushPose();
+                g.pose().translate(x, y - 1, 0);
+                g.pose().scale(0.7F, 0.7F, 1);
+                g.renderItem(new net.minecraft.world.item.ItemStack(it), 0, 0);
+                g.pose().popPose();
+                tx += 14;
+            }
+            int lines = GuiDraw.wrapped(g, font, Component.translatable("job.pioneers.status." + h.getString("jobStatus")), tx, y, 0.62F, BAD, w - (tx - x), 3, 7);
+            y += Math.max(12, lines * 7 + 3);
         }
         int mood = Mth.clamp(h.getInt("mood"), 0, 10);
-        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.mood", mood), x, y, 0.8F, TEXT, w);
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.mood", mood), x, y, 0.75F, TEXT, w);
         y += 9;
         bar(g, x, y, w, mood * 10);
-        y += 9;
+        y += 8;
         int[] needs = h.getIntArray("needs");
         for (int i = 0; i < NEEDS.length && i < needs.length; i++) {
-            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.need." + NEEDS[i]), x, y, 0.7F, DIM, w / 2F);
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.need." + NEEDS[i]), x, y, 0.65F, DIM, w / 2F);
             bar(g, x + w / 2, y + 1, w / 2, needs[i]);
-            y += 9;
-        }
-        y += 5;
-        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.traits"), x, y, 0.8F, TEXT, w);
-        y += 10;
-        var traits = h.getList("traits", net.minecraft.nbt.Tag.TAG_STRING);
-        for (int i = 0; i < traits.size(); i++) {
-            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.trait." + traits.getString(i)), x + 4, y, 0.7F, DIM, w - 4);
             y += 8;
         }
-        y += 5;
+        if (h.contains("lowest")) {
+            int lines = GuiDraw.wrapped(g, font, Component.translatable("habitant.pioneers.need_hint." + h.getString("lowest")), x, y + 1, 0.6F, WARN, w, 3, 7);
+            y += lines * 7 + 3;
+        }
+        y += 3;
+        GuiDraw.text(g, font, Component.translatable(h.getBoolean("home") ? "habitant.pioneers.home_yes" : "habitant.pioneers.home_no"), x, y, 0.65F,
+              h.getBoolean("home") ? DIM : WARN, w);
+        y += 9;
+        var traits = h.getList("traits", net.minecraft.nbt.Tag.TAG_STRING);
+        if (!traits.isEmpty()) {
+            Component tr = Component.empty();
+            for (int i = 0; i < traits.size(); i++) {
+                tr = tr.copy().append(i == 0 ? Component.empty() : Component.literal(", "))
+                      .append(Component.translatable("habitant.pioneers.trait." + traits.getString(i)));
+            }
+            int lines = GuiDraw.wrapped(g, font, Component.translatable("habitant.pioneers.traits_line", tr), x, y, 0.62F, DIM, w, 2, 7);
+            y += lines * 7 + 2;
+        }
         if (h.contains("spouse")) {
             Component sp = Component.Serializer.fromJson(h.getString("spouse"));
-            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.spouse", sp == null ? Component.literal("?") : sp), x, y, 0.7F, DIM, w);
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.spouse", sp == null ? Component.literal("?") : sp), x, y, 0.65F, DIM, w);
             y += 8;
         }
-        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.children", h.getInt("children")), x, y, 0.7F, DIM, w);
+        GuiDraw.text(g, font, Component.translatable("habitant.pioneers.children", h.getInt("children")), x, y, 0.65F, DIM, w);
         //1.1.0 (lot 8) : recruter vers son village
         if (h.getBoolean("recruit")) {
             int bx = x0 + 8, by = y0 + H - 22;

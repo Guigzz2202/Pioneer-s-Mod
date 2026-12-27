@@ -62,6 +62,12 @@ public interface Activity {
             return level.getGameTime();
         }
 
+        /** 1.1.0 (lot 10) : une PRODUCTION (recolte, abattage, fabrication) : comptee au journal du bloc, puis rangee. */
+        public void produce(ItemStack s) {
+            tile.records.produce(level, s);
+            store(s);
+        }
+
         /** Range une pile au stockage ; le surplus tombe au pied de l'habitant (rien ne se perd). */
         public void store(ItemStack s) {
             if (s.isEmpty()) {

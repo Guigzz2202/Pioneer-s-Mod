@@ -46,6 +46,11 @@ public final class RpActions {
     public static final int BOARD_AMENDS = 355, BOARD_QUEST = 356, EMISSARY_SEND = 357;
     /** 1.1.0 (refonte des villageois) : Hotel de ville (vue S2C, reglages C2S), parcelles (liste S2C, demande C2S), bloc metier (vue, reglages). */
     public static final int HALL_VIEW = 360, HALL_EDIT = 361, PARCELS = 362, PARCEL_REQUEST = 363, JOB_VIEW = 364, JOB_EDIT = 365, VILLAGER_RECRUIT = 366;
+    /**
+     * 1.1.0 (lot 10, interfaces) : ouverture a distance d'un bloc metier (C2S), ecran d'une parcelle (vue S2C, reglages C2S, ouverture a
+     * distance C2S), contour montre au joueur (S2C).
+     */
+    public static final int JOB_OPEN = 367, PARCEL_VIEW = 368, PARCEL_EDIT = 369, PARCEL_OPEN = 370, HIGHLIGHT = 371;
 
     // ------------------------------------------------------------------ reputation
     public static final int REPUTATION_VIEW = 400, REPUTATION_TIER = 401;

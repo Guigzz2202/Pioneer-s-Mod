@@ -29,6 +29,10 @@ public final class Parcel {
     public int beds;
     public int attached = -1;
     public String name = "";
+    /** 1.1.0 (lot 10) : rattachement choisi a la main dans l'ecran de la parcelle (le rattachement automatique le respecte). */
+    public boolean pinned;
+    /** 1.1.0 (lot 10) : reglages propres au type (Champ : culture, motif ; Enclos : espece...), lus par l'activite. */
+    public final CompoundTag settings = new CompoundTag();
 
     public Parcel(int id, UUID village, int x0, int y0, int z0, int x1, int y1, int z1, int base) {
         this.id = id;
@@ -124,6 +128,12 @@ public final class Parcel {
         t.putInt("beds", beds);
         t.putInt("attached", attached);
         t.putString("name", name);
+        if (pinned) {
+            t.putBoolean("pinned", true);
+        }
+        if (!settings.isEmpty()) {
+            t.put("settings", settings.copy());
+        }
         return t;
     }
 
@@ -137,6 +147,8 @@ public final class Parcel {
         p.beds = t.getInt("beds");
         p.attached = t.contains("attached") ? t.getInt("attached") : -1;
         p.name = t.getString("name");
+        p.pinned = t.getBoolean("pinned");
+        p.settings.merge(t.getCompound("settings"));
         return p;
     }
 }

@@ -18,7 +18,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * 1.1.0 (lot 3) : un BLOC DE ZONE (piquet a fanion : Champ, Enclos, Bosquet, Carriere, Pecherie, Puits). Pose dans une parcelle, il en fait
- * une parcelle de travail, rattachee au batiment compatible le plus proche ({@code ParcelLogic.attach}).
+ * une parcelle de travail, rattachee au batiment compatible le plus proche ({@code ParcelLogic.attach}). Clic droit (lot 10) : l'ecran
+ * de sa parcelle.
  */
 public class ZoneBlock extends Block {
 
@@ -44,6 +45,22 @@ public class ZoneBlock extends Block {
                 p.displayClientMessage(Component.translatable("job.pioneers.msg.no_parcel"), true);
             }
         }
+    }
+
+    /** 1.1.0 (lot 10) : clic droit = l'ecran de sa parcelle (culture du Champ, rattachement, hauteurs...). */
+    @Override
+    public @NotNull net.minecraft.world.InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+          @NotNull net.minecraft.world.entity.player.Player player, @NotNull net.minecraft.world.InteractionHand hand,
+          @NotNull net.minecraft.world.phys.BlockHitResult hit) {
+        if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
+            fr.pioneers.society.village.parcel.Parcel p = ParcelData.get(sl).at(pos);
+            if (p == null) {
+                sp.displayClientMessage(Component.translatable("job.pioneers.msg.no_parcel"), true);
+            } else {
+                fr.pioneers.society.village.parcel.ParcelService.open(sp, sl, p);
+            }
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

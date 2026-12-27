@@ -80,7 +80,7 @@ public final class FishActivity implements Activity {
               .withParameter(LootContextParams.TOOL, rod).withLuck(0).create(LootContextParamSets.FISHING);
         LootTable table = c.level.getServer().getLootData().getLootTable(BuiltInLootTables.FISHING);
         for (ItemStack s : table.getRandomItems(params)) {
-            c.store(s);
+            c.produce(s);
         }
         c.level.playSound(null, c.target, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.4F, 1.0F);
         c.tile.wear(c.level, c.level.random);

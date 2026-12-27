@@ -1,0 +1,205 @@
+package fr.pioneers.society.village.job;
+
+import fr.pioneers.society.village.hall.HallBlocks;
+import fr.pioneers.society.village.hall.PlayerVillages;
+import fr.pioneers.society.village.parcel.Parcel;
+import fr.pioneers.society.village.parcel.ParcelLogic;
+import fr.pioneers.society.village.parcel.ParcelType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.items.IItemHandler;
+
+/**
+ * 1.1.0 (lot 10) : ce que l'ecran d'un bloc metier dit d'abord (specification phase 2, Interfaces claires) : l'ETAT en une phrase, la liste
+ * « Ce qu'il faut » (ouvriers, outil, stockage, parcelle, parcelles de travail, energie, entrepot), chaque ligne barree avec ce qu'il faut
+ * faire, et l'objet qui manque (bulle au-dessus de l'habitant). Lecture seule : rien n'est change.
+ */
+public final class JobStatus {
+
+    public static final int OK = 0, WARN = 1, BAD = 2, INFO = 3;
+
+    /** Une ligne de la liste : identifiant, etat, libelle, conseil (si elle n'est pas bonne) et icone. */
+    public record Check(String id, int state, Component label, @Nullable Component hint, ItemStack icon) {
+    }
+
+    private JobStatus() {
+    }
+
+    public static List<Check> checks(ServerLevel level, JobTile t) {
+        List<Check> out = new ArrayList<>();
+        JobKind k = t.kind();
+        if (k == null) {
+            return out;
+        }
+        int n = t.workers.size(), max = t.maxWorkers();
+        out.add(new Check("workers", n == 0 ? BAD : OK, Component.translatable("job.pioneers.check.workers", n, max),
+              n == 0 ? Component.translatable("job.pioneers.hint.workers") : null, ItemStack.EMPTY));
+        if (usesTool(k)) {
+            ItemStack tool = t.tool.getStackInSlot(0);
+            if (!tool.isEmpty()) {
+                int pct = tool.isDamageableItem() ? Math.round(100F * (tool.getMaxDamage() - tool.getDamageValue()) / tool.getMaxDamage()) : 100;
+                out.add(new Check("tool", OK, Component.translatable("job.pioneers.check.tool", tool.getHoverName(), pct + " %"), null, tool.copy()));
+            } else if (t.count(level, k.tool) > 0) {
+                out.add(new Check("tool", WARN, Component.translatable("job.pioneers.check.tool_spare"), null, ItemStack.EMPTY));
+            } else {
+                ItemStack want = want(k);
+                Component hint = want.isEmpty() ? Component.translatable("job.pioneers.hint.tool_bench")
+                                                : Component.translatable("job.pioneers.hint.tool", want.getHoverName());
+                out.add(new Check("tool", BAD, Component.translatable("job.pioneers.check.tool_none"), hint, want));
+            }
+        }
+        Parcel b = t.building(level);
+        if (b == null) {
+            out.add(new Check("parcel", BAD, Component.translatable("job.pioneers.check.parcel_none"), Component.translatable("job.pioneers.hint.parcel_none"),
+                  new ItemStack(HallBlocks.SURVEYOR_CORD.get())));
+            return out;
+        }
+        String fault = ParcelLogic.fault(level, b);
+        if (fault != null) {
+            out.add(new Check("parcel", BAD, Component.translatable("job.pioneers.check.parcel_fault", Component.translatable("parcel.pioneers.fault." + fault)),
+                  Component.translatable("job.pioneers.hint.parcel_fault"), new ItemStack(HallBlocks.SURVEYOR_CORD.get())));
+        } else {
+            out.add(new Check("parcel", OK, Component.translatable("job.pioneers.check.parcel", b.width(), b.depth()), null, ItemStack.EMPTY));
+        }
+        List<IItemHandler> hs = t.handlers(level);
+        if (hs.isEmpty()) {
+            out.add(new Check("storage", BAD, Component.translatable("job.pioneers.check.storage_none"), Component.translatable("job.pioneers.hint.storage"),
+                  new ItemStack(Items.CHEST)));
+        } else {
+            int pct = fill(hs);
+            if (pct >= 90) {
+                out.add(new Check("storage", WARN, Component.translatable("job.pioneers.check.storage_full", pct + " %"),
+                      Component.translatable("job.pioneers.hint.storage_full"), new ItemStack(Items.CHEST)));
+            } else {
+                out.add(new Check("storage", OK, Component.translatable("job.pioneers.check.storage", pct + " %"), null, ItemStack.EMPTY));
+            }
+        }
+        if (!k.works.isEmpty()) {
+            List<Parcel> ws = t.works(level, b);
+            if (ws.isEmpty()) {
+                out.add(new Check("works", BAD, Component.translatable("job.pioneers.check.works_none"),
+                      Component.translatable("job.pioneers.hint.works", zones(k)), marker(k)));
+            } else {
+                out.add(new Check("works", OK, Component.translatable("job.pioneers.check.works", ws.size()), null, ItemStack.EMPTY));
+            }
+        }
+        if (k.energy != JobEnergy.NONE) {
+            boolean has = JobEnergy.has(level, t.getBlockPos(), k.energy);
+            Component e = Component.translatable("job.pioneers.energy." + k.energy.id());
+            out.add(new Check("energy", has ? OK : BAD, Component.translatable(has ? "job.pioneers.check.energy" : "job.pioneers.check.energy_none", e),
+                  has ? null : Component.translatable("job.pioneers.status.no_energy_" + k.energy.id()), ItemStack.EMPTY));
+        }
+        if (k != JobKind.VILLAGE_WAREHOUSE) {
+            PlayerVillages.Village v = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
+            boolean wh = v != null && VillageWarehouse.of(level, v.founder) != null;
+            out.add(new Check("warehouse", INFO, Component.translatable(wh ? "job.pioneers.check.warehouse" : "job.pioneers.check.warehouse_none"),
+                  wh ? null : Component.translatable("job.pioneers.hint.warehouse"), ItemStack.EMPTY));
+        }
+        return out;
+    }
+
+    /** Pourcentage de cases occupees du stockage. */
+    public static int fill(List<IItemHandler> hs) {
+        int used = 0, slots = 0;
+        for (IItemHandler h : hs) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                slots++;
+                if (!h.getStackInSlot(i).isEmpty()) {
+                    used++;
+                }
+            }
+        }
+        return slots == 0 ? 0 : Math.round(100F * used / slots);
+    }
+
+    static boolean usesTool(JobKind k) {
+        return k.spareTool() != null || k.bench != null;
+    }
+
+    /** Outil a montrer quand il manque (celui de rechange du metier). */
+    static ItemStack want(JobKind k) {
+        Item s = k.spareTool();
+        return s == null ? ItemStack.EMPTY : new ItemStack(s);
+    }
+
+    /** Noms des blocs de zone que le metier accepte (« Champ, Enclos »). */
+    static Component zones(JobKind k) {
+        Component out = null;
+        for (ParcelType p : List.of(ParcelType.FIELD, ParcelType.PEN, ParcelType.GROVE, ParcelType.QUARRY, ParcelType.FISHERY, ParcelType.SHAFT)) {
+            if (!k.works.contains(p)) {
+                continue;
+            }
+            Component n = Component.translatable("parcel.pioneers.type." + p.id());
+            out = out == null ? n.copy() : out.copy().append(", ").append(n);
+        }
+        return out == null ? Component.empty() : out;
+    }
+
+    static ItemStack marker(JobKind k) {
+        for (Map.Entry<String, fr.pioneers.core.registry.BlockEntry<ZoneBlock>> e : JobBlocks.ZONES.entrySet()) {
+            if (k.works.contains(ParcelType.zone(e.getKey()))) {
+                return new ItemStack(e.getValue().getBlock());
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Phrase d'etat du bloc : sans ouvrier, au travail, ou la raison de son arret. */
+    public static Component phrase(JobTile t) {
+        if (t.workers.isEmpty()) {
+            return Component.translatable("job.pioneers.status.no_worker");
+        }
+        return Component.translatable("job.pioneers.status." + (t.status.isEmpty() ? "working" : t.status));
+    }
+
+    /** Gravite de l'etat : bon (au travail, assez de stock), attente (rien a faire), ou mauvais (il faut le joueur). */
+    public static int phraseState(JobTile t) {
+        if (t.workers.isEmpty()) {
+            return WARN;
+        }
+        return switch (t.status) {
+            case "", "enough" -> OK;
+            case "nothing", "waiting_stock" -> WARN;
+            default -> BAD;
+        };
+    }
+
+    /**
+     * L'objet qui manque pour une raison d'arret (bulle au-dessus de l'habitant) : l'outil du metier, un coffre, une echelle, la graine du
+     * Champ, une entree d'artisan... Vide si rien de precis ne manque.
+     */
+    public static ItemStack need(ServerLevel level, JobTile t, String status) {
+        JobKind k = t.kind();
+        if (k == null) {
+            return ItemStack.EMPTY;
+        }
+        return switch (status) {
+            case "no_tool", "wrong_tool" -> want(k);
+            case "no_storage", "storage_full" -> new ItemStack(Items.CHEST);
+            case "invalid_parcel" -> new ItemStack(HallBlocks.SURVEYOR_CORD.get());
+            case "no_work_parcel" -> marker(k);
+            case "no_ladder" -> new ItemStack(Items.LADDER);
+            case "no_fence" -> new ItemStack(Items.OAK_FENCE);
+            case "no_rock" -> new ItemStack(Items.COBBLESTONE);
+            case "no_water" -> new ItemStack(Items.WATER_BUCKET);
+            case "no_seed" -> {
+                Item seed = FarmActivity.missingSeed(level, t);
+                yield seed == null ? new ItemStack(Items.WHEAT_SEEDS) : new ItemStack(seed);
+            }
+            case "no_input" -> {
+                for (Map.Entry<Item, Integer> e : VillageWarehouse.deficits(level, t).entrySet()) {
+                    yield new ItemStack(e.getKey());
+                }
+                yield ItemStack.EMPTY;
+            }
+            default -> ItemStack.EMPTY;
+        };
+    }
+}

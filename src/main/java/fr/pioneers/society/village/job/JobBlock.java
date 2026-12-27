@@ -26,13 +26,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * 1.1.0 (lot 3) : un BLOC METIER (Cabane du bucheron, Ferme, Cabane du pecheur, Atelier du carrier). Pose dans une parcelle, il lui donne son
- * type de batiment ; clic droit = son interface (case Outil, produits, parcelles, habitants, niveau). Le casser garde son experience dans
- * l'objet (butin {@code copy_nbt}) et libere ses habitants.
+ * type de batiment ; clic droit = son ecran (lot 10 : etat, ce qu'il faut, production, parcelles, ouvriers, stock, journal, niveau) ;
+ * clic droit avec l'outil du metier = il va dans la case Outil. Le casser garde son experience dans l'objet (butin {@code copy_nbt}) et
+ * libere ses habitants.
  */
 public class JobBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -88,8 +88,16 @@ public class JobBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 sp.displayClientMessage(Component.translatable("parcel.pioneers.msg.no_right"), true);
                 return InteractionResult.CONSUME;
             }
-            NetworkHooks.openScreen(sp, t, pos);
-            JobService.push(sl, sp, t);
+            //1.1.0 (lot 10) : clic droit avec l'outil du metier : il va dans la case Outil (vide), sans ouvrir l'ecran
+            ItemStack held = player.getItemInHand(hand);
+            if (!held.isEmpty() && !t.hasTool() && t.tool.isItemValid(0, held)) {
+                t.tool.setStackInSlot(0, held.split(1));
+                t.setChanged();
+                sp.displayClientMessage(Component.translatable("job.pioneers.msg.tool_set", t.tool.getStackInSlot(0).getHoverName()), true);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
+                return InteractionResult.CONSUME;
+            }
+            JobService.open(sp, sl, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

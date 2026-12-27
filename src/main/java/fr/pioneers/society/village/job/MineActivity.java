@@ -175,7 +175,7 @@ public final class MineActivity implements Activity {
         } else if (!st.isAir() && !ours(st)) {
             ItemStack pick = c.tile.tool.getStackInSlot(0).copy();
             for (ItemStack d : Block.getDrops(st, c.level, c.target, c.level.getBlockEntity(c.target), c.h, pick)) {
-                c.store(d);
+                c.produce(d);
             }
             c.level.destroyBlock(c.target, false, c.h);
             c.tile.wear(c.level, c.level.random);
@@ -246,7 +246,7 @@ public final class MineActivity implements Activity {
         int y = c.target.getY();
         boolean deep = y < 0;
         if (c.tile.wants(c.level, c.kind.product("rock"))) {
-            c.store(new ItemStack(deep ? Items.COBBLED_DEEPSLATE : Items.COBBLESTONE));
+            c.produce(new ItemStack(deep ? Items.COBBLED_DEEPSLATE : Items.COBBLESTONE));
         }
         if (c.level.random.nextInt(100) < oreChance(c.level()) && c.tile.wants(c.level, c.kind.product("ore"))) {
             List<Ore> t = table(y, c.level.getBiome(c.target).is(BiomeTags.IS_MOUNTAIN));
@@ -262,7 +262,7 @@ public final class MineActivity implements Activity {
             for (Ore o : t) {
                 r -= o.weight();
                 if (r < 0) {
-                    c.store(new ItemStack(o.item(), c.bonus(1)));
+                    c.produce(new ItemStack(o.item(), c.bonus(1)));
                     break;
                 }
             }

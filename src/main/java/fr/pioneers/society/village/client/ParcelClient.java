@@ -40,6 +40,9 @@ public final class ParcelClient {
     }
 
     private static final List<Box> BOXES = new ArrayList<>();
+    /** 1.1.0 (lot 10) : contours montres un moment (bouton « Montrer »), meme sans Cordeau en main : boite et heure de fin. */
+    private static final List<Box> SHOWN = new ArrayList<>();
+    private static final List<Long> SHOWN_UNTIL = new ArrayList<>();
     private static long nextAsk;
 
     private ParcelClient() {
@@ -48,6 +51,8 @@ public final class ParcelClient {
     public static void handlers() {
         fr.pioneers.society.rp.client.RpClient.on(RpActions.PARCELS, ParcelClient::read);
         fr.pioneers.society.rp.client.RpClient.on(RpActions.JOB_VIEW, JobScreen::receive);
+        fr.pioneers.society.rp.client.RpClient.on(RpActions.PARCEL_VIEW, ParcelScreen::receive);
+        fr.pioneers.society.rp.client.RpClient.on(RpActions.HIGHLIGHT, ParcelClient::highlight);
         fr.pioneers.society.rp.client.RpClient.on(RpActions.HALL_VIEW, t -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof HallScreen h) {
@@ -76,6 +81,20 @@ public final class ParcelClient {
                 color = ParcelType.byId(c.getString("type")).color;
             }
             BOXES.add(new Box(new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1), color));
+        }
+    }
+
+    static void highlight(CompoundTag t) {
+        int[] b = t.getIntArray("box");
+        Minecraft mc = Minecraft.getInstance();
+        if (b.length != 6 || mc.level == null) {
+            return;
+        }
+        SHOWN.add(new Box(new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1), t.getInt("color")));
+        SHOWN_UNTIL.add(mc.level.getGameTime() + t.getInt("ticks"));
+        while (SHOWN.size() > 8) {
+            SHOWN.remove(0);
+            SHOWN_UNTIL.remove(0);
         }
     }
 
@@ -109,7 +128,18 @@ public final class ParcelClient {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !holding(mc.player)) {
+        if (mc.player == null || mc.level == null) {
+            return;
+        }
+        long now = mc.level.getGameTime();
+        for (int i = SHOWN.size() - 1; i >= 0; i--) {
+            if (now >= SHOWN_UNTIL.get(i) || now < SHOWN_UNTIL.get(i) - 12000) {
+                SHOWN.remove(i);
+                SHOWN_UNTIL.remove(i);
+            }
+        }
+        boolean hold = holding(mc.player);
+        if (!hold && SHOWN.isEmpty()) {
             return;
         }
         PoseStack ps = event.getPoseStack();
@@ -118,9 +148,18 @@ public final class ParcelClient {
         VertexConsumer vc = src.getBuffer(RenderType.lines());
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
-        for (Box b : BOXES) {
+        for (Box b : hold ? BOXES : List.<Box>of()) {
             float r = (b.color >> 16 & 255) / 255F, g = (b.color >> 8 & 255) / 255F, bl = (b.color & 255) / 255F;
             LevelRenderer.renderLineBox(ps, vc, b.box.inflate(0.01), r, g, bl, 0.9F);
+        }
+        for (Box b : SHOWN) {
+            float r = (b.color >> 16 & 255) / 255F, g = (b.color >> 8 & 255) / 255F, bl = (b.color & 255) / 255F;
+            LevelRenderer.renderLineBox(ps, vc, b.box.inflate(0.03), r, g, bl, 1F);
+        }
+        if (!hold) {
+            ps.popPose();
+            src.endBatch(RenderType.lines());
+            return;
         }
         ItemStack held = mc.player.getMainHandItem().is(HallBlocks.SURVEYOR_CORD.get()) ? mc.player.getMainHandItem() : mc.player.getOffhandItem();
         BlockPos corner = SurveyorCordItem.corner(held);

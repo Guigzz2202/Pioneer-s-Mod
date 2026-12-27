@@ -101,7 +101,7 @@ public final class QuarryActivity implements Activity {
                 }
             }
             if (keep) {
-                c.store(d);
+                c.produce(d);
             }
         }
         c.level.destroyBlock(c.target, false, c.h);

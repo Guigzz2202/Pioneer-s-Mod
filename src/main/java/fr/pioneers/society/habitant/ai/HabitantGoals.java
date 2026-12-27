@@ -525,6 +525,7 @@ public final class HabitantGoals {
                 net.minecraft.world.item.ItemStack spare = tile.take(sl, tile.kind().tool, 1);
                 if (!spare.isEmpty()) {
                     tile.tool.setStackInSlot(0, spare);
+                    tile.records.add(sl, "tool_spare", spare.getHoverName());
                 }
             }
             fr.pioneers.society.village.parcel.Parcel b = tile.building(sl);
@@ -541,8 +542,12 @@ public final class HabitantGoals {
                         tile.status = "";
                         tile.setChanged();
                     }
+                    if (tile.records.resume(sl)) {
+                        tile.setChanged();
+                    }
                     h.data().jobStatus = "";
                     h.bubble(tile.level() >= fr.pioneers.society.village.job.JobLevels.MAX ? 2 : 0);
+                    h.need(net.minecraft.world.item.ItemStack.EMPTY);
                     return true;
                 }
                 status = ctx.status;
@@ -553,8 +558,13 @@ public final class HabitantGoals {
                 tile.setChanged();
             }
             h.data().jobStatus = status;
-            //bulle : arret qui demande le joueur (pas « assez de stock » ni « rien a faire »)
-            h.bubble("enough".equals(status) || "nothing".equals(status) ? 0 : 1);
+            //bulle : arret qui demande le joueur (pas « assez de stock » ni « rien a faire »), avec l'objet qui manque (lot 10)
+            boolean blocked = !"enough".equals(status) && !"nothing".equals(status) && !"waiting_stock".equals(status);
+            h.bubble(blocked ? 1 : 0);
+            h.need(blocked ? fr.pioneers.society.village.job.JobStatus.need(sl, tile, status) : net.minecraft.world.item.ItemStack.EMPTY);
+            if (blocked && tile.records.stop(sl, status)) {
+                tile.setChanged();
+            }
             return false;
         }
 
