@@ -636,13 +636,7 @@ public final class HabitantGoals {
                 return false;
             }
             //1.1.0 (lot 5) : outil use ou absent : il en reprend un au stockage (livre par le Coursier)
-            if (!tile.hasTool() && tile.kind().spareTool() != null) {
-                net.minecraft.world.item.ItemStack spare = tile.take(sl, tile.kind().tool, 1);
-                if (!spare.isEmpty()) {
-                    tile.tool.setStackInSlot(0, spare);
-                    tile.records.add(sl, "tool_spare", spare.getHoverName());
-                }
-            }
+            fr.pioneers.society.village.job.JobTools.refill(sl, tile);
             fr.pioneers.society.village.parcel.Parcel b = tile.building(sl);
             String status;
             if (b == null || fr.pioneers.society.village.parcel.ParcelLogic.fault(sl, b) != null) {
@@ -707,7 +701,7 @@ public final class HabitantGoals {
             via = task.climb() ? ctx.via : null;
             h.data().state = HabitantState.GOING_TO_WORK;
             if (ctx.tile.hasTool()) {
-                h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ctx.tile.tool.getStackInSlot(0).copy());
+                h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ctx.tile.shownTool().copy());
             }
             if (via == null || !inColumn()) {
                 walkTo(h, via != null ? via : task.target(), WALK);

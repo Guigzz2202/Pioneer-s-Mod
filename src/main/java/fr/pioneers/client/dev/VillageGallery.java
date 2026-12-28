@@ -210,7 +210,7 @@ final class VillageGallery {
             c.setItem(2, new ItemStack(Items.OAK_SLAB, 10));
         }
         if (level.getBlockEntity(shop) instanceof JobTile cs) {
-            cs.tool.setStackInSlot(0, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+            cs.tool.setStackInSlot(1, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                   new net.minecraft.resources.ResourceLocation("pioneers", "iron_saw"))));
             int[] slab = cs.product("pioneers:vanilla/oak_slab");
             slab[0] = 1;
@@ -414,6 +414,8 @@ final class VillageGallery {
         return rep;
     }
 
+    private static HabitantEntity smith;
+
     static void open(ServerPlayer p, String what) {
         ServerLevel level = p.serverLevel();
         switch (what) {
@@ -445,6 +447,43 @@ final class VillageGallery {
                 if (carpenter != null) {
                     fr.pioneers.society.village.client.JobScreen.openTab = "stock".equals(what) ? "stock" : null;
                     JobService.open(p, level, carpenter);
+                }
+            }
+            //1.1.0 (lot 20) : les cases Outil d'un forgeron (marteau pose, lime manquante), le choix de l'outil, la fiche de son ouvrier
+            case "tools", "pick", "card" -> {
+                BlockPos forge = carpenter.offset(0, 0, -8);
+                if (!(level.getBlockEntity(forge) instanceof JobTile)) {
+                    ParcelData.get(level).add(PlayerVillages.get(level.getServer()).at(level, carpenter).founder, forge.getX(), forge.getY() - 4, forge.getZ(),
+                          forge.getX() + 5, forge.getY() + 16, forge.getZ() + 5, forge.getY());
+                    level.setBlock(forge, JobBlocks.JOBS.get(JobKind.FORGE_WORKSHOP).getBlock().defaultBlockState(), 3);
+                    ParcelData.register(level, forge, JobKind.FORGE_WORKSHOP.id());
+                    level.setBlock(forge.offset(5, 0, 5), Blocks.CHEST.defaultBlockState(), 3);
+                    JobTile t = (JobTile) level.getBlockEntity(forge);
+                    t.tool.setStackInSlot(0, fr.pioneers.society.village.job.JobTools.FAMILIES.get(0).icon());
+                    int n = 0;
+                    for (var r : fr.pioneers.society.village.job.CraftActivity.recipes(level, JobKind.FORGE_WORKSHOP)) {
+                        if (r.tools().size() > 1 && n++ < 3) {
+                            t.product(r.getId().toString())[0] = 1;
+                        }
+                    }
+                    HabitantEntity w = HabitantTypes.HABITANT.get().create(level);
+                    w.moveTo(forge.getX() + 2.5, forge.getY(), forge.getZ() + 2.5, 0, 0);
+                    level.addFreshEntity(w);
+                    t.assign(w);
+                    smith = w;
+                    int s = 9;
+                    for (String id : new String[]{"copper_file", "bronze_file", "steel_file"}) {
+                        var it = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Pioneers.rl(id));
+                        if (it != Items.AIR) {
+                            p.getInventory().setItem(s++, new ItemStack(it));
+                        }
+                    }
+                }
+                if ("card".equals(what)) {
+                    fr.pioneers.society.village.Villagers.refresh(level, p, smith);
+                } else {
+                    fr.pioneers.society.village.client.JobScreen.openPick = "pick".equals(what) ? 3 : -1;
+                    JobService.open(p, level, forge);
                 }
             }
             case "mine" -> {

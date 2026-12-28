@@ -80,7 +80,8 @@ public class VillagerScreen extends Screen {
         affinity = t.getInt("affinity");
         trust = t.getInt("trust");
         canTrade = t.getBoolean("trade");
-        refusal = t.contains("refusal") ? Component.translatable(t.getString("refusal")) : Component.empty();
+        refusal = t.contains("refusal") ? Component.translatable("village.pioneers.refuse.idle".equals(t.getString("refusal")) && t.getCompound("habitant").contains("job")
+                                                                 ? "village.pioneers.refuse.village_job" : t.getString("refusal")) : Component.empty();
         canBook = t.getBoolean("book");
         hasVillage = t.contains("village");
         village = t.getInt("village");
@@ -116,6 +117,10 @@ public class VillagerScreen extends Screen {
             nameBox.setVisible(false);
             addRenderableWidget(nameBox);
         }
+    }
+
+    private boolean employed() {
+        return habitant != null && habitant.contains("job");
     }
 
     private boolean manages() {
@@ -171,7 +176,9 @@ public class VillagerScreen extends Screen {
         int x = left + 80, iw = W - 88;
         GuiDraw.text(g, font, name, x, top + 10, 1, TEXT, iw);
         String key = profession.replace("minecraft:", "");
-        GuiDraw.text(g, font, Component.translatable("village.pioneers.profession." + key), x, top + 22, 0.8F, DIM, iw);
+        //lot 20 : un habitant qui a un bloc metier : son vrai metier, pas « Desoeuvre »
+        GuiDraw.text(g, font, Component.translatable(employed() ? "habitant.pioneers.role." + habitant.getString("role") : "village.pioneers.profession." + key),
+              x, top + 22, 0.8F, DIM, iw);
         //1.9 (MAJ RP, bloc 4) : peuple de joueurs : icone du peuple modele et nom saisi a la secession
         g.blit(Pioneers.rl("textures/gui/village/people_" + (icon.isEmpty() ? people : icon) + ".png"), x, top + 32, 0, 0, 12, 12, 12, 12);
         GuiDraw.text(g, font, peopleName != null ? peopleName : Component.translatable("people.pioneers." + people), x + 15, top + 34, 0.8F, DIM, iw - 15);
@@ -337,6 +344,11 @@ public class VillagerScreen extends Screen {
             GuiDraw.center(g, font, Component.translatable("village.pioneers.rep.affairs"), bx + (HAB_W - 16) / 2F, by + 3, 0.8F, ACCENT, HAB_W - 20);
         } else if (h.getBoolean("follow")) {
             GuiDraw.wrapped(g, font, Component.translatable("village.pioneers.rep.follow_hint"), x0 + 8, y0 + H - 24, 0.6F, ACCENT, HAB_W - 16, 2, 7);
+        } else if (h.contains("jobPos")) {
+            //1.1.0 (lot 20) : l'ecran de son bloc metier (cases Outil, taches), sans marcher jusqu'a lui
+            int bx = x0 + 8, by = y0 + H - 22;
+            g.fill(bx, by, bx + HAB_W - 16, by + 14, 0xFF2C3E46);
+            GuiDraw.center(g, font, Component.translatable("habitant.pioneers.open_job"), bx + (HAB_W - 16) / 2F, by + 3, 0.8F, ACCENT, HAB_W - 20);
         }
     }
 
@@ -487,6 +499,15 @@ public class VillagerScreen extends Screen {
             CompoundTag t = new CompoundTag();
             t.putInt("rep", entity);
             RpNet.toServer(RpActions.BOARD_REQUEST, t);
+            RpClient.play(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.0F);
+            return true;
+        }
+        if (manages() && !habitant.getBoolean("representative") && !habitant.getBoolean("follow") && habitant.contains("jobPos")
+            && inside(mx, my, left + W + HAB_GAP + 8, top + H - 22, HAB_W - 16, 14)) {
+            CompoundTag t = new CompoundTag();
+            t.put("pos", habitant.getCompound("jobPos").copy());
+            VillageScreen.returnTo(this);
+            RpNet.toServer(RpActions.JOB_OPEN, t);
             RpClient.play(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.0F);
             return true;
         }

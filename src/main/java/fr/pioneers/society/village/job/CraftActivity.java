@@ -40,6 +40,7 @@ public final class CraftActivity implements Activity {
             cachedFor = rm;
             CACHE.clear();
             MAKERS.clear();
+            FAMILIES.clear();
         }
         return CACHE.computeIfAbsent(k, kk -> {
             List<BenchRecipe> out = new ArrayList<>();
@@ -138,13 +139,33 @@ public final class CraftActivity implements Activity {
         if (r.tools().isEmpty() || c.kind == JobKind.MILL) {
             return true;
         }
-        ItemStack t = c.tile.tool.getStackInSlot(0);
+        //1.1.0 (lot 20) : chaque outil exige est dans la case de sa famille
         for (net.minecraft.world.item.crafting.Ingredient i : r.tools()) {
-            if (!i.test(t)) {
+            int f = JobTools.family(i);
+            if (f < 0 || !i.test(c.tile.tool.getStackInSlot(f))) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static final Map<JobKind, List<Integer>> FAMILIES = new java.util.EnumMap<>(JobKind.class);
+
+    /** 1.1.0 (lot 20) : familles d'outils que demandent les recettes de cet artisan (rangs de {@link JobTools#FAMILIES}, relues avec elles). */
+    static List<Integer> families(ServerLevel level, JobKind k) {
+        List<BenchRecipe> all = recipes(level, k);
+        return FAMILIES.computeIfAbsent(k, kk -> {
+            java.util.TreeSet<Integer> set = new java.util.TreeSet<>();
+            for (BenchRecipe r : all) {
+                for (net.minecraft.world.item.crafting.Ingredient i : r.tools()) {
+                    int f = JobTools.family(i);
+                    if (f >= 0) {
+                        set.add(f);
+                    }
+                }
+            }
+            return List.copyOf(set);
+        });
     }
 
     @Override
@@ -247,7 +268,9 @@ public final class CraftActivity implements Activity {
             }
         }
         if (!r.tools().isEmpty() && c.kind != JobKind.MILL) {
-            c.tile.wear(c.level, c.level.random);
+            for (net.minecraft.world.item.crafting.Ingredient i : r.tools()) {
+                c.tile.wear(c.level, c.level.random, Math.max(0, JobTools.family(i)));
+            }
         }
         c.tile.addXp(2);
     }

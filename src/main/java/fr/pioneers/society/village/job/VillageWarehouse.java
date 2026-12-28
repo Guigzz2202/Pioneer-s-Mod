@@ -106,6 +106,16 @@ public final class VillageWarehouse {
                 match.putIfAbsent(spare, k.tool);
             }
         }
+        //1.1.0 (lot 20) : l'outil qui manque a un artisan pour ses recettes cochees
+        if (k.bench != null) {
+            for (int slot : JobTools.missing(level, t)) {
+                Item it = JobTools.example(k, slot).getItem();
+                n.put(it, 1);
+                if (match != null) {
+                    match.putIfAbsent(it, s -> JobTools.fits(k, slot, s));
+                }
+            }
+        }
         switch (k) {
             case MINE -> {
                 n.put(Items.LADDER, 8);

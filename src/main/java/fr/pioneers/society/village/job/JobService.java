@@ -124,9 +124,22 @@ public final class JobService {
         v.putString("phrase", Component.Serializer.toJson(JobStatus.phrase(t)));
         v.putInt("phraseState", JobStatus.phraseState(t));
         v.putBoolean("usesTool", k != null && JobStatus.usesTool(k));
-        ItemStack tool = t.tool.getStackInSlot(0);
-        if (!tool.isEmpty()) {
-            v.put("tool", tool.save(new CompoundTag()));
+        //1.1.0 (lot 20) : les cases Outil : rang, contenu, outil d'exemple, manquante
+        if (k != null) {
+            List<Integer> miss = JobTools.missing(level, t);
+            ListTag tools = new ListTag();
+            for (int slot : JobTools.slots(level, k)) {
+                CompoundTag x = new CompoundTag();
+                x.putInt("slot", slot);
+                x.putString("family", k.bench == null ? "" : JobTools.FAMILIES.get(slot).id());
+                x.putBoolean("missing", miss.contains(slot));
+                x.put("example", JobTools.example(k, slot).save(new CompoundTag()));
+                if (!t.tool.getStackInSlot(slot).isEmpty()) {
+                    x.put("tool", t.tool.getStackInSlot(slot).save(new CompoundTag()));
+                }
+                tools.add(x);
+            }
+            v.put("tools", tools);
         }
         ListTag cs = new ListTag();
         for (JobStatus.Check c : JobStatus.checks(level, t)) {
@@ -488,9 +501,9 @@ public final class JobService {
 
     /**
      * Reglages : {@code op} = product (id), keep (id, value|delta), free (id), hire, craft (i), craftkeep (i, value|delta), depth
-     * (value|delta), height (parcel, up, down), tool_take.
+     * (value|delta), height (parcel, up, down), tool_take (slot), tool_put (slot, from).
      */
-    static void edit(ServerPlayer player, CompoundTag t) {
+    public static void edit(ServerPlayer player, CompoundTag t) {
         if (!(player.level() instanceof ServerLevel level) || !t.contains("pos")) {
             return;
         }
@@ -648,12 +661,21 @@ public final class JobService {
                 }
             }
             case "tool_take" -> {
-                ItemStack tool = tile.tool.getStackInSlot(0);
-                if (!tool.isEmpty()) {
-                    tile.tool.setStackInSlot(0, ItemStack.EMPTY);
-                    if (!player.getInventory().add(tool)) {
-                        player.drop(tool, false);
-                    }
+                int slot = t.getInt("slot");
+                if (slot >= 0 && slot < tile.tool.getSlots()) {
+                    give(player, JobTools.put(tile, slot, ItemStack.EMPTY));
+                }
+            }
+            case "tool_put" -> {
+                //1.1.0 (lot 20) : un outil de l'inventaire du joueur va dans la case (celui qui y etait lui revient)
+                int slot = t.getInt("slot"), from = t.getInt("from");
+                if (k == null || from < 0 || from >= player.getInventory().getContainerSize() || !JobTools.slots(level, k).contains(slot)) {
+                    return;
+                }
+                ItemStack held = player.getInventory().getItem(from);
+                if (JobTools.fits(k, slot, held)) {
+                    give(player, JobTools.put(tile, slot, held.split(1)));
+                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
                 }
             }
             default -> {
@@ -662,6 +684,13 @@ public final class JobService {
         }
         tile.setChanged();
         push(level, player, tile);
+    }
+
+    /** Rend un objet au joueur (au sol si l'inventaire est plein). */
+    public static void give(ServerPlayer player, ItemStack s) {
+        if (!s.isEmpty() && !player.getInventory().add(s)) {
+            player.drop(s, false);
+        }
     }
 
     /** 1.1.0 (lot 15) : presse-papiers des reglages d'un bloc metier, par joueur (non sauve). */

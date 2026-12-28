@@ -4,9 +4,10 @@ import fr.pioneers.core.profile.RpActions;
 import fr.pioneers.core.profile.RpNet;
 import fr.pioneers.society.village.hall.PlayerVillages;
 import fr.pioneers.society.village.hall.VillageAccess;
-import fr.pioneers.society.village.job.JobKind;
 import fr.pioneers.society.village.job.JobTile;
+import fr.pioneers.society.village.job.JobTools;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -38,10 +39,9 @@ public final class HabitantOrders {
 
     /** Le joueur gere-t-il le village de cet habitant ? */
     public static boolean manages(ServerLevel level, ServerPlayer player, HabitantEntity h) {
-        if (h.data().village == null) {
-            return false;
-        }
-        PlayerVillages.Village v = PlayerVillages.get(level.getServer()).of(h.data().village);
+        //lot 20 : embauche avant le prochain releve du village : celui de son bloc metier
+        PlayerVillages all = PlayerVillages.get(level.getServer());
+        PlayerVillages.Village v = h.data().village != null ? all.of(h.data().village) : h.data().job != null ? all.at(level, h.data().job) : null;
         return v != null && VillageAccess.manage(level.getServer(), player.getUUID(), v);
     }
 
@@ -78,13 +78,18 @@ public final class HabitantOrders {
             h.playSound(SoundEvents.GENERIC_EAT, 0.8F, 1F);
             key = "habitant.pioneers.gift.eat";
         } else {
-            JobTile t = h.data().job != null && level.isLoaded(h.data().job) && level.getBlockEntity(h.data().job) instanceof JobTile jt ? jt : null;
-            JobKind k = t == null ? null : t.kind();
-            if (t != null && k != null && k.tool.test(one) && !t.hasTool()) {
-                t.tool.setStackInSlot(0, one);
-                t.setChanged();
-                key = "habitant.pioneers.gift.tool";
-            } else if (t != null && t.hasStorage(level) && t.store(level, one.copy()).isEmpty()) {
+            JobTile t = job(level, h);
+            int slot = t == null ? -1 : JobTools.slotFor(level, t, one);
+            if (t == null) {
+                return "habitant.pioneers.gift.no_job";
+            } else if (slot >= 0 && !ItemStack.isSameItemSameTags(t.tool.getStackInSlot(slot), one)) {
+                //lot 20 : il prend l'outil donne ; celui qu'il avait revient au joueur
+                boolean swap = !t.tool.getStackInSlot(slot).isEmpty();
+                fr.pioneers.society.village.job.JobService.give(player, JobTools.put(t, slot, one));
+                h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, one.copy());
+                h.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0F);
+                key = swap ? "habitant.pioneers.gift.tool_swap" : "habitant.pioneers.gift.tool";
+            } else if (t.hasStorage(level) && t.store(level, one.copy()).isEmpty()) {
                 t.setChanged();
                 key = "habitant.pioneers.gift.stored";
             } else {
@@ -95,6 +100,20 @@ public final class HabitantOrders {
         h.data().giftDay = today;
         h.voice("yes", 1F);
         return key;
+    }
+
+    /** Bloc metier (charge) de cet habitant, ou null. */
+    @Nullable
+    static JobTile job(ServerLevel level, HabitantEntity h) {
+        BlockPos p = h.data().job;
+        return p != null && level.isLoaded(p) && level.getBlockEntity(p) instanceof JobTile t && t.kind() != null ? t : null;
+    }
+
+    /** 1.1.0 (lot 20) : l'objet tenu est-il l'outil qui MANQUE a son metier (un simple clic droit le lui donne) ? */
+    public static boolean wantsTool(ServerLevel level, HabitantEntity h, ItemStack held) {
+        JobTile t = held.isEmpty() ? null : job(level, h);
+        int slot = t == null ? -1 : JobTools.slotFor(level, t, held);
+        return slot >= 0 && t.tool.getStackInSlot(slot).isEmpty();
     }
 
     // ------------------------------------------------------------------ ordres

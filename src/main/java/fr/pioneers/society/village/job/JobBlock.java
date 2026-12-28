@@ -106,10 +106,10 @@ public class JobBlock extends HorizontalDirectionalBlock implements EntityBlock 
             }
             //1.1.0 (lot 10) : clic droit avec l'outil du metier : il va dans la case Outil (vide), sans ouvrir l'ecran
             ItemStack held = player.getItemInHand(hand);
-            if (!held.isEmpty() && !t.hasTool() && t.tool.isItemValid(0, held)) {
-                t.tool.setStackInSlot(0, held.split(1));
-                t.setChanged();
-                sp.displayClientMessage(Component.translatable("job.pioneers.msg.tool_set", t.tool.getStackInSlot(0).getHoverName()), true);
+            int slot = held.isEmpty() ? -1 : JobTools.slotFor(sl, t, held);
+            if (slot >= 0 && t.tool.getStackInSlot(slot).isEmpty()) {
+                JobTools.put(t, slot, held.split(1));
+                sp.displayClientMessage(Component.translatable("job.pioneers.msg.tool_set", t.tool.getStackInSlot(slot).getHoverName()), true);
                 level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
                 return InteractionResult.CONSUME;
             }

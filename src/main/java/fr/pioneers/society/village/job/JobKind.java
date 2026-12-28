@@ -17,11 +17,11 @@ import net.minecraft.world.item.Items;
  * acceptees, outil de la case Outil et produits que le joueur coche (avec leur « garder N »).
  */
 public enum JobKind {
-    LUMBER_CAMP(HabitantRole.LUMBERJACK, Set.of(ParcelType.GROVE), s -> s.is(ItemTags.AXES), List.of(
+    LUMBER_CAMP(HabitantRole.LUMBERJACK, Set.of(ParcelType.GROVE), s -> s.is(ItemTags.AXES) || s.getItem() instanceof net.minecraft.world.item.AxeItem, List.of(
           new Product("logs", s -> s.is(ItemTags.LOGS)), new Product("saplings", s -> s.is(ItemTags.SAPLINGS)))),
     //1.1.0 (lot 10) : les cultures sont celles de ses Champs (ecran du Champ, produits « crop:<graine> » : FarmActivity.crops) ;
     //lot 12 : les Enclos ont leur propre bloc metier (ANIMAL_PEN)
-    FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD), s -> s.is(ItemTags.HOES), List.of()),
+    FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD), s -> s.is(ItemTags.HOES) || s.getItem() instanceof net.minecraft.world.item.HoeItem, List.of()),
     //1.1.0 (lot 17) : les cannes du mod (bambou, bronze, acier) : la canne vanilla est remplacee des qu'un joueur la prend
     FISHING_HUT(HabitantRole.FISHER, Set.of(ParcelType.FISHERY), s -> s.is(Items.FISHING_ROD) || s.getItem() instanceof fr.pioneers.farm.fish.PiRodItem, List.of(
           new Product("fish", s -> s.is(ItemTags.FISHES)))),
@@ -62,26 +62,8 @@ public enum JobKind {
           new Product("escape", s -> false))),
     //1.1.0 (lot 16) : le Chantier et son Batisseur : il mene le plan de travaux confie au bloc (BuildSite) ; outil de demolition : une
     //pioche, une pelle ou une hache ; aucune parcelle de travail (le plan est sa zone)
-    CONSTRUCTION_SITE(HabitantRole.BUILDER, Set.of(), s -> s.is(ItemTags.PICKAXES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.AXES), List.of());
-
-    /** Outils des etablis (case Outil d'un artisan) : classe a part (un enum ne lit pas ses champs statiques dans ses constructeurs). */
-    static final class BenchTools {
-        static final List<net.minecraft.tags.TagKey<Item>> ALL = List.of(tools("saws"), tools("hammers"), tools("knives"), tools("mortars"),
-              tools("files"));
-
-        static net.minecraft.tags.TagKey<Item> tools(String n) {
-            return ItemTags.create(new net.minecraft.resources.ResourceLocation("pioneers", "tools/" + n));
-        }
-
-        static boolean test(ItemStack s) {
-            for (net.minecraft.tags.TagKey<Item> t : ALL) {
-                if (s.is(t)) {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
+    CONSTRUCTION_SITE(HabitantRole.BUILDER, Set.of(), s -> s.is(ItemTags.PICKAXES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.AXES)
+                                                                    || s.getItem() instanceof net.minecraft.world.item.AxeItem, List.of());
 
     public final HabitantRole role;
     public final Set<ParcelType> works;
@@ -110,7 +92,7 @@ public enum JobKind {
         this.role = role;
         this.energy = energy;
         this.works = Set.of();
-        this.tool = BenchTools::test;
+        this.tool = JobTools::any;
         this.products = List.of();
         this.bench = bench;
     }

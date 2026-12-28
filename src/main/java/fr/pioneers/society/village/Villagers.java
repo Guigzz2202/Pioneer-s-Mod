@@ -270,8 +270,10 @@ public final class Villagers {
         event.setCancellationResult(InteractionResult.SUCCESS);
         ServerLevel level = player.serverLevel();
         //1.1.0 (lot 15) : Maj + clic droit, objet en main : il est donne a l'habitant d'un village que le joueur gere
-        if (player.isShiftKeyDown() && !event.getItemStack().isEmpty() && v instanceof fr.pioneers.society.habitant.HabitantEntity h
-            && fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h)) {
+        //lot 20 : l'outil qui manque a son metier se donne d'un simple clic droit
+        if (!event.getItemStack().isEmpty() && v instanceof fr.pioneers.society.habitant.HabitantEntity h
+            && fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h)
+            && (player.isShiftKeyDown() || fr.pioneers.society.habitant.HabitantOrders.wantsTool(level, h, event.getItemStack()))) {
             String msg = fr.pioneers.society.habitant.HabitantOrders.give(level, player, h, event.getItemStack());
             if (msg != null) {
                 player.displayClientMessage(Component.translatable(msg, h.getName()), true);
@@ -353,6 +355,10 @@ public final class Villagers {
             }
             //1.1.0 (lot 15) : ordres, nom : le joueur gere-t-il son village ? ordre en cours
             ht.putBoolean("manage", fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h));
+            if (ht.getBoolean("manage") && h.data().job != null) {
+                //lot 20 : « Poste et outils » ouvre l'ecran de son bloc metier
+                ht.put("jobPos", net.minecraft.nbt.NbtUtils.writeBlockPos(h.data().job));
+            }
             ht.putString("order", fr.pioneers.society.habitant.HabitantOrders.current(h));
             t.put("habitant", ht);
             //1.1.0 (lot 19) : il repond de vive voix

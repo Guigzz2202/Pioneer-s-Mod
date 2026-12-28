@@ -56,11 +56,12 @@ public class JobTile extends BlockEntity {
     public String status = "";
     /** 1.1.0 (lot 10) : journal et production (ecran du bloc, statistiques du village). */
     public final JobRecords records = new JobRecords();
-    public final ItemStackHandler tool = new ItemStackHandler(1) {
+    /** Cases Outil (lot 20) : rang 0 pour une recolte, une par famille pour un artisan ({@link JobTools}). */
+    public final ItemStackHandler tool = new ItemStackHandler(JobTools.FAMILIES.size()) {
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             JobKind k = kind();
-            return k != null && k.tool.test(stack);
+            return k != null && JobTools.fits(k, slot, stack);
         }
 
         @Override
@@ -385,19 +386,34 @@ public class JobTile extends BlockEntity {
     // ------------------------------------------------------------------ outil
 
     public boolean hasTool() {
-        return !tool.getStackInSlot(0).isEmpty();
+        return !shownTool().isEmpty();
+    }
+
+    /** 1.1.0 (lot 20) : l'outil montre dans la main de l'ouvrier : le premier pose. */
+    public ItemStack shownTool() {
+        for (int i = 0; i < tool.getSlots(); i++) {
+            if (!tool.getStackInSlot(i).isEmpty()) {
+                return tool.getStackInSlot(i);
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /** Use l'outil d'un geste (le niveau epargne une part des gestes) ; faux s'il n'y a pas d'outil. */
     public boolean wear(ServerLevel level, RandomSource r) {
-        ItemStack t = tool.getStackInSlot(0);
+        return wear(level, r, 0);
+    }
+
+    /** 1.1.0 (lot 20) : use l'outil de cette case. */
+    public boolean wear(ServerLevel level, RandomSource r, int slot) {
+        ItemStack t = tool.getStackInSlot(slot);
         if (t.isEmpty()) {
             return false;
         }
         if (t.isDamageableItem() && r.nextInt(100) >= JobLevels.wearSaved(level())) {
             if (t.hurt(1, r, null)) {
                 records.add(level, "tool_broke", t.getHoverName());
-                tool.setStackInSlot(0, ItemStack.EMPTY);
+                tool.setStackInSlot(slot, ItemStack.EMPTY);
             } else {
                 setChanged();
             }
@@ -552,7 +568,23 @@ public class JobTile extends BlockEntity {
             }
         }
         if (tag.contains("tool")) {
-            tool.deserializeNBT(tag.getCompound("tool"));
+            //1.1.0 (lot 20) : un bloc d'avant n'avait qu'une case ; l'outil d'un artisan va a celle de sa famille
+            ItemStackHandler old = new ItemStackHandler();
+            old.deserializeNBT(tag.getCompound("tool"));
+            JobKind k = kind();
+            for (int i = 0; i < tool.getSlots(); i++) {
+                tool.setStackInSlot(i, ItemStack.EMPTY);
+            }
+            for (int i = 0; i < old.getSlots(); i++) {
+                ItemStack s = old.getStackInSlot(i);
+                for (int n = 0; n < tool.getSlots() && !s.isEmpty(); n++) {
+                    int to = (i + n) % tool.getSlots();
+                    if (k == null || k.bench == null || JobTools.fits(k, to, s)) {
+                        tool.setStackInSlot(to, s);
+                        break;
+                    }
+                }
+            }
         }
         status = tag.getString("status");
         records.load(tag.getCompound("records"));

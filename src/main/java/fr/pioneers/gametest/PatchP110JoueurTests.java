@@ -59,8 +59,11 @@ public final class PatchP110JoueurTests {
         Gt.equal(today, w.data().giftDay, "jour du cadeau");
         Gt.check(w.mood() >= Math.min(10, before), "humeur au moins egale (+1 le jour du cadeau)");
         ItemStack pick = new ItemStack(Items.IRON_PICKAXE);
-        Gt.equal("habitant.pioneers.gift.stored", HabitantOrders.give(h.getLevel(), p, w, pick), "case Outil pleine : au coffre");
-        Gt.equal(1, m.count(s -> s.is(Items.IRON_PICKAXE)), "la pioche est au coffre");
+        Gt.equal("habitant.pioneers.gift.tool_swap", HabitantOrders.give(h.getLevel(), p, w, pick), "il prend la meilleure pioche");
+        Gt.check(m.tile.tool.getStackInSlot(0).is(Items.IRON_PICKAXE), "la pioche donnee est dans la case Outil");
+        Gt.equal(1, p.getInventory().countItem(Items.STONE_PICKAXE), "l'ancienne revient au joueur");
+        Gt.equal("habitant.pioneers.gift.stored", HabitantOrders.give(h.getLevel(), p, w, new ItemStack(Items.STICK)), "le reste : au coffre");
+        Gt.equal(1, m.count(s -> s.is(Items.STICK)), "le baton est au coffre");
         FakePlayer stranger = FakePlayerFactory.get(h.getLevel(), new GameProfile(java.util.UUID.randomUUID(), "gt_passant"));
         Gt.check(HabitantOrders.give(h.getLevel(), stranger, w, new ItemStack(Items.BREAD)) == null, "un passant ne donne rien");
         m.clean();

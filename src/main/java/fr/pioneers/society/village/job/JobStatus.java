@@ -43,16 +43,33 @@ public final class JobStatus {
         out.add(new Check("workers", n == 0 ? BAD : OK, Component.translatable("job.pioneers.check.workers", n, max),
               n == 0 ? Component.translatable("job.pioneers.hint.workers") : null, ItemStack.EMPTY));
         if (usesTool(k)) {
-            ItemStack tool = t.tool.getStackInSlot(0);
-            if (!tool.isEmpty()) {
+            ItemStack tool = t.shownTool();
+            List<Integer> miss = JobTools.missing(level, t);
+            if (k.bench != null) {
+                //1.1.0 (lot 20) : un artisan a une case par sorte d'outil ; seules celles de ses recettes cochees comptent
+                if (miss.isEmpty()) {
+                    out.add(new Check("tool", OK, Component.translatable(t.hasTool() ? "job.pioneers.check.tools" : "job.pioneers.check.tools_none_needed"),
+                          null, ItemStack.EMPTY));
+                } else {
+                    boolean stored = true;
+                    net.minecraft.network.chat.MutableComponent names = Component.empty();
+                    for (int slot : miss) {
+                        stored &= t.count(level, s -> JobTools.fits(k, slot, s)) > 0;
+                        names.append(names.getSiblings().isEmpty() ? "" : ", ").append(Component.translatable("job.pioneers.family."
+                                                                                                               + JobTools.FAMILIES.get(slot).id()));
+                    }
+                    out.add(new Check("tool", stored ? WARN : BAD, stored ? Component.translatable("job.pioneers.check.tool_spare")
+                                                                          : Component.translatable("job.pioneers.check.tools_missing", names),
+                          stored ? null : Component.translatable("job.pioneers.hint.tools"), JobTools.example(k, miss.get(0))));
+                }
+            } else if (!tool.isEmpty()) {
                 int pct = tool.isDamageableItem() ? Math.round(100F * (tool.getMaxDamage() - tool.getDamageValue()) / tool.getMaxDamage()) : 100;
                 out.add(new Check("tool", OK, Component.translatable("job.pioneers.check.tool", tool.getHoverName(), pct + " %"), null, tool.copy()));
             } else if (t.count(level, k.tool) > 0) {
                 out.add(new Check("tool", WARN, Component.translatable("job.pioneers.check.tool_spare"), null, ItemStack.EMPTY));
             } else {
                 ItemStack want = want(k);
-                Component hint = want.isEmpty() ? Component.translatable("job.pioneers.hint.tool_bench")
-                                                : Component.translatable("job.pioneers.hint.tool", want.getHoverName());
+                Component hint = Component.translatable("job.pioneers.hint.tool", want.getHoverName());
                 out.add(new Check("tool", BAD, Component.translatable("job.pioneers.check.tool_none"), hint, want));
             }
         }
@@ -171,7 +188,7 @@ public final class JobStatus {
     }
 
     static boolean usesTool(JobKind k) {
-        return k.spareTool() != null || k.bench != null;
+        return k.spareTool() != null || k.bench != null && k != JobKind.MILL;
     }
 
     /** Outil a montrer quand il manque (celui de rechange du metier). */
@@ -243,7 +260,10 @@ public final class JobStatus {
             return ItemStack.EMPTY;
         }
         return switch (status) {
-            case "no_tool", "wrong_tool" -> want(k);
+            case "no_tool", "wrong_tool" -> {
+                List<Integer> miss = JobTools.missing(level, t);
+                yield miss.isEmpty() ? want(k) : JobTools.example(k, miss.get(0));
+            }
             case "no_storage", "storage_full" -> new ItemStack(Items.CHEST);
             case "invalid_parcel" -> new ItemStack(HallBlocks.SURVEYOR_CORD.get());
             case "no_work_parcel" -> marker(k);

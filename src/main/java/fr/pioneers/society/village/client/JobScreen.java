@@ -3,7 +3,9 @@ package fr.pioneers.society.village.client;
 import fr.pioneers.client.gui.GuiDraw;
 import fr.pioneers.core.profile.RpActions;
 import fr.pioneers.core.profile.RpNet;
+import fr.pioneers.society.village.job.JobKind;
 import fr.pioneers.society.village.job.JobLevels;
+import fr.pioneers.society.village.job.JobTools;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -64,6 +66,8 @@ public class JobScreen extends VillageScreen {
                 s.tab = Math.max(0, java.util.Arrays.asList(TABS).indexOf(openTab));
                 openTab = null;
             }
+            s.picking = openPick;
+            openPick = -1;
             mc.setScreen(s);
         }
     }
@@ -108,7 +112,9 @@ public class JobScreen extends VillageScreen {
     }
 
     @Override
-    protected void drawContents(GuiGraphics g, int mx, int my, float pt) {
+    protected void drawContents(GuiGraphics g, int rx, int ry, float pt) {
+        //lot 20 : le choix de l'outil est par-dessus : rien ne reagit dessous
+        int mx = picking >= 0 ? -1000 : rx, my = picking >= 0 ? -1000 : ry;
         header(g, mx, my);
         int tw = (panelWidth - 16 - 5 * 3) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
@@ -132,6 +138,7 @@ public class JobScreen extends VillageScreen {
             default -> level(g, x, y0, w, mx, my);
         }
         endClip(g);
+        picker(g, rx, ry);
     }
 
     // ------------------------------------------------------------------ en-tete et « Ce qu'il faut »
@@ -145,25 +152,132 @@ public class JobScreen extends VillageScreen {
         GuiDraw.text(g, font, to < 0 ? Component.translatable("job.pioneers.ui.mastery") : Component.literal(xp + " / " + to), left + 120, y,
               0.62F, D_DIM, 50);
         tooltip(mx, my, left + 8, y - 2, 112, 10, Component.translatable("job.pioneers.ui.speed", view.getInt("speed") + " %"));
-        pill(g, left + 172, top + 17, panelWidth - 172 - 34, 15, json(view.getString("phrase")), view.getInt("phraseState"));
-        if (view.getBoolean("usesTool")) {
-            int sx = left + panelWidth - 25, sy = top + 16;
-            darkSlot(g, sx, sy);
-            ItemStack tool = view.contains("tool") ? ItemStack.of(view.getCompound("tool")) : ItemStack.EMPTY;
-            if (!tool.isEmpty()) {
-                g.renderItem(tool, sx, sy);
-                g.renderItemDecorations(font, tool, sx, sy);
-                if (over(mx, my, sx, sy, 16, 16)) {
-                    List<Component> tip = new ArrayList<>(getTooltipFromItem(minecraft, tool));
-                    tip.add(Component.translatable("job.pioneers.ui.tool_take").withStyle(ChatFormatting.GRAY));
-                    tooltip(tip);
-                }
-                click(sx, sy, 16, 16, () -> send("tool_take"));
+        pill(g, left + 172, top + 17, panelWidth - 172 - 8, 15, json(view.getString("phrase")), view.getInt("phraseState"));
+    }
+
+    /** 1.1.0 (lot 20) : case Outil dont le choix est ouvert (-1 : aucune). */
+    private int picking = -1;
+    /** Galerie des ecrans : case dont le choix s'ouvre avec l'ecran. */
+    public static int openPick = -1;
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && picking >= 0) {
+            picking = -1;
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    /**
+     * 1.1.0 (lot 20, Guillaume : « on ne peut pas donner l'outil au villageois ») : les cases Outil, sous leur ligne. Vide : l'outil attendu en
+     * fantome ; clic : les outils de l'inventaire qui y vont ; clic droit : reprendre l'outil.
+     */
+    private int tools(GuiGraphics g, int x, int y, int mx, int my) {
+        ListTag ts = view.getList("tools", Tag.TAG_COMPOUND);
+        for (int i = 0; i < ts.size(); i++) {
+            CompoundTag t = ts.getCompound(i);
+            int sx = x + i * 20 + 1, slot = t.getInt("slot");
+            ItemStack tool = t.contains("tool") ? ItemStack.of(t.getCompound("tool")) : ItemStack.EMPTY, want = ItemStack.of(t.getCompound("example"));
+            darkSlot(g, sx, y);
+            g.renderOutline(sx - 1, y - 1, 18, 18, t.getBoolean("missing") ? C_BAD : picking == slot ? 0xFF3FD0A0 : D_LINE);
+            List<Component> tip = new ArrayList<>();
+            if (tool.isEmpty()) {
+                g.renderItem(want, sx, y);
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                g.fill(sx, y, sx + 16, y + 16, 0x80141A20);
+                g.pose().popPose();
+                tip.add(t.getString("family").isEmpty() ? Component.translatable("job.pioneers.ui.tool")
+                                                        : Component.translatable("job.pioneers.family." + t.getString("family")));
+                tip.add(Component.translatable("job.pioneers.ui.tool_empty", want.getHoverName()).withStyle(ChatFormatting.GRAY));
             } else {
-                g.renderOutline(sx - 1, sy - 1, 18, 18, C_BAD);
-                tooltip(mx, my, sx, sy, 16, 16, Component.translatable("job.pioneers.ui.tool_empty"));
+                g.renderItem(tool, sx, y);
+                g.renderItemDecorations(font, tool, sx, y);
+                tip.addAll(getTooltipFromItem(minecraft, tool));
+                tip.add(Component.translatable("job.pioneers.ui.tool_take").withStyle(ChatFormatting.GRAY));
+            }
+            if (picking < 0 && over(mx, my, sx, y, 16, 16)) {
+                tooltip(tip);
+            }
+            boolean full = !tool.isEmpty();
+            clickBoth(sx, y, 16, 16, () -> {
+                if (lastButton == 1) {
+                    if (full) {
+                        CompoundTag o = new CompoundTag();
+                        o.putInt("slot", slot);
+                        send("tool_take", o);
+                    }
+                    return;
+                }
+                List<Integer> from = candidates(slot);
+                if (from.size() == 1 && !full) {
+                    putTool(slot, from.get(0));
+                } else {
+                    picking = slot;
+                }
+            });
+        }
+        return y + 21;
+    }
+
+    /** Cases de l'inventaire du joueur qui tiennent un outil pour cette case (un seul par objet identique). */
+    private List<Integer> candidates(int slot) {
+        List<Integer> out = new ArrayList<>();
+        JobKind k = JobKind.byId(view.getString("kind"));
+        if (k != null && minecraft != null && minecraft.player != null) {
+            for (int i = 0; i < minecraft.player.getInventory().getContainerSize(); i++) {
+                if (JobTools.fits(k, slot, minecraft.player.getInventory().getItem(i))) {
+                    out.add(i);
+                }
             }
         }
+        return out;
+    }
+
+    private void putTool(int slot, int from) {
+        CompoundTag o = new CompoundTag();
+        o.putInt("slot", slot);
+        o.putInt("from", from);
+        send("tool_put", o);
+        picking = -1;
+    }
+
+    /** Choix de l'outil, par-dessus l'ecran : les outils de l'inventaire, ou ce qu'il faudrait. */
+    private void picker(GuiGraphics g, int mx, int my) {
+        if (picking < 0) {
+            return;
+        }
+        List<Integer> from = candidates(picking);
+        int cols = 7, rows = Math.max(1, (from.size() + cols - 1) / cols), w = cols * 20 + 14, h = 22 + rows * 20 + (from.isEmpty() ? 14 : 0);
+        int x = left + 12, y = top + 74;
+        clickBoth(0, 0, width, height, () -> picking = -1);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        darkPanel(g, x, y, w, h);
+        clickBoth(x, y, w, h, () -> {
+        });
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.tool_pick"), x + 7, y + 6, 0.75F, D_TEXT, w - 14);
+        if (from.isEmpty()) {
+            wrapped(g, Component.translatable("job.pioneers.ui.tool_pick_none"), x + 7, y + 19, 0.65F, D_DIM, w - 14, 3);
+        }
+        int slot = picking;
+        for (int i = 0; i < from.size() && i < 35; i++) {
+            int n = from.get(i), sx = x + 8 + i % cols * 20, sy = y + 19 + i / cols * 20;
+            ItemStack s = minecraft.player.getInventory().getItem(n);
+            boolean on = over(mx, my, sx, sy, 16, 16);
+            darkSlot(g, sx, sy);
+            g.renderOutline(sx - 1, sy - 1, 18, 18, on ? 0xFF3FD0A0 : D_LINE);
+            g.renderItem(s, sx, sy);
+            g.renderItemDecorations(font, s, sx, sy);
+            if (on) {
+                List<Component> tip = new ArrayList<>(getTooltipFromItem(minecraft, s));
+                tip.add(Component.translatable("job.pioneers.ui.tool_put").withStyle(ChatFormatting.GRAY));
+                tooltip(tip);
+            }
+            click(sx, sy, 16, 16, () -> putTool(slot, n));
+        }
+        g.pose().popPose();
     }
 
     private void checks(GuiGraphics g, int x, int y, int w, int mx, int my) {
@@ -174,6 +288,10 @@ public class JobScreen extends VillageScreen {
             int state = c.getByte("state");
             ItemStack icon = stack(c.getString("icon"));
             int y1 = check(g, x, y, w, state, json(c.getString("label")), c.contains("hint") ? json(c.getString("hint")) : null, mx, my);
+            if ("tool".equals(c.getString("id"))) {
+                y = tools(g, x + 10, y1 + 1, mx, my);
+                continue;
+            }
             if (!icon.isEmpty() && state != OK && state != INFO) {
                 item(g, icon, x + w - 11, y, 0.6F);
             }

@@ -122,7 +122,8 @@ public final class PatchP110MetiersTests {
             chest = new BlockPos(x1, 2, z1);
             h.setBlock(chest, Blocks.CHEST.defaultBlockState());
             tile = (JobTile) level.getBlockEntity(h.absolutePos(jp));
-            tile.tool.setStackInSlot(0, tool);
+            //lot 20 : un artisan a une case par sorte d'outil
+            tile.tool.setStackInSlot(Math.max(0, fr.pioneers.society.village.job.JobTools.slotFor(level, tile, tool)), tool);
         }
 
         void zone(String zone, int x, int z) {
@@ -398,7 +399,10 @@ public final class PatchP110MetiersTests {
             c.setItem(slot++, in.ingredient().getItems()[0].copyWithCount(Math.min(64, in.count() * 2)));
         }
         if (!r.tools().isEmpty() && r.tools().get(0).getItems().length > 0) {
-            m.tile.tool.setStackInSlot(0, r.tools().get(0).getItems()[0].copy());
+            for (net.minecraft.world.item.crafting.Ingredient i : r.tools()) {
+                ItemStack tool = i.getItems()[0].copy();
+                m.tile.tool.setStackInSlot(fr.pioneers.society.village.job.JobTools.slotFor(m.level, m.tile, tool), tool);
+            }
         }
         m.tile.product(r.getId().toString())[0] = 1;
         m.spawn(5, 5);
