@@ -9,8 +9,9 @@ import net.minecraftforge.registries.RegistryObject;
 
 /**
  * 1.1.0 (lot 19, Guillaume : « ameliorer les sons des villageois ») : les VOIX des habitants, a la place du villageois vanilla. Trois voix
- * d'homme, trois de femme, chacune avec ses repliques dans la langue inventee du village ({@code T:village/voices_make.py}, sons et
- * sous-titres : {@code T:village/voices.py}). Un habitant garde la meme voix toute sa vie ({@link HabitantLook#voice}).
+ * d'homme, trois de femme, chacune avec ses bruits : fredonnements, marmonnements, soupirs, « mm-hm »
+ * (lot 20 : ni parole ni enregistrement, un conduit vocal calcule par {@code T:village/voices_make.py} ; pose et sous-titres :
+ * {@code T:village/voices.py}). Un habitant garde la meme voix toute sa vie ({@link HabitantLook#voice}).
  */
 public final class HabitantVoices {
 
