@@ -151,6 +151,17 @@ public final class VillageMapService {
                         problems.add(problem(tile.workers.isEmpty() ? JobStatus.WARN : JobStatus.BAD,
                               Component.translatable("block.pioneers." + k.id()).append(" : ").append(ph), "job", -1, jb));
                     }
+                    //1.1.0 (lot 13) : un manque que personne au village ne fait (a apporter par le joueur)
+                    if (!tile.workers.isEmpty()) {
+                        for (fr.pioneers.society.village.job.Supply.Need n : fr.pioneers.society.village.job.Supply.needs(level, tile)) {
+                            if (n.where() == fr.pioneers.society.village.job.Supply.Where.PLAYER) {
+                                problems.add(problem(JobStatus.WARN, Component.translatable("village.pioneers.problem.supply", n.missing(),
+                                      new net.minecraft.world.item.ItemStack(n.item()).getHoverName(), Component.translatable("block.pioneers." + k.id())),
+                                      "job", -1, jb));
+                                break;
+                            }
+                        }
+                    }
                 }
             }
             ps.add(c);

@@ -103,6 +103,13 @@ public class JobTile extends BlockEntity {
     /** 1.1.0 (lot 4) : fond du puits de la Mine (hauteur absolue). */
     public int depth = MineActivity.DEFAULT_DEPTH;
     public final Map<BlockPos, Long> skip = new HashMap<>();
+    /**
+     * 1.1.0 (lot 13) : reglages du bloc metier : {@code ore} (minerai vise par la Mine, identifiant d'objet), {@code no_answer} (un artisan
+     * ne repond pas aux demandes du village), {@code no_fetch} (l'ouvrier bloque ne va pas chercher ce qui manque).
+     */
+    public final CompoundTag settings = new CompoundTag();
+    /** 1.1.0 (lot 13) : commandes « faire N » d'un artisan : recette -> fabrications qui restent a faire. */
+    public final Map<String, Integer> make = new LinkedHashMap<>();
 
     public JobTile(BlockPos pos, BlockState state) {
         super(JobBlocks.JOB_TILE.get(), pos, state);
@@ -442,6 +449,14 @@ public class JobTile extends BlockEntity {
             }
             tag.put("orders", os);
         }
+        if (!settings.isEmpty()) {
+            tag.put("settings", settings.copy());
+        }
+        if (!make.isEmpty()) {
+            CompoundTag m = new CompoundTag();
+            make.forEach(m::putInt);
+            tag.put("make", m);
+        }
         //1.1.0 (lot 4) : la Mine garde sa position de creusement (une seule position sauvee)
         if (kind() == JobKind.MINE) {
             tag.putInt("cursor", cursor);
@@ -494,6 +509,23 @@ public class JobTile extends BlockEntity {
                 Order o = new Order(it, c.getInt("count"), c.getUUID("player"));
                 o.requested = c.getBoolean("requested");
                 orders.add(o);
+            }
+        }
+        for (String k : settings.getAllKeys().toArray(new String[0])) {
+            settings.remove(k);
+        }
+        CompoundTag st = tag.getCompound("settings");
+        for (String k : st.getAllKeys()) {
+            Tag v = st.get(k);
+            if (v != null) {
+                settings.put(k, v.copy());
+            }
+        }
+        make.clear();
+        CompoundTag mk = tag.getCompound("make");
+        for (String k : mk.getAllKeys()) {
+            if (mk.getInt(k) > 0) {
+                make.put(k, mk.getInt(k));
             }
         }
         if (tag.contains("depth")) {

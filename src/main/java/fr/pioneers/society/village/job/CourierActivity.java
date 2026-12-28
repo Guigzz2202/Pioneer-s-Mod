@@ -21,6 +21,10 @@ import net.minecraftforge.items.ItemHandlerHelper;
  * interface de sortie ce qu'un bloc metier demande (ou une commande, qui part en colis postal a la boite aux lettres du joueur) ; RAMASSER
  * les produits coches d'un bloc metier dont le stockage est rempli a plus de moitie (ou toutes les 2 heures), jamais ses entrees ni son
  * outil. Sa charge est son inventaire de villageois (4 piles, 8 au niveau 4).
+ * <p>
+ * 1.1.0 (lot 13) : les blocs metier BLOQUES sont servis d'abord ; un manque que l'Entrepot ne tient pas est pris directement chez le bloc
+ * metier qui en a de trop (sans passer par l'Entrepot) ; ses produits ({@link Supply#outputs}) comprennent les recoltes des Champs et tout ce
+ * que le bloc a produit cette semaine (oeufs, laine, lait de l'Enclos...).
  */
 public final class CourierActivity implements Activity {
 
@@ -118,6 +122,25 @@ public final class CourierActivity implements Activity {
         if (out != null) {
             return new Task(out.getBlockPos(), GESTURE, CourierActivity::take);
         }
+        //2 bis. (lot 13) un manque que l'Entrepot ne tient pas : chez le bloc metier qui en a de trop, pour celui qui en manque
+        if (!demands.isEmpty()) {
+            List<JobTile> jobs = Supply.jobs(c.level, c.h.data().village);
+            Map<JobTile, Map<Item, Integer>> cache = new java.util.HashMap<>();
+            for (JobTile need : urgentFirst(jobs)) {
+                if (need == c.tile) {
+                    continue;
+                }
+                for (Item it : VillageWarehouse.deficits(c.level, need).keySet()) {
+                    if (!demands.containsKey(it)) {
+                        continue;
+                    }
+                    JobTile src = Supply.supplier(c.level, jobs, need, it, cache, c.now());
+                    if (src != null && !c.tile.skipped(src.getBlockPos(), c.now())) {
+                        return new Task(src.getBlockPos(), GESTURE, CourierActivity::transfer);
+                    }
+                }
+            }
+        }
         //3. ramasser les produits d'un bloc metier (plein a plus de moitie, ou tournee de 2 heures)
         JobTile best = null;
         double bd = Double.MAX_VALUE;
@@ -162,28 +185,9 @@ public final class CourierActivity implements Activity {
         return t.handlers(c.level);
     }
 
-    /** Ce que le Coursier ramasse chez un bloc metier : ses produits coches (recoltes, ou resultats des recettes cochees d'un artisan). */
+    /** Ce que le Coursier ramasse chez un bloc metier : ses produits ({@link Supply#outputs}, lot 13). */
     static List<java.util.function.Predicate<ItemStack>> outputs(Ctx c, JobTile t) {
-        List<java.util.function.Predicate<ItemStack>> out = new ArrayList<>();
-        JobKind k = t.kind();
-        if (k == null) {
-            return out;
-        }
-        if (k.bench != null) {
-            for (fr.pioneers.tech.bronze.bench.BenchRecipe r : CraftActivity.recipes(c.level, k)) {
-                if (t.on(r.getId().toString())) {
-                    ItemStack res = r.result();
-                    out.add(s -> ItemStack.isSameItemSameTags(s, res));
-                }
-            }
-            return out;
-        }
-        for (JobKind.Product p : k.products) {
-            if (t.on(p.id) && !"herd".equals(p.id)) {
-                out.add(p.match);
-            }
-        }
-        return out;
+        return List.of(Supply.outputs(c.level, t));
     }
 
     /** Nombre d'objets que le Coursier peut ramasser chez ce bloc metier (produits coches, hors ses demandes). */
@@ -194,6 +198,68 @@ public final class CourierActivity implements Activity {
             n += t.count(c.level, s -> m.test(s) && !keep.containsKey(s.getItem()));
         }
         return n;
+    }
+
+    /** 1.1.0 (lot 13) : un bloc metier bloque (il attend quelque chose : graine, entree, outil...) passe avant les autres. */
+    static boolean urgent(JobTile t) {
+        return switch (t.status) {
+            case "", "enough", "nothing", "waiting_stock", "fetching", "storage_full" -> false;
+            default -> !t.workers.isEmpty();
+        };
+    }
+
+    static List<JobTile> urgentFirst(List<JobTile> jobs) {
+        List<JobTile> out = new ArrayList<>(jobs.size());
+        for (JobTile t : jobs) {
+            if (urgent(t)) {
+                out.add(t);
+            }
+        }
+        for (JobTile t : jobs) {
+            if (!urgent(t)) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    /** 1.1.0 (lot 13) : chez un bloc metier qui en a de trop : ce qui manque aux autres (les bloques d'abord), dans la limite de sa charge. */
+    static void transfer(Ctx c) {
+        if (!(c.level.getBlockEntity(c.target) instanceof JobTile src) || src.kind() == null) {
+            return;
+        }
+        List<JobTile.Carry> carry = carry(c);
+        List<JobTile> jobs = Supply.jobs(c.level, c.h.data().village);
+        Map<JobTile, Map<Item, Integer>> cache = new java.util.HashMap<>();
+        boolean got = false;
+        for (JobTile need : urgentFirst(jobs)) {
+            if (need == src || need == c.tile || carry.size() >= load(c)) {
+                continue;
+            }
+            for (Map.Entry<Item, Integer> e : VillageWarehouse.deficits(c.level, need).entrySet()) {
+                if (carry.size() >= load(c)) {
+                    break;
+                }
+                Item it = e.getKey();
+                int want = Math.min(e.getValue() - Supply.carriedTo(c.tile, need.getBlockPos(), it), Supply.surplus(c.level, src, it, cache));
+                if (want <= 0) {
+                    continue;
+                }
+                ItemStack s = src.take(c.level, x -> x.is(it) && !x.isDamaged(), Math.min(want, it.getMaxStackSize()));
+                if (!s.isEmpty()) {
+                    carry.add(new JobTile.Carry(s, need.getBlockPos().immutable(), null));
+                    cache.remove(src);
+                    got = true;
+                }
+            }
+        }
+        if (got) {
+            src.setChanged();
+            c.tile.addXp(1);
+            Supply.invalidate();
+        } else {
+            c.tile.skip.put(c.target.immutable(), c.now() + 600);
+        }
     }
 
     static void pickup(Ctx c) {
@@ -239,9 +305,10 @@ public final class CourierActivity implements Activity {
                 }
             }
         }
-        for (Parcel p : ParcelData.get(c.level).of(c.h.data().village)) {
-            BlockPos jb = p.jobBlock();
-            if (carry.size() >= load(c) || jb == null || !c.level.isLoaded(jb) || !(c.level.getBlockEntity(jb) instanceof JobTile t) || t == c.tile) {
+        //1.1.0 (lot 13) : les blocs metier bloques d'abord
+        for (JobTile t : urgentFirst(Supply.jobs(c.level, c.h.data().village))) {
+            BlockPos jb = t.getBlockPos();
+            if (carry.size() >= load(c) || t == c.tile || t.kind() == JobKind.VILLAGE_WAREHOUSE) {
                 continue;
             }
             for (Map.Entry<Item, Integer> e : VillageWarehouse.deficits(c.level, t).entrySet()) {

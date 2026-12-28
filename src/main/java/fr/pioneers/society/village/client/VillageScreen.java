@@ -28,8 +28,17 @@ public abstract class VillageScreen extends RoboticsScreen {
     private static net.minecraft.client.gui.screens.Screen pendingBack;
     private static long pendingUntil;
 
+    /** 1.1.0 (lot 13) : bouton de souris du dernier clic (0 gauche, 1 droit) : un controle pose par {@code clickBoth} lit le clic droit. */
+    protected int lastButton;
+
     protected VillageScreen(Component title, int width, int height) {
         super(title, null, width, height);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        lastButton = button;
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     /** Le prochain ecran du village ouvert dans les 5 s reviendra a {@code s} en se fermant. */

@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -40,7 +41,40 @@ public final class MineActivity implements Activity {
     private MineActivity() {
     }
 
-    record Ore(Item item, int weight) {
+    public record Ore(Item item, int weight) {
+    }
+
+    /** 1.1.0 (lot 13) : poids du minerai vise par le Poste de mine dans la table de sa tranche. */
+    public static final int TARGET_WEIGHT = 3;
+
+    /** 1.1.0 (lot 13) : minerai vise par le Poste de mine (reglage {@code ore}), ou null : tous. */
+    @Nullable
+    public static Item target(JobTile t) {
+        String id = t.settings.getString("ore");
+        ResourceLocation rl = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+        Item i = rl == null ? Items.AIR : BuiltInRegistries.ITEM.get(rl);
+        return i == Items.AIR ? null : i;
+    }
+
+    /**
+     * 1.1.0 (lot 13) : la table de tirage au fond : la tranche de profondeur, le gisement du mod sous la mine (poids 40, jamais de redstone)
+     * et le minerai vise (poids ×3).
+     */
+    public static List<Ore> weighted(ServerLevel level, JobTile tile, Parcel s, int y) {
+        List<Ore> t = table(y, level.getBiome(new BlockPos(s.x0 + 2, y, s.z0 + 2)).is(BiomeTags.IS_MOUNTAIN));
+        Deposits.Deposit dep = Deposits.at(level, s.x0 >> 4, s.z0 >> 4);
+        if (dep != null && dep.type().result() != Items.REDSTONE && dep.type().result() != Items.AIR) {
+            t.add(new Ore(dep.type().result(), 40));
+        }
+        Item target = target(tile);
+        if (target != null) {
+            for (int i = 0; i < t.size(); i++) {
+                if (t.get(i).item() == target) {
+                    t.set(i, new Ore(target, t.get(i).weight() * TARGET_WEIGHT));
+                }
+            }
+        }
+        return t;
     }
 
     /** Table de la tranche de profondeur du fond (specification ; a equilibrer). */
@@ -249,11 +283,7 @@ public final class MineActivity implements Activity {
             c.produce(new ItemStack(deep ? Items.COBBLED_DEEPSLATE : Items.COBBLESTONE));
         }
         if (c.level.random.nextInt(100) < oreChance(c.level()) && c.tile.wants(c.level, c.kind.product("ore"))) {
-            List<Ore> t = table(y, c.level.getBiome(c.target).is(BiomeTags.IS_MOUNTAIN));
-            Deposits.Deposit dep = Deposits.at(c.level, s.x0 >> 4, s.z0 >> 4);
-            if (dep != null && dep.type().result() != Items.REDSTONE && dep.type().result() != Items.AIR) {
-                t.add(new Ore(dep.type().result(), 40));
-            }
+            List<Ore> t = weighted(c.level, c.tile, s, y);
             int total = 0;
             for (Ore o : t) {
                 total += o.weight();

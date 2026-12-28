@@ -40,6 +40,8 @@ final class VillageGallery {
     private static int field = -1, house = -1, groveId = -1;
     @Nullable
     private static BlockPos pen;
+    @Nullable
+    private static BlockPos carpenter, mine;
 
     private VillageGallery() {
     }
@@ -183,6 +185,52 @@ final class VillageGallery {
                 penTile.assign(w);
             }
         }
+        //1.1.0 (lot 13) : un Atelier du charpentier (dalles et cadres coches, commande de planches), des buches au tonneau du bucheron,
+        //une Mine et son Puits (minerai vise : l'or)
+        if (level.getBlockEntity(new BlockPos(lx + 5, base, z + 5)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
+            barrel.setItem(0, new ItemStack(Items.OAK_LOG, 20));
+        }
+        int cx = x + 30;
+        d.add(v.founder, cx, base - 4, z, cx + 5, base + 16, z + 5, base);
+        BlockPos shop = new BlockPos(cx, base, z);
+        level.setBlock(shop, JobBlocks.JOBS.get(JobKind.CARPENTER_WORKSHOP).getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, shop, JobKind.CARPENTER_WORKSHOP.id());
+        BlockPos shopChest = new BlockPos(cx + 5, base, z + 5);
+        level.setBlock(shopChest, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(shopChest) instanceof ChestBlockEntity c) {
+            c.setItem(0, new ItemStack(Items.OAK_PLANKS, 4));
+            c.setItem(1, new ItemStack(Items.STICK, 2));
+            c.setItem(2, new ItemStack(Items.OAK_SLAB, 10));
+        }
+        if (level.getBlockEntity(shop) instanceof JobTile cs) {
+            cs.tool.setStackInSlot(0, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                  new net.minecraft.resources.ResourceLocation("pioneers", "iron_saw"))));
+            int[] slab = cs.product("pioneers:vanilla/oak_slab");
+            slab[0] = 1;
+            slab[1] = 16;
+            int[] frame = cs.product("pioneers:vanilla/item_frame");
+            frame[0] = 1;
+            frame[1] = 4;
+            cs.make.put("pioneers:bronze/bench/planks_oak", 3);
+            cs.xp = 180;
+            carpenter = shop;
+        }
+        int mx = x + 30, mz = z + 10;
+        d.add(v.founder, mx, base - 4, mz, mx + 9, base + 16, mz + 9, base);
+        BlockPos post = new BlockPos(mx, base, mz);
+        level.setBlock(post, JobBlocks.JOBS.get(JobKind.MINE).getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, post, JobKind.MINE.id());
+        level.setBlock(new BlockPos(mx + 9, base, mz + 9), Blocks.CHEST.defaultBlockState(), 3);
+        fr.pioneers.society.village.parcel.ParcelType u = fr.pioneers.society.village.parcel.ParcelType.UNTYPED;
+        d.add(v.founder, mx + 2, base - u.down, mz + 2, mx + 6, base + u.up, mz + 6, base);
+        level.setBlock(new BlockPos(mx + 2, base, mz + 2), JobBlocks.ZONES.get("shaft").getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, new BlockPos(mx + 2, base, mz + 2), "zone:shaft");
+        if (level.getBlockEntity(post) instanceof JobTile mt) {
+            mt.tool.setStackInSlot(0, new ItemStack(Items.IRON_PICKAXE));
+            mt.depth = -24;
+            mt.settings.putString("ore", "minecraft:raw_gold");
+            mine = post;
+        }
         for (int i = 0; i < 2; i++) {
             HabitantEntity idle = HabitantTypes.HABITANT.get().create(level);
             if (idle != null) {
@@ -218,6 +266,18 @@ final class VillageGallery {
                 Parcel q = ParcelData.get(level).get(groveId);
                 if (q != null) {
                     ParcelService.open(p, level, q);
+                }
+            }
+            //1.1.0 (lot 13) : l'Atelier du charpentier (recettes et commandes ; onglet Stock : provenance des manques), la Mine (minerai vise)
+            case "craft", "stock" -> {
+                if (carpenter != null) {
+                    fr.pioneers.society.village.client.JobScreen.openTab = "stock".equals(what) ? "stock" : null;
+                    JobService.open(p, level, carpenter);
+                }
+            }
+            case "mine" -> {
+                if (mine != null) {
+                    JobService.open(p, level, mine);
                 }
             }
             //1.1.0 (lot 11) : l'ecran de l'hotel de ville (tableau de bord)

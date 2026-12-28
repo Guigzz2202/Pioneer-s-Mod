@@ -18709,6 +18709,16 @@
     },
     {
      "section": "Le village du joueur",
+     "title": "L'autonomie des métiers",
+     "items": [
+      "pioneers:village_warehouse",
+      "pioneers:carpenter_workshop",
+      "pioneers:farm"
+     ],
+     "text": "Chaque bloc métier dit ce qui lui §lmanque§r (onglet Stock) et d'où cela viendra : §len route§r (le Coursier l'apporte), §là l'Entrepôt§r, §lchez§r un autre bloc métier qui en a de trop, §lfait au village§r (récolte, recette d'artisan) ou §là apporter§r : « Déposer » prend dans votre inventaire juste ce qui manque.\n• Bloqué, l'ouvrier §lva le chercher lui-même§r (sortie de l'Entrepôt, sinon le bloc métier le plus proche qui en a de trop) et le range chez lui.\n• Un artisan §lfait ce que le village demande§r : s'il a la recette d'un objet qui manque (à lui ou à un autre métier), il le fabrique, même non cochée.\n• §lCommander§r : le bouton à droite d'une recette ajoute une fabrication (Maj : 8, clic droit : annuler) ; les commandes passent d'abord.\n• Le §lCoursier§r sert d'abord les métiers bloqués et porte d'un bloc à l'autre ce que l'Entrepôt n'a pas. La §lMine§r peut viser un minerai (trois fois plus souvent)."
+    },
+    {
+     "section": "Le village du joueur",
      "title": "L'âge du bronze et la garde",
      "items": [
       "pioneers:mill",

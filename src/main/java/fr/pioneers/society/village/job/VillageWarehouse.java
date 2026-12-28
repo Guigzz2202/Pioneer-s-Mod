@@ -77,6 +77,22 @@ public final class VillageWarehouse {
 
     /** Ce que ce bloc metier demande a avoir dans son stockage (objet -> nombre). */
     public static Map<Item, Integer> needs(ServerLevel level, JobTile t) {
+        return needs(level, t, true);
+    }
+
+    /**
+     * Besoins d'un bloc metier ; {@code answering} : avec les entrees des recettes par lesquelles un artisan repond aux demandes du village
+     * (lot 13 ; calculees sur les demandes de BASE du village, {@link Supply#openDemands} : aucune recursion).
+     */
+    static Map<Item, Integer> needs(ServerLevel level, JobTile t, boolean answering) {
+        return needs(level, t, answering, null);
+    }
+
+    /**
+     * {@code match} (lot 13) : recoit, pour une entree d'artisan donnee par une etiquette (planches, laines...), ce qui la remplit : un manque
+     * se compte alors sur toutes ses sortes (des planches de sapin valent pour « des planches »).
+     */
+    static Map<Item, Integer> needs(ServerLevel level, JobTile t, boolean answering, @Nullable Map<Item, java.util.function.Predicate<ItemStack>> match) {
         Map<Item, Integer> n = new LinkedHashMap<>();
         JobKind k = t.kind();
         if (k == null) {
@@ -109,16 +125,22 @@ public final class VillageWarehouse {
                 }
             }
             default -> {
-                //1.1.0 (lot 6) : artisan : les entrees de chaque produit coche, pour 2 fabrications
+                //1.1.0 (lot 6) : artisan : les entrees de chaque produit coche, pour 2 fabrications ; lot 13 : et des commandes « faire N »
                 if (k.bench != null) {
                     for (fr.pioneers.tech.bronze.bench.BenchRecipe r : CraftActivity.recipes(level, k)) {
-                        if (!t.on(r.getId().toString())) {
-                            continue;
+                        String id = r.getId().toString();
+                        int batches = t.on(id) ? 2 : Math.min(2, t.make.getOrDefault(id, 0));
+                        if (batches > 0) {
+                            inputs(n, r, batches, match);
                         }
-                        for (fr.pioneers.tech.bronze.bench.BenchRecipe.Counted in : r.ingredients()) {
-                            ItemStack[] opts = in.ingredient().getItems();
-                            if (opts.length > 0) {
-                                n.merge(opts[0].getItem(), in.count() * 2, Integer::sum);
+                    }
+                    //1.1.0 (lot 13) : ce qu'il fait pour le village (une recette qui donne un objet demande) : ses entrees, pour 2 fabrications
+                    if (answering && !t.settings.getBoolean("no_answer")) {
+                        for (Map.Entry<Item, Integer> e : Supply.openDemands(level, Supply.village(level, t)).entrySet()) {
+                            fr.pioneers.tech.bronze.bench.BenchRecipe r = CraftActivity.maker(level, k, e.getKey());
+                            if (r != null && !t.on(r.getId().toString()) && t.make.getOrDefault(r.getId().toString(), 0) <= 0) {
+                                int per = Math.max(1, r.result().getCount());
+                                inputs(n, r, Math.min(2, (e.getValue() + per - 1) / per), match);
                             }
                         }
                     }
@@ -128,15 +150,34 @@ public final class VillageWarehouse {
         return n;
     }
 
+    static void inputs(Map<Item, Integer> n, fr.pioneers.tech.bronze.bench.BenchRecipe r, int batches,
+                       @Nullable Map<Item, java.util.function.Predicate<ItemStack>> match) {
+        for (fr.pioneers.tech.bronze.bench.BenchRecipe.Counted in : r.ingredients()) {
+            ItemStack[] opts = in.ingredient().getItems();
+            if (opts.length > 0) {
+                n.merge(opts[0].getItem(), in.count() * batches, Integer::sum);
+                if (match != null && opts.length > 1) {
+                    match.putIfAbsent(opts[0].getItem(), in.ingredient());
+                }
+            }
+        }
+    }
+
     /** Manques d'un bloc metier : ce que ses demandes reclament au-dela de son stockage. */
     public static Map<Item, Integer> deficits(ServerLevel level, JobTile t) {
+        return deficits(level, t, true);
+    }
+
+    static Map<Item, Integer> deficits(ServerLevel level, JobTile t, boolean answering) {
         Map<Item, Integer> out = new LinkedHashMap<>();
         if (!t.hasStorage(level)) {
             return out;
         }
-        for (Map.Entry<Item, Integer> e : needs(level, t).entrySet()) {
+        Map<Item, java.util.function.Predicate<ItemStack>> match = new java.util.HashMap<>();
+        for (Map.Entry<Item, Integer> e : needs(level, t, answering, match).entrySet()) {
             Item it = e.getKey();
-            int have = t.count(level, s -> s.is(it));
+            java.util.function.Predicate<ItemStack> m = match.get(it);
+            int have = t.count(level, m != null ? m : s -> s.is(it));
             if (have < e.getValue()) {
                 out.put(it, e.getValue() - have);
             }

@@ -18709,6 +18709,16 @@
     },
     {
      "section": "The player village",
+     "title": "Self-supplying jobs",
+     "items": [
+      "pioneers:village_warehouse",
+      "pioneers:carpenter_workshop",
+      "pioneers:farm"
+     ],
+     "text": "Each job block shows what it is §lmissing§r (Stock tab) and where it will come from: §lon the way§r (the Courier brings it), §lat the Warehouse§r, §lat§r another job block that has too much, §lmade in the village§r (harvest, craftsman's recipe) or §lto bring§r: “Deposit” takes just what is missing from your inventory.\n• When blocked, the worker §lfetches it himself§r (Warehouse output, else the nearest job block with too much) and stores it at home.\n• A craftsman §lmakes what the village asks§r: if he has the recipe of a missing item (his own or another job's), he makes it, even unchecked.\n• §lOrder§r: the button right of a recipe adds one craft (Shift: 8, right click: cancel); orders come first.\n• The §lCourier§r serves blocked jobs first and carries from block to block what the Warehouse lacks. The §lMine§r can target an ore (three times as often)."
+    },
+    {
+     "section": "The player village",
      "title": "Bronze age and guard",
      "items": [
       "pioneers:mill",

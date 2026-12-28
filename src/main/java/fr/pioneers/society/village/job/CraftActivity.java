@@ -17,6 +17,10 @@ import net.minecraft.world.item.crafting.RecipeManager;
  * manger. Il enchaine les produits coches, chacun jusqu'a son « garder N », en tournant de l'un a l'autre : entrees prises au stockage
  * (ce qui manque est une demande a l'Entrepot), outil de la case Outil s'il est exige (il s'use), geste de 5 s au niveau 1 (20 s pour une
  * piece de 5 sortes d'entrees ou plus), produit et restes au stockage. Plus lent qu'une machine, a dessein.
+ * <p>
+ * 1.1.0 (lot 13) : d'abord les commandes « faire N » (le joueur, une fabrication de plus par clic) ; puis les recettes cochees, jusqu'a leur
+ * « garder N » augmente de ce que le village demande de ce produit ; et, sauf reglage « no_answer », une recette NON cochee qui donne un objet
+ * que le village (ou lui-meme, pour une autre recette) demande : sa recette de reference ({@link #maker}), jusqu'a la demande.
  */
 public final class CraftActivity implements Activity {
 
@@ -24,6 +28,7 @@ public final class CraftActivity implements Activity {
     static final int SIMPLE = 100, COMPLEX = 400, TRIES = 24;
     private static RecipeManager cachedFor;
     private static final Map<JobKind, List<BenchRecipe>> CACHE = new EnumMap<>(JobKind.class);
+    private static final Map<JobKind, Map<net.minecraft.world.item.Item, BenchRecipe>> MAKERS = new EnumMap<>(JobKind.class);
 
     private CraftActivity() {
     }
@@ -34,6 +39,7 @@ public final class CraftActivity implements Activity {
         if (rm != cachedFor) {
             cachedFor = rm;
             CACHE.clear();
+            MAKERS.clear();
         }
         return CACHE.computeIfAbsent(k, kk -> {
             List<BenchRecipe> out = new ArrayList<>();
@@ -60,6 +66,24 @@ public final class CraftActivity implements Activity {
         return false;
     }
 
+    /** 1.1.0 (lot 13) : la recette de reference du metier qui donne cet objet (la premiere dans l'ordre stable), ou null. */
+    @Nullable
+    public static BenchRecipe maker(ServerLevel level, JobKind k, net.minecraft.world.item.Item it) {
+        if (k.bench == null) {
+            return null;
+        }
+        List<BenchRecipe> rs = recipes(level, k);
+        synchronized (CraftActivity.class) {
+            return MAKERS.computeIfAbsent(k, kk -> {
+                Map<net.minecraft.world.item.Item, BenchRecipe> m = new java.util.HashMap<>();
+                for (BenchRecipe r : rs) {
+                    m.putIfAbsent(r.result().getItem(), r);
+                }
+                return m;
+            }).get(it);
+        }
+    }
+
     @Nullable
     public static BenchRecipe recipe(ServerLevel level, JobKind k, String id) {
         for (BenchRecipe r : recipes(level, k)) {
@@ -70,9 +94,32 @@ public final class CraftActivity implements Activity {
         return null;
     }
 
-    static boolean wants(Ctx c, BenchRecipe r) {
-        int[] v = c.tile.peek(r.getId().toString());
-        return v[0] != 0 && (v[1] <= 0 || c.tile.count(c.level, s -> ItemStack.isSameItemSameTags(s, r.result())) < v[1]);
+    /**
+     * Le veut-il fabriquer ? Commande « faire N » en cours ; recette cochee sous son « garder N » (0 = sans limite) augmente de la demande du
+     * village ; recette non cochee : seulement pour une demande, jusqu'a la demande.
+     */
+    static boolean wants(Ctx c, BenchRecipe r, Map<net.minecraft.world.item.Item, Integer> demand) {
+        String id = r.getId().toString();
+        if (c.tile.make.getOrDefault(id, 0) > 0) {
+            return true;
+        }
+        int[] v = c.tile.peek(id);
+        int dem = demand.getOrDefault(r.result().getItem(), 0);
+        if (v[0] != 0 && v[1] <= 0) {
+            return true;
+        }
+        int have = c.tile.count(c.level, s -> ItemStack.isSameItemSameTags(s, r.result()));
+        return v[0] != 0 ? have < v[1] + dem : dem > 0 && have < dem;
+    }
+
+    /** Demande que l'artisan peut servir : celle du village (de base) et ses propres manques (entrees de ses autres recettes). */
+    static Map<net.minecraft.world.item.Item, Integer> demand(Ctx c) {
+        if (c.tile.settings.getBoolean("no_answer")) {
+            return Map.of();
+        }
+        Map<net.minecraft.world.item.Item, Integer> d = new java.util.HashMap<>(Supply.openDemands(c.level, Supply.village(c.level, c.tile)));
+        VillageWarehouse.deficits(c.level, c.tile).forEach((it, n) -> d.merge(it, n, Math::max));
+        return d;
     }
 
     /** Entrees au stockage pour une fabrication ? */
@@ -103,13 +150,17 @@ public final class CraftActivity implements Activity {
     @Override
     public @Nullable Task next(Ctx c) {
         List<BenchRecipe> all = recipes(c.level, c.kind);
-        List<BenchRecipe> on = new ArrayList<>();
+        Map<net.minecraft.world.item.Item, Integer> demand = demand(c);
+        List<BenchRecipe> ordered = new ArrayList<>(), on = new ArrayList<>();
         for (BenchRecipe r : all) {
-            if (c.tile.on(r.getId().toString())) {
+            String id = r.getId().toString();
+            if (c.tile.make.getOrDefault(id, 0) > 0) {
+                ordered.add(r);
+            } else if (c.tile.on(id) || demand.containsKey(r.result().getItem()) && maker(c.level, c.kind, r.result().getItem()) == r) {
                 on.add(r);
             }
         }
-        if (on.isEmpty()) {
+        if (on.isEmpty() && ordered.isEmpty()) {
             c.status = "no_product";
             return null;
         }
@@ -118,29 +169,49 @@ public final class CraftActivity implements Activity {
             return null;
         }
         String why = "enough";
-        for (int i = 0; i < on.size() && i < TRIES; i++) {
-            BenchRecipe r = on.get(Math.floorMod(c.tile.cursor++, on.size()));
-            if (!wants(c, r)) {
-                continue;
+        //commandes « faire N » d'abord, dans leur ordre
+        for (BenchRecipe r : ordered) {
+            Task t = attempt(c, r);
+            if (t != null) {
+                return t;
             }
-            if (!toolOk(c, r)) {
-                why = "wrong_tool";
-                continue;
-            }
-            if (!hasInputs(c, r)) {
-                why = "no_input";
-                continue;
-            }
-            ItemStack out = r.result().copy();
-            if (!c.tile.canStore(c.level, out)) {
-                c.status = "storage_full";
+            if (c.status.equals("storage_full")) {
                 return null;
             }
-            int ticks = JobLevels.ticks(r.ingredients().size() >= 5 ? COMPLEX : SIMPLE, c.level());
-            return new Task(c.tile.getBlockPos(), ticks, x -> craft(x, r));
+            why = c.status;
+        }
+        for (int i = 0; i < on.size() && i < TRIES; i++) {
+            BenchRecipe r = on.get(Math.floorMod(c.tile.cursor++, on.size()));
+            if (!wants(c, r, demand)) {
+                continue;
+            }
+            Task t = attempt(c, r);
+            if (t != null || c.status.equals("storage_full")) {
+                return t;
+            }
+            why = c.status;
         }
         c.status = why;
         return null;
+    }
+
+    /** Une fabrication si l'outil, les entrees et la place y sont ; sinon null et la raison dans {@code c.status}. */
+    @Nullable
+    static Task attempt(Ctx c, BenchRecipe r) {
+        if (!toolOk(c, r)) {
+            c.status = "wrong_tool";
+            return null;
+        }
+        if (!hasInputs(c, r)) {
+            c.status = "no_input";
+            return null;
+        }
+        if (!c.tile.canStore(c.level, r.result().copy())) {
+            c.status = "storage_full";
+            return null;
+        }
+        int ticks = JobLevels.ticks(r.ingredients().size() >= 5 ? COMPLEX : SIMPLE, c.level());
+        return new Task(c.tile.getBlockPos(), ticks, x -> craft(x, r));
     }
 
     static void craft(Ctx c, BenchRecipe r) {
@@ -164,6 +235,17 @@ public final class CraftActivity implements Activity {
         }
         JobEnergy.consume(c.level, c.tile.getBlockPos(), c.kind.energy);
         c.produce(r.result().copy());
+        //1.1.0 (lot 13) : une commande « faire N » de moins
+        String id = r.getId().toString();
+        Integer left = c.tile.make.get(id);
+        if (left != null) {
+            if (left <= 1) {
+                c.tile.make.remove(id);
+                c.tile.records.add(c.level, "order_done", r.result().getHoverName());
+            } else {
+                c.tile.make.put(id, left - 1);
+            }
+        }
         if (!r.tools().isEmpty() && c.kind != JobKind.MILL) {
             c.tile.wear(c.level, c.level.random);
         }

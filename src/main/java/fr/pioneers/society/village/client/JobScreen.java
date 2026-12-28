@@ -36,6 +36,9 @@ public class JobScreen extends VillageScreen {
     private final BlockPos pos;
     private int tab, scroll;
     private EditBox search;
+    /** 1.1.0 (lot 13) : onglet ouvert par le prochain ecran (galerie des ecrans), ou null. */
+    @org.jetbrains.annotations.Nullable
+    public static String openTab;
 
     public JobScreen(CompoundTag view) {
         super(titleOf(view), W, H);
@@ -57,6 +60,10 @@ public class JobScreen extends VillageScreen {
         } else if (t.getBoolean("open")) {
             JobScreen s = new JobScreen(t);
             s.claimBack();
+            if (openTab != null) {
+                s.tab = Math.max(0, java.util.Arrays.asList(TABS).indexOf(openTab));
+                openTab = null;
+            }
             mc.setScreen(s);
         }
     }
@@ -120,7 +127,7 @@ public class JobScreen extends VillageScreen {
             case "production" -> production(g, x, y0, w, bottom, mx, my);
             case "parcels" -> parcels(g, x, y0, w, mx, my);
             case "workers" -> workers(g, x, y0, w, mx, my);
-            case "stock" -> stock(g, x, y0, w, mx, my);
+            case "stock" -> stock(g, x, y0, w, bottom, mx, my);
             case "journal" -> journal(g, x, y0, w, bottom);
             default -> level(g, x, y0, w);
         }
@@ -228,11 +235,68 @@ public class JobScreen extends VillageScreen {
             GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.dug", view.getInt("dug")), x, y, 0.62F, D_DIM, w);
             y += 12;
         }
+        if (view.contains("ores")) {
+            //1.1.0 (lot 13) : minerais du fond, chance par geste ; clic : minerai vise (poids x3), encore : tous
+            y = section(g, x, y, w, Component.translatable("job.pioneers.ui.ore_target"));
+            ListTag os = view.getList("ores", Tag.TAG_COMPOUND);
+            for (int i = 0; i < os.size(); i++) {
+                CompoundTag o = os.getCompound(i);
+                ItemStack s = stack(o.getString("item"));
+                int ox = x + i * 26;
+                iconChip(g, mx, my, ox, y, 20, 20, s, o.getBoolean("target"), 0xE8C46A, () -> {
+                    CompoundTag t = new CompoundTag();
+                    t.putString("item", o.getString("item"));
+                    send("ore", t);
+                });
+                GuiDraw.center(g, font, Component.literal(o.getInt("pct") + " %"), ox + 10, y + 22, 0.55F, o.getBoolean("target") ? 0xFFE8C46A : D_DIM, 26);
+                if (over(mx, my, ox, y, 20, 20)) {
+                    tooltip(List.of(s.getHoverName(), Component.translatable("job.pioneers.ui.ore_pct", o.getInt("pct") + " %", o.getInt("gesture") + " %")
+                          .withStyle(ChatFormatting.GRAY), Component.translatable(o.getBoolean("target") ? "job.pioneers.ui.ore_untarget"
+                                                                                                        : "job.pioneers.ui.ore_target_tip")
+                          .withStyle(ChatFormatting.GRAY)));
+                }
+            }
+            y += 32;
+        }
         if (view.contains("demands")) {
             //1.1.0 (lot 5) : Entrepot : demandes des blocs metier, commandes en cours
             ListTag ds = view.getList("demands", Tag.TAG_COMPOUND);
             y = section(g, x, y, w, Component.translatable("job.pioneers.ui.demands", ds.size(), view.getInt("orders")));
             y = grid(g, ds, x, y, w, mx, my);
+            //1.1.0 (lot 13) : ce que portent les Coursiers, et pour qui ; commandes annulables
+            ListTag bags = view.getList("bags", Tag.TAG_COMPOUND);
+            y = section(g, x, y + 2, w, Component.translatable("job.pioneers.ui.bags", bags.size()));
+            if (bags.isEmpty()) {
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.bags_none"), x, y, 0.62F, D_DIM, w);
+                y += 10;
+            }
+            for (int i = 0; i < bags.size() && i < 4; i++) {
+                CompoundTag b = bags.getCompound(i);
+                ItemStack s = stack(b.getString("item"));
+                item(g, s, x, y - 1, 0.6F);
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.bag_line", json(b.getString("who")), b.getInt("n"), s.getHoverName(),
+                      json(b.getString("to"))), x + 12, y, 0.6F, D_TEXT, w - 12);
+                y += 10;
+            }
+            ListTag ol = view.getList("orderList", Tag.TAG_COMPOUND);
+            if (!ol.isEmpty()) {
+                y = section(g, x, y + 2, w, Component.translatable("job.pioneers.ui.orders_title", ol.size()));
+                for (int i = 0; i < ol.size() && i < 3; i++) {
+                    CompoundTag o = ol.getCompound(i);
+                    ItemStack s = stack(o.getString("item"));
+                    item(g, s, x, y - 1, 0.6F);
+                    GuiDraw.text(g, font, Component.translatable(o.getBoolean("requested") ? "job.pioneers.ui.order_line_req" : "job.pioneers.ui.order_line",
+                          o.getInt("n"), s.getHoverName(), o.getString("who")), x + 12, y, 0.6F, D_TEXT, w - 30);
+                    int idx = i;
+                    button(g, mx, my, x + w - 14, y - 2, 12, 11, Component.literal("×"), true, () -> {
+                        CompoundTag t = new CompoundTag();
+                        t.putInt("i", idx);
+                        send("order_cancel", t);
+                    });
+                    tooltip(mx, my, x + w - 14, y - 2, 12, 11, Component.translatable("job.pioneers.ui.order_cancel"));
+                    y += 12;
+                }
+            }
         }
         if (!ps.isEmpty()) {
             wrapped(g, Component.translatable("job.pioneers.ui.keep_hint"), x, Math.max(y + 4, bottom - 18), 0.58F, D_FAINT, w, 3);
@@ -330,7 +394,9 @@ public class JobScreen extends VillageScreen {
         if (count >= 0) {
             GuiDraw.right(g, font, Component.literal(compact(count)), x + w - 92, y + 5, 0.68F, D_DIM);
         }
-        keepControl(g, mx, my, x + w - 82, y + 2, keep, setKeep);
+        if (on || keep > 0) {
+            keepControl(g, mx, my, x + w - 82, y + 2, keep, setKeep);
+        }
         if (perDay >= 0) {
             GuiDraw.right(g, font, Component.literal(perDay > 0 ? "≈ " + perDay : "—"), x + w, y + 5, 0.68F, D_DIM);
         }
@@ -364,20 +430,57 @@ public class JobScreen extends VillageScreen {
             ItemStack it = stack(c.getString("item"));
             it.setCount(Math.max(1, c.getByte("n")));
             boolean on = c.getBoolean("on");
-            row(g, x, y, w, mx, my, on, it, it.getHoverName(), on ? c.getInt("count") : -1, on ? c.getInt("keep") : 0,
-                  on ? c.getInt("perDay") : -1, () -> {
-                      CompoundTag t = new CompoundTag();
-                      t.putInt("i", i);
-                      send("craft", t);
-                  }, v -> {
-                      CompoundTag t = new CompoundTag();
-                      t.putInt("i", i);
-                      t.putInt("value", v);
-                      send("craftkeep", t);
-                  });
+            boolean listed = c.contains("count");
+            row(g, x, y, w - 4, mx, my, on, it, it.getHoverName(), listed ? c.getInt("count") : -1, on ? c.getInt("keep") : 0, -1, () -> {
+                CompoundTag t = new CompoundTag();
+                t.putInt("i", i);
+                send("craft", t);
+            }, v -> {
+                CompoundTag t = new CompoundTag();
+                t.putInt("i", i);
+                t.putInt("value", v);
+                send("craftkeep", t);
+            });
+            makeControl(g, mx, my, x + w - 24, y + 2, i, c.getInt("make"), listed ? c.getInt("perDay") : -1);
             y += ROW;
         }
-        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.crafts_count", shown.size(), cs.size()), x, bottom - 9, 0.58F, D_FAINT, w);
+        GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.crafts_count", shown.size(), cs.size()), x, bottom - 9, 0.58F, D_FAINT, w / 2 - 4);
+        if (view.contains("answer")) {
+            //1.1.0 (lot 13) : il fait aussi ce que le village demande (recette de reference d'un objet demande)
+            int tx = x + w / 2;
+            toggle(g, mx, my, tx, bottom - 10, w / 2, Component.translatable("job.pioneers.ui.answer"), view.getBoolean("answer"), () -> setting("no_answer"));
+            tooltip(mx, my, tx, bottom - 12, w / 2, 12, Component.translatable("job.pioneers.ui.answer_tip"));
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 13) : commande « faire N » d'une recette : « + » sans commande, sinon ce qui reste a faire ; clic +1 (Maj : +8), clic droit :
+     * annuler. Infobulle : la commande et ce qu'il en fait par jour.
+     */
+    private void makeControl(GuiGraphics g, int mx, int my, int x, int y, int i, int make, int perDay) {
+        boolean hover = over(mx, my, x, y, 24, 12);
+        g.fill(x, y, x + 24, y + 12, make > 0 ? 0xFF2E5E4E : hover ? 0xFF3A4C5C : 0xFF2A3540);
+        g.renderOutline(x, y, 24, 12, make > 0 ? ACCENT : hover ? 0xFF6F8EA6 : 0xFF3C4A57);
+        GuiDraw.center(g, font, Component.literal(make > 0 ? compact(make) : "+"), x + 12, y + 3, 0.72F, make > 0 ? 0xFFFFFFFF : D_TEXT, 22);
+        clickBoth(x, y, 24, 12, () -> {
+            CompoundTag t = new CompoundTag();
+            t.putInt("i", i);
+            if (lastButton == 1) {
+                t.putBoolean("clear", true);
+            } else {
+                t.putInt("delta", hasShiftDown() ? 8 : 1);
+            }
+            send("make", t);
+        });
+        if (hover) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(make > 0 ? Component.translatable("job.pioneers.ui.make_left", make) : Component.translatable("job.pioneers.ui.make_none"));
+            tip.add(Component.translatable("job.pioneers.ui.make_tip").withStyle(ChatFormatting.GRAY));
+            if (perDay > 0) {
+                tip.add(Component.translatable("job.pioneers.ui.per_day", perDay).withStyle(ChatFormatting.GRAY));
+            }
+            tooltip(tip);
+        }
     }
 
     // ------------------------------------------------------------------ parcelles
@@ -472,32 +575,76 @@ public class JobScreen extends VillageScreen {
 
     // ------------------------------------------------------------------ stock et demandes
 
-    private void stock(GuiGraphics g, int x, int y, int w, int mx, int my) {
+    /**
+     * 1.1.0 (lot 13) : ce qui manque d'abord, avec sa provenance (en route, a l'Entrepot, chez un bloc metier, fait au village, a apporter),
+     * le bouton « Deposer » (depuis l'inventaire du joueur) et le reglage « va chercher lui-meme » ; puis le stock (les rangees qui tiennent).
+     */
+    private void stock(GuiGraphics g, int x, int y, int w, int bottom, int mx, int my) {
+        ListTag ns = view.getList("needs", Tag.TAG_COMPOUND);
+        if (view.contains("needs")) {
+            y = section(g, x, y, w, Component.translatable("job.pioneers.ui.needs_list", ns.size()));
+            if (ns.isEmpty()) {
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.needs_none"), x, y, 0.66F, D_DIM, w);
+                y += 11;
+            }
+            for (int i = 0; i < ns.size() && i < 6; i++) {
+                CompoundTag c = ns.getCompound(i);
+                ItemStack s = stack(c.getString("item"));
+                String where = c.getString("where");
+                item(g, s, x, y + 1, 0.75F);
+                GuiDraw.text(g, font, Component.literal(c.getInt("n") + " × ").append(s.getHoverName()), x + 15, y, 0.64F, D_TEXT, w - 15);
+                Component from = c.contains("from") ? json(c.getString("from")) : Component.empty();
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.where." + where, from), x + 15, y + 7, 0.56F, whereColor(where), w - 15);
+                tooltip(mx, my, x, y, w, 14, Component.translatable("job.pioneers.where." + where + ".tip"));
+                y += 15;
+            }
+            int can = view.getInt("canDeposit");
+            if (!ns.isEmpty()) {
+                primary(g, mx, my, x, y + 1, 96, 13, Component.translatable("job.pioneers.ui.deposit", can), can > 0, () -> send("deposit"));
+                tooltip(mx, my, x, y + 1, 96, 13, Component.translatable("job.pioneers.ui.deposit_tip"));
+            }
+            if (view.contains("fetch")) {
+                int tx = ns.isEmpty() ? x : x + 102;
+                toggle(g, mx, my, tx, y + 3, x + w - tx, Component.translatable("job.pioneers.ui.fetch"), view.getBoolean("fetch"), () -> setting("no_fetch"));
+                tooltip(mx, my, tx, y + 1, x + w - tx, 12, Component.translatable("job.pioneers.ui.fetch_tip"));
+            }
+            y += 18;
+        }
         ListTag st = view.getList("stock", Tag.TAG_COMPOUND);
         y = section(g, x, y, w, Component.translatable("job.pioneers.ui.stock_title"));
         if (!view.getBoolean("storage")) {
-            y += wrapped(g, Component.translatable("job.pioneers.hint.storage"), x, y, 0.66F, C_BAD, w, 3) + 4;
+            wrapped(g, Component.translatable("job.pioneers.hint.storage"), x, y, 0.66F, C_BAD, w, 3);
         } else if (st.isEmpty()) {
             GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.stock_empty"), x, y, 0.66F, D_DIM, w);
-            y += 12;
         } else {
-            y = grid(g, st, x, y, w, mx, my);
+            //les rangees qui tiennent ; le reste : « + N »
+            int per = Math.max(1, w / 20), rows = Math.max(1, (bottom - y) / 20);
+            ListTag shown = new ListTag();
+            for (int i = 0; i < st.size() && i < per * rows; i++) {
+                shown.add(st.get(i));
+            }
+            grid(g, shown, x, y, w, mx, my);
+            if (st.size() > shown.size()) {
+                GuiDraw.right(g, font, Component.literal("+ " + (st.size() - shown.size())), x + w, bottom - 7, 0.58F, D_FAINT);
+            }
         }
-        ListTag ns = view.getList("needs", Tag.TAG_COMPOUND);
-        y = section(g, x, y + 4, w, Component.translatable("job.pioneers.ui.needs_list", ns.size()));
-        if (ns.isEmpty()) {
-            GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.needs_none"), x, y, 0.66F, D_DIM, w);
-            return;
-        }
-        boolean wh = view.getBoolean("warehouse");
-        for (int i = 0; i < ns.size() && i < 6; i++) {
-            CompoundTag c = ns.getCompound(i);
-            ItemStack s = stack(c.getString("item"));
-            item(g, s, x, y, 0.75F);
-            GuiDraw.text(g, font, Component.literal(c.getInt("n") + " × ").append(s.getHoverName()), x + 15, y + 3, 0.66F, D_TEXT, w - 15);
-            y += 13;
-        }
-        wrapped(g, Component.translatable(wh ? "job.pioneers.ui.needs_wh" : "job.pioneers.ui.needs_you"), x, y + 2, 0.6F, D_DIM, w, 3);
+    }
+
+    /** Couleur d'une provenance : en route / Entrepot (bon), bloc metier (bleu), fait au village (attente), a apporter (mauvais). */
+    private static int whereColor(String where) {
+        return switch (where) {
+            case "carried", "warehouse" -> 0xFF7FD69A;
+            case "stocked" -> 0xFF8EC5E8;
+            case "made" -> 0xFFE8C46A;
+            default -> 0xFFE88A7A;
+        };
+    }
+
+    /** Bascule d'un reglage du bloc (cote serveur : seulement ceux que le metier connait). */
+    private void setting(String key) {
+        CompoundTag t = new CompoundTag();
+        t.putString("key", key);
+        send("setting", t);
     }
 
     /** Grille d'objets avec leur nombre (infobulle : le nom). Renvoie le y suivant. */
@@ -509,12 +656,18 @@ public class JobScreen extends VillageScreen {
             int cx = x + (i % per) * 20, cy = y + (i / per) * 20;
             darkSlot(g, cx + 1, cy + 1);
             g.renderItem(s, cx + 1, cy + 1);
-            String n = compact(c.getInt("n"));
-            GuiDraw.right(g, font, Component.literal(n), cx + 18, cy + 12, 0.55F, 0xFFFFFFFF);
             if (over(mx, my, cx, cy, 18, 18)) {
                 tooltip(List.of(s.getHoverName(), Component.literal("× " + c.getInt("n")).withStyle(ChatFormatting.GRAY)));
             }
         }
+        //1.1.0 (lot 13) : les nombres par-dessus toutes les icones (une icone voisine ne les couvre plus)
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        for (int i = 0; i < items.size(); i++) {
+            int cx = x + (i % per) * 20, cy = y + (i / per) * 20;
+            GuiDraw.right(g, font, Component.literal(compact(items.getCompound(i).getInt("n"))), cx + 18, cy + 12, 0.55F, 0xFFFFFFFF);
+        }
+        g.pose().popPose();
         return y + ((items.size() + per - 1) / per) * 20 + 2;
     }
 

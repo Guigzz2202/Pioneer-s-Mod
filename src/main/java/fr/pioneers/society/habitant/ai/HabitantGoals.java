@@ -536,16 +536,28 @@ public final class HabitantGoals {
                 status = "no_storage";
             } else {
                 ctx = new fr.pioneers.society.village.job.Activity.Ctx(sl, h, tile, tile.kind(), b, tile.works(sl, b));
-                task = fr.pioneers.society.village.job.Activity.of(tile.kind()).next(ctx);
+                //1.1.0 (lot 13) : ce qu'il porte va d'abord au stockage de son bloc ; bloque, il va chercher ce qui manque (Entrepot, sinon
+                //le bloc metier qui en a de trop)
+                boolean fetching = false;
+                task = fr.pioneers.society.village.job.Supply.bringBack(ctx);
+                if (task == null) {
+                    task = fr.pioneers.society.village.job.Activity.of(tile.kind()).next(ctx);
+                }
+                if (task == null && !"storage_full".equals(ctx.status)) {
+                    net.minecraft.world.item.ItemStack need = fr.pioneers.society.village.job.JobStatus.need(sl, tile, ctx.status);
+                    task = fr.pioneers.society.village.job.Supply.fetch(ctx, need.isEmpty() ? null : need.getItem());
+                    fetching = task != null;
+                }
                 if (task != null) {
-                    if (!tile.status.isEmpty()) {
-                        tile.status = "";
+                    String st = fetching ? "fetching" : "";
+                    if (!tile.status.equals(st)) {
+                        tile.status = st;
                         tile.setChanged();
                     }
                     if (tile.records.resume(sl)) {
                         tile.setChanged();
                     }
-                    h.data().jobStatus = "";
+                    h.data().jobStatus = st;
                     h.bubble(tile.level() >= fr.pioneers.society.village.job.JobLevels.MAX ? 2 : 0);
                     h.need(net.minecraft.world.item.ItemStack.EMPTY);
                     return true;
@@ -619,6 +631,11 @@ public final class HabitantGoals {
 
         @Override
         public void tick() {
+            //1.1.0 (lot 13) : un tick sur deux, le selecteur fait tourner les buts sans relire canContinueToUse : sans ce garde, l'effet d'une
+            //tache finie s'appliquait une seconde fois (deux prises, deux fabrications)
+            if (done || task == null && via == null) {
+                return;
+            }
             long now = h.level().getGameTime();
             BlockPos t = task == null ? via : task.target();
             if (via != null && (ascending || h.climbing || inColumn())) {

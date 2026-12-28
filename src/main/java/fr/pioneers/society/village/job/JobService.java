@@ -22,6 +22,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -77,13 +78,26 @@ public final class JobService {
             p.displayClientMessage(Component.translatable("parcel.pioneers.msg.no_right"), true);
             return;
         }
-        CompoundTag v = view(level, t);
+        CompoundTag v = view(level, t, p);
         v.putBoolean("open", true);
         RpNet.send(p, RpActions.JOB_VIEW, v);
     }
 
     public static void push(ServerLevel level, ServerPlayer player, JobTile t) {
-        RpNet.send(player, RpActions.JOB_VIEW, view(level, t));
+        RpNet.send(player, RpActions.JOB_VIEW, view(level, t, player));
+    }
+
+    /** 1.1.0 (lot 13) : la vue, avec ce que CE joueur peut deposer de ce qui manque (bouton « Deposer »). */
+    static CompoundTag view(ServerLevel level, JobTile t, @Nullable ServerPlayer p) {
+        CompoundTag v = view(level, t);
+        if (p != null && v.contains("needs")) {
+            int can = 0;
+            for (Map.Entry<Item, Integer> e : VillageWarehouse.deficits(level, t).entrySet()) {
+                can += Math.min(e.getValue(), p.getInventory().countItem(e.getKey()));
+            }
+            v.putInt("canDeposit", can);
+        }
+        return v;
     }
 
     static CompoundTag view(ServerLevel level, JobTile t) {
@@ -135,8 +149,12 @@ public final class JobService {
                 c.putInt("i", i);
                 c.putString("item", BuiltInRegistries.ITEM.getKey(r.result().getItem()).toString());
                 c.putByte("n", (byte) Math.min(127, r.result().getCount()));
-                if (t.on(id)) {
-                    c.putBoolean("on", true);
+                int mk = t.make.getOrDefault(id, 0);
+                if (mk > 0) {
+                    c.putInt("make", mk);
+                }
+                if (t.on(id) || mk > 0) {
+                    c.putBoolean("on", t.on(id));
                     c.putInt("keep", t.keep(id));
                     c.putInt("count", t.count(level, s -> ItemStack.isSameItemSameTags(s, r.result())));
                     c.putInt("perDay", t.records.perDay(it -> it == r.result().getItem()));
@@ -147,12 +165,45 @@ public final class JobService {
             }
             on.addAll(off);
             v.put("crafts", on);
+            v.putBoolean("answer", !t.settings.getBoolean("no_answer"));
+        }
+        if (k != null && k != JobKind.VILLAGE_WAREHOUSE) {
+            v.putBoolean("fetch", !t.settings.getBoolean("no_fetch"));
         }
         if (k == JobKind.VILLAGE_WAREHOUSE) {
             //1.1.0 (lot 5) : demandes du village et commandes en cours
             PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
             v.put("demands", items(vil == null ? Map.of() : VillageWarehouse.demands(level, vil.founder), 18));
             v.putInt("orders", t.orders.size());
+            //1.1.0 (lot 13) : ce que porte chaque Coursier et pour qui ; commandes en cours (annulables)
+            ListTag bags = new ListTag();
+            for (Map.Entry<UUID, List<JobTile.Carry>> e : t.carrying.entrySet()) {
+                for (JobTile.Carry x : e.getValue()) {
+                    if (x.stack().isEmpty() || bags.size() >= 12) {
+                        continue;
+                    }
+                    CompoundTag c = new CompoundTag();
+                    c.putString("who", Component.Serializer.toJson(t.workerName(e.getKey())));
+                    c.putString("item", BuiltInRegistries.ITEM.getKey(x.stack().getItem()).toString());
+                    c.putInt("n", x.stack().getCount());
+                    Component to = x.order() != null ? Component.translatable("job.pioneers.bag.to_player")
+                                                     : x.dest() != null ? Supply.nameOf(level, x.dest()) : Component.translatable("job.pioneers.bag.to_warehouse");
+                    c.putString("to", Component.Serializer.toJson(to));
+                    bags.add(c);
+                }
+            }
+            v.put("bags", bags);
+            ListTag os = new ListTag();
+            for (JobTile.Order o : t.orders) {
+                CompoundTag c = new CompoundTag();
+                c.putString("item", BuiltInRegistries.ITEM.getKey(o.proto.getItem()).toString());
+                c.putInt("n", o.count);
+                c.putBoolean("requested", o.requested);
+                net.minecraft.world.entity.player.Player who = level.getServer().getPlayerList().getPlayer(o.player);
+                c.putString("who", who == null ? "?" : who.getGameProfile().getName());
+                os.add(c);
+            }
+            v.put("orderList", os);
         }
         if (k == JobKind.MINE) {
             v.putInt("depth", t.depth);
@@ -160,6 +211,27 @@ public final class JobService {
             Parcel b = t.building(level);
             v.putInt("depthMax", b == null ? 320 : b.base - 2);
             v.putInt("depthMin", MineActivity.MIN_DEPTH);
+            //1.1.0 (lot 13) : minerais du fond (chances) et minerai vise
+            Parcel s = b == null ? null : t.works(level, b).stream().findFirst().orElse(null);
+            if (s != null) {
+                List<MineActivity.Ore> table = MineActivity.weighted(level, t, s, Math.max(MineActivity.MIN_DEPTH, Math.min(s.base - 2, t.depth)));
+                int total = 0;
+                for (MineActivity.Ore o : table) {
+                    total += o.weight();
+                }
+                ListTag ores = new ListTag();
+                Item target = MineActivity.target(t);
+                int chance = MineActivity.oreChance(t.level());
+                for (MineActivity.Ore o : table) {
+                    CompoundTag c = new CompoundTag();
+                    c.putString("item", BuiltInRegistries.ITEM.getKey(o.item()).toString());
+                    c.putInt("pct", total == 0 ? 0 : Math.round(100F * o.weight() / total));
+                    c.putInt("gesture", total == 0 ? 0 : Math.round(1F * chance * o.weight() / total));
+                    c.putBoolean("target", o.item() == target);
+                    ores.add(c);
+                }
+                v.put("ores", ores);
+            }
         }
         Parcel b = t.building(level);
         if (b != null) {
@@ -176,7 +248,19 @@ public final class JobService {
             v.put("works", works);
             v.putBoolean("storage", t.hasStorage(level));
             v.put("stock", stock(t.handlers(level)));
-            v.put("needs", items(VillageWarehouse.deficits(level, t), 18));
+            //1.1.0 (lot 13) : manques et leur provenance (en route, Entrepot, bloc metier, fait au village, a apporter)
+            ListTag ns = new ListTag();
+            for (Supply.Need n : Supply.needs(level, t)) {
+                CompoundTag c = new CompoundTag();
+                c.putString("item", BuiltInRegistries.ITEM.getKey(n.item()).toString());
+                c.putInt("n", n.missing());
+                c.putString("where", n.where().id());
+                if (n.from() != null) {
+                    c.putString("from", Component.Serializer.toJson(Supply.nameOf(level, n.from())));
+                }
+                ns.add(c);
+            }
+            v.put("needs", ns);
             PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
             v.putBoolean("warehouse", vil != null && VillageWarehouse.of(level, vil.founder) != null);
         }
@@ -447,6 +531,56 @@ public final class JobService {
                 Parcel b = tile.building(level);
                 if (p != null && b != null && (p.id == b.id || p.attached == b.id)) {
                     heights(level, p, t);
+                }
+            }
+            case "deposit" -> {
+                //1.1.0 (lot 13) : le joueur depose ce qui manque, depuis son inventaire
+                int n = Supply.deposit(level, tile, player.getInventory());
+                player.displayClientMessage(n > 0 ? Component.translatable("job.pioneers.msg.deposited", n)
+                                                  : Component.translatable("job.pioneers.msg.deposit_none"), true);
+            }
+            case "make" -> {
+                //1.1.0 (lot 13) : commande « faire N » d'un artisan (delta ; 0 = annuler)
+                if (k != null && k.bench != null) {
+                    List<fr.pioneers.tech.bronze.bench.BenchRecipe> rs = CraftActivity.recipes(level, k);
+                    int i = t.getInt("i");
+                    if (i >= 0 && i < rs.size()) {
+                        String id = rs.get(i).getId().toString();
+                        int cur = tile.make.getOrDefault(id, 0);
+                        int next = t.getBoolean("clear") ? 0 : Math.max(0, Math.min(999, cur + t.getInt("delta")));
+                        if (next > 0) {
+                            tile.make.put(id, next);
+                        } else {
+                            tile.make.remove(id);
+                        }
+                        Supply.invalidate();
+                    }
+                }
+            }
+            case "setting" -> {
+                //1.1.0 (lot 13) : reglages du bloc : repondre aux demandes (artisan), aller chercher ce qui manque
+                String key = t.getString("key");
+                if ("no_answer".equals(key) && k != null && k.bench != null || "no_fetch".equals(key) && k != JobKind.VILLAGE_WAREHOUSE) {
+                    tile.settings.putBoolean(key, !tile.settings.getBoolean(key));
+                    Supply.invalidate();
+                }
+            }
+            case "ore" -> {
+                //1.1.0 (lot 13) : minerai vise par la Mine (vide : tous)
+                if (k == JobKind.MINE) {
+                    String id = t.getString("item");
+                    if (id.isEmpty() || id.equals(tile.settings.getString("ore"))) {
+                        tile.settings.remove("ore");
+                    } else if (ResourceLocation.tryParse(id) != null) {
+                        tile.settings.putString("ore", id);
+                    }
+                }
+            }
+            case "order_cancel" -> {
+                //1.1.0 (lot 13) : annule une commande en cours de l'Entrepot
+                int i = t.getInt("i");
+                if (k == JobKind.VILLAGE_WAREHOUSE && i >= 0 && i < tile.orders.size()) {
+                    tile.orders.remove(i);
                 }
             }
             case "tool_take" -> {

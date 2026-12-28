@@ -80,6 +80,17 @@ public final class JobStatus {
             } else {
                 out.add(new Check("storage", OK, Component.translatable("job.pioneers.check.storage", pct + " %"), null, ItemStack.EMPTY));
             }
+            //1.1.0 (lot 13) : fournitures : ce qui manque (provenance et depot : onglet Stock)
+            if (k != JobKind.VILLAGE_WAREHOUSE) {
+                Map<Item, Integer> def = VillageWarehouse.deficits(level, t);
+                if (def.isEmpty()) {
+                    out.add(new Check("supplies", OK, Component.translatable("job.pioneers.check.supplies"), null, ItemStack.EMPTY));
+                } else {
+                    Item first = def.keySet().iterator().next();
+                    out.add(new Check("supplies", WARN, Component.translatable("job.pioneers.check.supplies_missing", def.size()),
+                          Component.translatable("job.pioneers.hint.supplies"), new ItemStack(first)));
+                }
+            }
         }
         if (k.selfWork()) {
             //1.1.0 (lot 12) : l'Enclos : ses betes
@@ -173,7 +184,7 @@ public final class JobStatus {
             return WARN;
         }
         return switch (t.status) {
-            case "", "enough" -> OK;
+            case "", "enough", "fetching" -> OK;
             case "nothing", "waiting_stock" -> WARN;
             default -> BAD;
         };
