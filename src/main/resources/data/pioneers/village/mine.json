@@ -1,0 +1,87 @@
+{
+ "_doc": "Mine du village (genere par tools/gc/village/village_balance.py).",
+ "gesture_ticks": {
+  "dig": 40,
+  "build": 30,
+  "exploit": 200
+ },
+ "ore_chance": {
+  "base": 25,
+  "per_level": 3
+ },
+ "deposit_weight": 40,
+ "bands": [
+  {
+   "from_y": 40,
+   "ores": [
+    {
+     "item": "pioneers:coal",
+     "weight": 50
+    },
+    {
+     "item": "pioneers:raw_copper",
+     "weight": 30
+    },
+    {
+     "item": "pioneers:raw_iron",
+     "weight": 20
+    }
+   ]
+  },
+  {
+   "from_y": 0,
+   "ores": [
+    {
+     "item": "pioneers:raw_iron",
+     "weight": 35
+    },
+    {
+     "item": "pioneers:raw_copper",
+     "weight": 25
+    },
+    {
+     "item": "pioneers:coal",
+     "weight": 20
+    },
+    {
+     "item": "pioneers:raw_tin",
+     "weight": 15
+    },
+    {
+     "item": "pioneers:raw_gold",
+     "weight": 5
+    }
+   ]
+  },
+  {
+   "ores": [
+    {
+     "item": "pioneers:raw_iron",
+     "weight": 30
+    },
+    {
+     "item": "pioneers:raw_gold",
+     "weight": 20
+    },
+    {
+     "item": "pioneers:lapis",
+     "weight": 20
+    },
+    {
+     "item": "pioneers:raw_tin",
+     "weight": 15
+    },
+    {
+     "item": "pioneers:diamond",
+     "weight": 5
+    }
+   ],
+   "mountains": [
+    {
+     "item": "pioneers:emerald",
+     "weight": 10
+    }
+   ]
+  }
+ ]
+}

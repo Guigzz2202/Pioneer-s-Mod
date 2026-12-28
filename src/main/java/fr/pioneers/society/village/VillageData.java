@@ -63,6 +63,8 @@ public final class VillageData extends SavedData {
         public final Set<String> services = new HashSet<>();
         /** Jour de la derniere prime de Veille (+3 une fois par jour). */
         public long standbyDay = -1;
+        /** 1.1.0 (lot 17) : jour ou un Marchand a ete envoye au village (village sans Marchand ; -1 : jamais). */
+        public long merchantDay = -1;
         /** Raids deja comptes (jour de jeu de la victoire). */
         public long raidDay = -1;
         /**
@@ -131,6 +133,7 @@ public final class VillageData extends SavedData {
             t.putLong("e2u", event2Until);
             t.putLong("ld", lastDraw);
             t.putLong("sd", standbyDay);
+            t.putLong("md", merchantDay);
             t.putLong("rd", raidDay);
             if (owner != null) {
                 t.putUUID("own", owner);
@@ -187,6 +190,7 @@ public final class VillageData extends SavedData {
             v.event2Until = t.getLong("e2u");
             v.lastDraw = t.contains("ld") ? t.getLong("ld") : -1;
             v.standbyDay = t.contains("sd") ? t.getLong("sd") : -1;
+            v.merchantDay = t.contains("md") ? t.getLong("md") : -1;
             v.raidDay = t.contains("rd") ? t.getLong("rd") : -1;
             v.owner = t.hasUUID("own") ? t.getUUID("own") : null;
             v.ownerName = t.getString("ownn");

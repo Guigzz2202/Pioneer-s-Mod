@@ -7,8 +7,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 /**
  * 1.1.0 (lot 1) : role d'un habitant d'un village sauvage, tire de son metier vanilla (specification, section Villages sauvages) :
  * fermier, berger, boucher = Fermier ; pecheur = Pecheur ; macon = Carrier ; sans metier et niais = sans emploi ; tous les autres = Marchand.
- * Au lot 1 le role ne change que l'affichage : tous les habitants qui ont un metier echangent encore (le lot 8 reserve l'echange aux
- * Marchands). Un metier d'un autre mod = Marchand (ses villageois ne sont pas convertis, H12).
+ * Lot 17 : dans un village sauvage, seuls les Marchands echangent (les offres des metiers primaires passent chez eux,
+ * {@code WildVillages}). Un metier d'un autre mod = Marchand (ses villageois ne sont pas convertis, H12).
  */
 public enum HabitantRole {
     //1.1.0 (lot 3) : Bucheron (EN FIN, les noms servent aux textures et a la langue)

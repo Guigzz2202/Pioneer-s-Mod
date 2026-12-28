@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * 1.1.0 (lot 8) : la vie des villages de joueur : RECRUTEMENT d'un habitant d'un village sauvage (confiance 3 au moins, place libre ;
- * un Marchand garde son catalogue, H8) et VOYAGEURS (un tous les 3 jours a l'hotel de ville si l'HDV les accueille, dans la limite de la
+ * un Marchand garde son catalogue, H8 ; lot 17 : chez le Representant du village seulement) et VOYAGEURS (un tous les 3 jours a l'hotel de ville si l'HDV les accueille, dans la limite de la
  * population, H11). Les naissances suivent le reglage de l'HDV ({@code HabitantGoals.Leisure}).
  */
 @Mod.EventBusSubscriber(modid = Pioneers.MODID)
@@ -43,30 +43,44 @@ public final class VillageLife {
         if (h.isBaby() || h.data().village != null || trust < RECRUIT_TRUST) {
             return false;
         }
-        PlayerVillages.Village v = PlayerVillages.get(level.getServer()).of(player.getUUID());
-        return v != null && v.hall != null && v.dim == level.dimension() && v.habitants.size() < VillageRules.MAX_HABITANTS;
+        return fr.pioneers.society.village.WildVillages.recruitBlock(level, player).isEmpty();
     }
 
-    static void recruit(ServerPlayer player, net.minecraft.nbt.CompoundTag t) {
+    /**
+     * 1.1.0 (lot 17) : recrutement CHEZ LE REPRESENTANT seulement ({@code rep} : son entite, a portee du joueur) d'un habitant adulte de son
+     * village qui apprecie le joueur ; le village perd {@code WildVillages.RECRUIT_COST} d'affinite envers lui, sauf au palier Allie du peuple.
+     * La reponse est la vue du Representant (liste a jour, message).
+     */
+    public static void recruit(ServerPlayer player, net.minecraft.nbt.CompoundTag t) {
         ServerLevel level = player.serverLevel();
+        fr.pioneers.society.village.VillageData.Village wild = fr.pioneers.society.village.WildVillages.spokesman(level, player, t.getInt("rep"));
         Entity e = level.getEntity(t.getInt("entity"));
-        if (!(e instanceof HabitantEntity h) || !h.isAlive() || player.distanceToSqr(h) > 64) {
+        if (wild == null || !(e instanceof HabitantEntity h) || !h.isAlive() || fr.pioneers.society.village.WildVillages.of(level, h) != wild
+            || fr.pioneers.society.village.WildVillages.representative(level, wild) == h) {
+            player.displayClientMessage(Component.translatable("village.pioneers.rep.gone"), true);
             return;
         }
         int trust = fr.pioneers.society.village.Dialogue.trust(fr.pioneers.society.village.Villagers.affinity(level, h, player.getUUID()));
+        Component msg;
         if (!eligible(level, player, h, trust)) {
-            player.displayClientMessage(Component.translatable("hall.pioneers.msg.recruit_refused"), true);
-            return;
+            msg = Component.translatable("hall.pioneers.msg.recruit_refused");
+        } else {
+            PlayerVillages data = PlayerVillages.get(level.getServer());
+            PlayerVillages.Village v = data.of(player.getUUID());
+            join(level, h, v);
+            v.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.recruited", h.getName().getString());
+            fr.pioneers.society.village.map.VillageNotices.notify(level.getServer(), v, fr.pioneers.society.village.map.VillageNotices.Kind.ARRIVAL,
+                  net.minecraft.network.chat.Component.translatable("village.pioneers.notice.recruit", h.getName()));
+            data.setDirty();
+            //le village sauvage n'aime pas voir partir les siens (sauf chez un Allie de son peuple)
+            if (!fr.pioneers.society.village.WildVillages.allied(player, wild)) {
+                fr.pioneers.society.village.Villagers.changeVillage(level, wild, player, -fr.pioneers.society.village.WildVillages.RECRUIT_COST, "recruit");
+            }
+            msg = Component.translatable("hall.pioneers.msg.recruited", h.getName(), v.displayName());
         }
-        PlayerVillages data = PlayerVillages.get(level.getServer());
-        PlayerVillages.Village v = data.of(player.getUUID());
-        join(level, h, v);
-        v.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.recruited", h.getName().getString());
-        fr.pioneers.society.village.map.VillageNotices.notify(level.getServer(), v, fr.pioneers.society.village.map.VillageNotices.Kind.ARRIVAL,
-              net.minecraft.network.chat.Component.translatable("village.pioneers.notice.recruit", h.getName()));
-        data.setDirty();
-        player.displayClientMessage(Component.translatable("hall.pioneers.msg.recruited", h.getName(), v.displayName()), false);
-        player.closeContainer();
+        net.minecraft.nbt.CompoundTag again = new net.minecraft.nbt.CompoundTag();
+        again.putInt("rep", t.getInt("rep"));
+        fr.pioneers.society.village.Villages.boardRequest(player, again, msg);
     }
 
     /** L'habitant quitte son village sauvage pour celui-ci : il oublie maison et poste, et va a l'hotel de ville. */

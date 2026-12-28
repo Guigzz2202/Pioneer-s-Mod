@@ -179,6 +179,8 @@ public class PiJeiPlugin implements IModPlugin {
     public static final RecipeType<Body> SOLAR_ABSORBER = JeiOrder.create("solar_absorber", Body.class);
     /** Categories explicatives : combustibles, ressources sauvages, chaleur, air comprime. */
     public static final RecipeType<GuideCategory.Entry> FUELS = JeiOrder.create("fuels", GuideCategory.Entry.class);
+    /** 1.1.0 (lot 17) : metiers du village (une page par bloc metier). */
+    public static final RecipeType<VillageJobsCategory.Entry> VILLAGE_JOBS = JeiOrder.create("village_jobs", VillageJobsCategory.Entry.class);
     /** 1.4 : meule de charbonnier (schema). */
     public static final RecipeType<CharcoalPitCategory.Entry> CHARCOAL_PIT = JeiOrder.create("charcoal_pit",
           CharcoalPitCategory.Entry.class);
@@ -258,6 +260,7 @@ public class PiJeiPlugin implements IModPlugin {
         ForgeCategories.categories(registration, helper);
         registration.addRecipeCategories(new ReactorCategory(helper, REACTORS));
         registration.addRecipeCategories(new CharcoalPitCategory(helper, CHARCOAL_PIT));
+        registration.addRecipeCategories(new VillageJobsCategory(helper, VILLAGE_JOBS));
         registration.addRecipeCategories(new DryingLineCategory(helper));          //1.0.3-beta (lot 7) : sechage sur la corde a linge
         registration.addRecipeCategories(new GuideCategory(helper, FUELS, "jei.pioneers.fuels", PiVanillaMaterials.COAL.get()),
               new GuideCategory(helper, THERMAL, "jei.pioneers.thermal", PiIndustry.RADIATORS.get(CableTier.BASIC)),
@@ -467,6 +470,7 @@ public class PiJeiPlugin implements IModPlugin {
         Productions.recipes(registration);
         registration.addRecipes(FUELS, GuideEntries.fuels(level));
         registration.addRecipes(CHARCOAL_PIT, List.of(new CharcoalPitCategory.Entry()));
+        registration.addRecipes(VILLAGE_JOBS, VillageJobsCategory.entries());
         registration.addRecipes(THERMAL, GuideEntries.radiators());
         registration.addRecipes(AIR, GuideEntries.entries("compressed_air"));
         registration.addRecipes(BoilerJei.TYPE, BoilerJei.entries());
@@ -544,6 +548,10 @@ public class PiJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(@NotNull mezz.jei.api.runtime.IJeiRuntime runtime) {
         JeiResourceKind.start(runtime);   //1.0.6 : « Azote liquide (Fluide) » dans l'infobulle des fluides
+        //1.1.0 (lot 17) : galerie de captures : une page de categorie JEI par son nom logique (jei:<nom>)
+        fr.pioneers.client.dev.ScreenGallery.jeiPage = name -> runtime.getRecipeManager().createRecipeCategoryLookup().get()
+              .filter(c -> JeiOrder.name(c.getRecipeType()).equals(name)).findFirst()
+              .ifPresent(c -> runtime.getRecipesGui().showTypes(List.of(c.getRecipeType())));
         //Refonte du guide (1.0.1-beta) : un clic sur une icone du guide ouvre ses recettes, un clic droit ses usages
         GuideLinks.setJei((stack, uses) -> runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
               .createFocus(uses ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT, mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack)));

@@ -30,6 +30,16 @@ public final class HabitantPois {
     private HabitantPois() {
     }
 
+    /**
+     * 1.1.0 (lot 17) : rend un point d'interet (lit, poste) s'il existe encore. Un bloc casse retire deja le sien, et
+     * {@code PoiManager.release} sur une case sans point d'interet fait planter le serveur (« POI never registered »).
+     */
+    public static void release(ServerLevel level, BlockPos pos) {
+        if (level.getPoiManager().getType(pos).isPresent()) {
+            level.getPoiManager().release(pos);
+        }
+    }
+
     /** Lit de l'habitant (tete du lit, meme dimension, toujours un lit) ; sinon en prend un libre. Null s'il n'y en a aucun. */
     @Nullable
     public static BlockPos home(ServerLevel level, HabitantEntity h, boolean claim) {
@@ -39,7 +49,7 @@ public final class HabitantPois {
             if (g.dimension() == level.dimension() && isBed(level.getBlockState(g.pos()))) {
                 return g.pos();
             }
-            level.getPoiManager().release(g.pos());
+            release(level, g.pos());
             h.getBrain().eraseMemory(MemoryModuleType.HOME);
         }
         if (!claim || (h.villageSettings() != null && !h.villageSettings().autoHome)) {
@@ -96,8 +106,9 @@ public final class HabitantPois {
         if (g.dimension() != level.dimension() || g.pos().distSqr(h.blockPosition()) > 64 * 64) {
             return null;
         }
-        if (level.getBlockState(g.pos()).isAir()) {
-            level.getPoiManager().release(g.pos());
+        //1.1.0 (lot 17) : poste casse ou remplace par un autre bloc : il n'en a plus
+        if (level.getBlockState(g.pos()).isAir() || level.getPoiManager().getType(g.pos()).isEmpty()) {
+            release(level, g.pos());
             h.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
             return null;
         }
@@ -123,7 +134,7 @@ public final class HabitantPois {
             }
         }
         if (prof == null) {
-            level.getPoiManager().release(p);
+            release(level, p);
             return false;
         }
         h.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(level.dimension(), p));

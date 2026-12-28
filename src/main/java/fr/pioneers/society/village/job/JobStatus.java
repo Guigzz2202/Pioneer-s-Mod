@@ -238,7 +238,7 @@ public final class JobStatus {
             case "no_torch" -> new ItemStack(Items.TORCH);
             case "no_seed" -> {
                 Item seed = FarmActivity.missingSeed(level, t);
-                yield seed == null ? new ItemStack(Items.WHEAT_SEEDS) : new ItemStack(seed);
+                yield new ItemStack(seed == null ? FarmActivity.defaultSeed() : seed);
             }
             //1.1.0 (lot 16) : Chantier sans plan (un plan s'y donne a l'ecran du bloc), materiau qui manque a la passe des poses
             case "no_plan" -> new ItemStack(Items.PAPER);

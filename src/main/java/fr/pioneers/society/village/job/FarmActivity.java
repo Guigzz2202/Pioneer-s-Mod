@@ -72,8 +72,25 @@ public final class FarmActivity implements Activity {
 
     // ------------------------------------------------------------------ champs
 
-    /** 1.1.0 (lot 10) : culture d'un Champ sans reglage (le joueur la change dans l'ecran du Champ). */
+    /**
+     * 1.1.0 (lot 10) : culture d'un Champ sans reglage (le joueur la change dans l'ecran du Champ). Lot 17 : se lit comme la graine du mod
+     * qui la remplace ({@link #seedOf}).
+     */
     public static final String DEFAULT_CROP = "minecraft:wheat_seeds";
+
+    /**
+     * 1.1.0 (lot 17) : la graine du mod qui remplace une graine vanilla (le joueur n'a jamais que celle-ci : une graine vanilla est
+     * convertie des qu'elle entre dans un inventaire), sinon la graine elle-meme.
+     */
+    public static Item mod(Item seed) {
+        Item r = fr.pioneers.core.vanilla.VanillaReplacements.replacementOf(seed);
+        return r != null && isSeed(r) ? r : seed;
+    }
+
+    /** 1.1.0 (lot 17) : graine d'un Champ sans reglage : le ble (du mod). */
+    public static Item defaultSeed() {
+        return mod(Items.WHEAT_SEEDS);
+    }
     /** Recolte d'une graine : le premier produit qui n'est pas la graine (ble pour les graines de ble), calcule une fois. */
     private static final Map<Item, Item> PRODUCE = new HashMap<>();
 
@@ -125,8 +142,8 @@ public final class FarmActivity implements Activity {
         if ("rows".equals(field.settings.getString("pattern")) && field.settings.contains("crop2") && (row & 1) == 1) {
             id = field.settings.getString("crop2");
         }
-        Item it = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id));
-        return isSeed(it) ? it : Items.WHEAT_SEEDS;
+        Item it = mod(BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id)));
+        return isSeed(it) ? it : defaultSeed();
     }
 
     public static String cropId(Item seed) {
@@ -148,6 +165,13 @@ public final class FarmActivity implements Activity {
             }
             if (plant != Plant.CROP || !(s instanceof BlockItem bi) || !(bi.getBlock() instanceof CropBlock crop)) {
                 return s;
+            }
+            //1.1.0 (lot 17) : culture du mod (sans table de butin : sa recolte vient de sa fiche, ble pour le ble)
+            if (crop instanceof fr.pioneers.farm.crop.FarmCropBlock fc) {
+                Item p = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(fc.def().produce()));
+                if (p != Items.AIR) {
+                    return p;
+                }
             }
             try {
                 for (ItemStack d : Block.getDrops(crop.getStateForAge(crop.getMaxAge()), level, BlockPos.ZERO, null)) {
@@ -223,7 +247,8 @@ public final class FarmActivity implements Activity {
                 Block b = s.getBlock();
                 if (b instanceof CropBlock crop) {
                     if (crop.isMaxAge(s)) {
-                        Item mine = crop.getCloneItemStack(c.level, at, s).getItem();
+                        //1.1.0 (lot 17) : une culture vanilla compte comme celle du mod qui la remplace (ble vanilla = ble du Champ)
+                        Item mine = mod(crop.getCloneItemStack(c.level, at, s).getItem());
                         //une autre culture que celle du Champ part toujours (le Champ change de culture)
                         if (mine != want || harvest.computeIfAbsent(want, w -> allowed(c, w))) {
                             Item replant = fallow || mine != want && plant != Plant.CROP ? null : want;

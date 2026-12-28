@@ -18757,11 +18757,20 @@
     },
     {
      "section": "The player village",
+     "title": "Wild villages",
+     "items": [
+      "pioneers:needs_board",
+      "minecraft:bell"
+     ],
+     "text": "Each wild village has its §lRepresentative§r: the oldest of its adults (the title is on their card). They speak for the village: §6Village Affairs§r opens the notices, reputation, making amends, workers for your ruins, and §lrecruitment§r.\n• Only §lMerchants§r trade; they also sell what the village Farmer, Fisher and Quarryman produce. A village without a Merchant gets one.\n• The Farmer harvests and replants the fields around the composter; the Fisher and the Quarryman go through the motions of their trade near their workstation.\n• A town hall placed on a wild village does not win its villagers over: you recruit them."
+    },
+    {
+     "section": "The player village",
      "title": "Recruits, travelers, births",
      "items": [
       "pioneers:town_hall"
      ],
-     "text": "• §lRecruit§r: on the sheet of a villager from a wild village, the §6Recruit to the village§r button appears at trust 3 if your village has room; they join you at the town hall and keep their profession (a Merchant keeps their trades).\n• §lTravelers§r: if the town hall welcomes them, a new villager arrives every 3 days.\n• §lBirths§r: per the town hall setting, with a free bed, up to 60 villagers."
+     "text": "• §lRecruit§r: at a wild village's Representative, §6Recruitment§r tab: an adult who likes you (§ltrust 3§r) follows you if your village has room; they keep their profession (a Merchant keeps their trades). The village loses 5 affinity with you for each departure, unless you are an §lAlly§r of its people.\n• A village you founded at the Needs Board joins you on its own once your town hall covers it.\n• §lTravelers§r: if the town hall welcomes them, a new villager arrives every 3 days.\n• §lBirths§r: per the town hall setting, with a free bed, up to 60 villagers. JEI, §6Village Jobs§r page: what each job block does."
     },
     {
      "section": "Notebook documents",

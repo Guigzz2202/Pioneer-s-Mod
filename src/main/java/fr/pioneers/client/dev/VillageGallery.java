@@ -342,6 +342,73 @@ final class VillageGallery {
         return true;
     }
 
+    /** 1.1.0 (lot 17) : habitants du village sauvage de la galerie (crees une fois), le premier est le Representant. */
+    private static final java.util.List<HabitantEntity> WILD = new java.util.ArrayList<>();
+    private static BlockPos wildBell = BlockPos.ZERO;
+
+    /**
+     * 1.1.0 (lot 17) : la cloche d'un village sauvage a 96 blocs, posee a la mise en place : son point d'interet s'inscrit a une tache
+     * suivante du serveur, avant que les habitants n'arrivent (sinon ils ne trouveraient pas leur village).
+     */
+    static void wildBell(ServerPlayer p) {
+        if (!WILD.isEmpty() && WILD.get(0).isAlive()) {
+            return;
+        }
+        ServerLevel level = p.serverLevel();
+        BlockPos at = p.blockPosition().offset(96, 0, 0);
+        level.getChunkAt(at);
+        wildBell = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+        level.setBlock(wildBell, Blocks.BELL.defaultBlockState(), 3);
+        //tronçons gardes charges : les habitants restent la d'une capture a l'autre (le joueur s'eloigne avec les scenes suivantes)
+        for (int cx = -1; cx <= 1; cx++) {
+            for (int cz = -1; cz <= 1; cz++) {
+                level.setChunkForced((wildBell.getX() >> 4) + cx, (wildBell.getZ() >> 4) + cz, true);
+            }
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 17) : le village sauvage : six habitants immobiles autour de la cloche (un Bibliothecaire de 75 jours, le Representant ;
+     * Fermier, Carrier, Pecheur, Forgeron d'armes, un desoeuvre), trois qui apprecient le joueur ; le joueur devant le Representant.
+     */
+    static HabitantEntity wild(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        if (WILD.isEmpty() || !WILD.get(0).isAlive()) {
+            WILD.clear();
+            BlockPos c = wildBell;
+            long today = fr.pioneers.society.habitant.HabitantSchedule.day(level.getDayTime());
+            net.minecraft.world.entity.npc.VillagerProfession[] profs = {net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN,
+                  net.minecraft.world.entity.npc.VillagerProfession.FARMER, net.minecraft.world.entity.npc.VillagerProfession.MASON,
+                  net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN, net.minecraft.world.entity.npc.VillagerProfession.WEAPONSMITH,
+                  net.minecraft.world.entity.npc.VillagerProfession.NONE};
+            int[] ages = {75, 40, 30, 22, 12, 5}, affinity = {20, 65, 45, 10, 0, 0};
+            for (int i = 0; i < profs.length; i++) {
+                HabitantEntity e = HabitantTypes.HABITANT.get().create(level);
+                double ang = i * Math.PI * 2 / profs.length;
+                BlockPos q = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                      c.offset((int) Math.round(Math.cos(ang) * 3), 0, (int) Math.round(Math.sin(ang) * 3)));
+                e.moveTo(q.getX() + 0.5, q.getY(), q.getZ() + 0.5, (float) Math.toDegrees(ang) + 90, 0);
+                e.setVillagerData(e.getVillagerData().setProfession(profs[i]).setLevel(2));
+                e.data().bornDay = today - ages[i];
+                e.setNoAi(true);
+                level.addFreshEntity(e);
+                fr.pioneers.society.village.Villagers.identify(level, e);
+                WILD.add(e);
+            }
+            for (int i = 0; i < WILD.size(); i++) {
+                if (affinity[i] != 0) {
+                    fr.pioneers.society.village.Villagers.change(level, WILD.get(i), p, affinity[i], "gallery");
+                }
+            }
+        }
+        HabitantEntity rep = WILD.get(0);
+        var wv = fr.pioneers.society.village.WildVillages.of(level, rep);
+        Pioneers.LOGGER.info("GALERIE village sauvage {} : Representant {}", wv == null ? null : wv.center,
+              wv == null ? null : fr.pioneers.society.village.WildVillages.representative(level, wv));
+        p.teleportTo(level, rep.getX(), rep.getY(), rep.getZ() - 2.5, 0F, 10F);
+        return rep;
+    }
+
     static void open(ServerPlayer p, String what) {
         ServerLevel level = p.serverLevel();
         switch (what) {
@@ -388,6 +455,14 @@ final class VillageGallery {
             }
             //1.1.0 (lot 11) : l'ecran de l'hotel de ville (tableau de bord)
             case "hall" -> fr.pioneers.society.village.hall.HallService.open(level, p, p.getUUID());
+            //1.1.0 (lot 17) : un village sauvage : la fiche de son Representant, sa vue (onglet Recrutement)
+            case "rep" -> fr.pioneers.society.village.Villagers.refresh(level, p, wild(p));
+            case "wild" -> {
+                HabitantEntity rep = wild(p);
+                net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                t.putInt("rep", rep.getId());
+                fr.pioneers.society.village.Villages.boardRequest(p, t, null);
+            }
             default -> Pioneers.LOGGER.info("GALERIE village:{} INCONNU", what);
         }
     }

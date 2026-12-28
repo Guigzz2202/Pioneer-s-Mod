@@ -16,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +65,10 @@ public class BoardScreen extends Screen {
     private int hired, candidates, affinity;
     private long wage;
     private CompoundTag repairs = new CompoundTag();
+    /** 1.1.0 (lot 17) : vue ouverte chez le Representant d'un village sauvage (son entite ; 0 : au Tableau), son nom et le recrutement. */
+    private int rep;
+    private Component repName = Component.empty();
+    private CompoundTag recruit = new CompoundTag();
     @Nullable
     private Component message;
     private int tab, scroll, contentH;
@@ -108,6 +113,36 @@ public class BoardScreen extends Screen {
         allowed = w.getBoolean("allowed");
         repairs = t.getCompound("repairs");
         message = t.contains("msg") ? Component.Serializer.fromJson(t.getString("msg")) : null;
+        rep = t.getInt("rep");
+        Component rn = t.contains("repName") ? Component.Serializer.fromJson(t.getString("repName")) : null;
+        repName = rn == null ? Component.empty() : rn;
+        recruit = t.getCompound("recruit");
+        if (rep == 0 && tab == 2) {
+            tab = 0;
+        }
+    }
+
+    /** 1.1.0 (lot 17) : galerie de captures : un onglet donne (s'il existe). */
+    public void galleryTab(int t) {
+        if (t < tabs()) {
+            tab = t;
+            scroll = 0;
+        }
+    }
+
+    /** Nombre d'onglets : Annonces, Reparations, et Recrutement chez le Representant. */
+    private int tabs() {
+        return rep != 0 ? 3 : 2;
+    }
+
+    /** Les cles de l'action : le Tableau (sa position) ou le Representant (son entite). */
+    private CompoundTag key() {
+        CompoundTag t = new CompoundTag();
+        t.putLong("pos", pos);
+        if (rep != 0) {
+            t.putInt("rep", rep);
+        }
+        return t;
     }
 
     static ItemStack stack(String id) {
@@ -136,12 +171,23 @@ public class BoardScreen extends Screen {
             return;
         }
         g.blit(Pioneers.rl("textures/gui/village/people_" + icon + ".png"), left + 8, topY + 6, 0, 0, 16, 16, 16, 16);
-        GuiDraw.text(g, font, villageName != null ? Component.translatable("village.pioneers.board.title_founded", villageName, owner)
-              : Component.translatable("village.pioneers.board.title", peopleName), left + 28, topY + 10, 1, TEXT, W - 40);
+        Component title = villageName != null ? Component.translatable("village.pioneers.board.title_founded", villageName, owner)
+              : Component.translatable("village.pioneers.board.title", peopleName);
+        if (rep != 0) {
+            //1.1.0 (lot 17) : le Representant parle au nom du village
+            GuiDraw.text(g, font, title, left + 28, topY + 6, 0.85F, TEXT, W - 40);
+            GuiDraw.text(g, font, Component.translatable("village.pioneers.rep.speaks", repName), left + 28, topY + 15, 0.65F, 0xFFE8C060, W - 40);
+        } else {
+            GuiDraw.text(g, font, title, left + 28, topY + 10, 1, TEXT, W - 40);
+        }
         //onglets
         boolean need = repairs.getBoolean("need");
-        tab(g, mx, my, 0, left + 8, Component.translatable("village.pioneers.board.tab.notices"), false);
-        tab(g, mx, my, 1, left + 8 + (W - 20) / 2 + 4, Component.translatable("village.pioneers.board.tab.repairs"), need);
+        int tw = (W - 20 - 4 * (tabs() - 2)) / tabs();
+        tab(g, mx, my, 0, left + 8, tw, Component.translatable("village.pioneers.board.tab.notices"), false);
+        tab(g, mx, my, 1, left + 8 + tw + 4, tw, Component.translatable("village.pioneers.board.tab.repairs"), need);
+        if (rep != 0) {
+            tab(g, mx, my, 2, left + 8 + 2 * (tw + 4), tw, Component.translatable("village.pioneers.rep.tab"), false);
+        }
         //corps qui defile
         int bodyTop = topY + BODY_Y, bodyBottom = topY + H - FOOT_H;
         int viewH = bodyBottom - bodyTop;
@@ -149,7 +195,7 @@ public class BoardScreen extends Screen {
         g.enableScissor(left + 2, bodyTop, left + W - 2, bodyBottom);
         int y0 = bodyTop - scroll;
         int firstBody = hits.size();
-        int end = tab == 0 ? notices(g, mx, my, y0) : repairs(g, mx, my, y0);
+        int end = tab == 0 ? notices(g, mx, my, y0) : tab == 1 ? repairs(g, mx, my, y0) : recruits(g, mx, my, y0);
         g.disableScissor();
         contentH = end - y0;
         //un bouton masque par le defilement ne se clique pas
@@ -169,8 +215,8 @@ public class BoardScreen extends Screen {
         super.render(g, mx, my, pt);
     }
 
-    private void tab(GuiGraphics g, int mx, int my, int index, int x, Component label, boolean dot) {
-        int w = (W - 20) / 2, y = topY + TAB_Y;
+    private void tab(GuiGraphics g, int mx, int my, int index, int x, int w, Component label, boolean dot) {
+        int y = topY + TAB_Y;
         boolean sel = tab == index, hover = mx >= x && mx < x + w && my >= y && my < y + 13;
         g.fill(x, y, x + w, y + 13, sel ? 0xFF26392F : hover ? 0xFF1E2A26 : 0xFF161E24);
         g.fill(x, y + 12, x + w, y + 13, sel ? ACCENT : 0xFF2E3A44);
@@ -258,8 +304,7 @@ public class BoardScreen extends Screen {
     }
 
     private void hire(boolean release) {
-        CompoundTag t = new CompoundTag();
-        t.putLong("pos", pos);
+        CompoundTag t = key();
         t.putBoolean("release", release);
         RpNet.toServer(RpActions.BOARD_HIRE, t);
         RpClient.play(RpSounds.PAPER_PIN.get(), 1.0F);
@@ -317,6 +362,45 @@ public class BoardScreen extends Screen {
             y = quest(g, mx, my, q, x, y, w);
         }
         return tail(g, y, x, w);
+    }
+
+    // ------------------------------------------------------------------ onglet Recrutement (1.1.0, lot 17 : chez le Representant)
+    private int recruits(GuiGraphics g, int mx, int my, int y) {
+        int x = left + 10, w = W - 22;
+        String block = recruit.getString("block");
+        int cost = recruit.getInt("cost");
+        Component intro = !block.isEmpty() ? Component.translatable("village.pioneers.rep.block." + block)
+              : cost > 0 ? Component.translatable("village.pioneers.rep.cost", cost) : Component.translatable("village.pioneers.rep.cost_ally");
+        y += GuiDraw.wrapped(g, font, intro, x, y + 2, 0.7F, block.isEmpty() ? DIM : WARN, w, 3, 8) * 8 + 6;
+        ListTag list = recruit.getList("list", Tag.TAG_COMPOUND);
+        if (list.isEmpty()) {
+            GuiDraw.text(g, font, Component.translatable("village.pioneers.rep.nobody"), x, y + 2, 0.75F, DIM, w);
+            return y + 16;
+        }
+        for (Tag tag : list) {
+            CompoundTag c = (CompoundTag) tag;
+            int trust = c.getInt("trust");
+            boolean ok = block.isEmpty() && trust >= 3;
+            g.fill(x, y, x + w, y + 20, 0xFF10161B);
+            Component name = Component.Serializer.fromJson(c.getString("name"));
+            GuiDraw.text(g, font, name == null ? Component.literal("?") : name, x + 4, y + 2, 0.75F, TEXT, w - 96);
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.role." + c.getString("role")), x + 4, y + 11, 0.6F, DIM, w - 96);
+            //confiance : 5 marques, pleines jusqu'a la confiance
+            for (int k = 0; k < 5; k++) {
+                int col = k < trust ? (trust >= 3 ? GOOD : WARN) : 0xFF2E3A44;
+                g.fill(x + w - 92 + k * 6, y + 7, x + w - 88 + k * 6, y + 11, col);
+            }
+            int id = c.getInt("id");
+            button(g, mx, my, x + w - 58, y + 2, 54, Component.translatable("village.pioneers.rep.recruit"), ok, () -> {
+                CompoundTag t = key();
+                t.putInt("entity", id);
+                RpNet.toServer(RpActions.VILLAGER_RECRUIT, t);
+                RpClient.play(RpSounds.PAPER_PIN.get(), 1.0F);
+            });
+            y += 22;
+        }
+        GuiDraw.wrapped(g, font, Component.translatable("village.pioneers.rep.trust_hint"), x, y + 2, 0.62F, DIM, w, 2, 8);
+        return y + 20;
     }
 
     /** Fin de l'onglet : emissaire en route, rappel du drapeau blanc, devise. */
@@ -402,8 +486,7 @@ public class BoardScreen extends Screen {
     }
 
     private void act(int action, String key, String value, @Nullable String type) {
-        CompoundTag t = new CompoundTag();
-        t.putLong("pos", pos);
+        CompoundTag t = key();
         t.putString(key, value);
         if (type != null) {
             t.putString("type", type);

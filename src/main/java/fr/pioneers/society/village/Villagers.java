@@ -342,8 +342,15 @@ public final class Villagers {
         //1.1.0 (lot 1) : role, age, etat, humeur, besoins, traits et famille de l'Habitant
         if (v instanceof fr.pioneers.society.habitant.HabitantEntity h) {
             CompoundTag ht = fr.pioneers.society.habitant.HabitantView.tag(level, h);
-            //1.1.0 (lot 8) : recrutement vers le village du joueur
-            ht.putBoolean("recruit", fr.pioneers.society.village.hall.VillageLife.eligible(level, player, h, Dialogue.trust(a)));
+            //1.1.0 (lot 17) : village sauvage : son Representant (titre sur sa fiche ; Tableau des besoins et recrutement chez lui seulement)
+            VillageData.Village wild = WildVillages.of(level, h);
+            fr.pioneers.society.habitant.HabitantEntity rep = wild == null ? null : WildVillages.representative(level, wild);
+            if (rep != null) {
+                ht.putBoolean("representative", rep == h);
+                ht.putString("repName", Component.Serializer.toJson(rep.getName()));
+                //il suivrait le joueur : on le recrute chez le Representant
+                ht.putBoolean("follow", rep != h && fr.pioneers.society.village.hall.VillageLife.eligible(level, player, h, Dialogue.trust(a)));
+            }
             //1.1.0 (lot 15) : ordres, nom : le joueur gere-t-il son village ? ordre en cours
             ht.putBoolean("manage", fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h));
             ht.putString("order", fr.pioneers.society.habitant.HabitantOrders.current(h));

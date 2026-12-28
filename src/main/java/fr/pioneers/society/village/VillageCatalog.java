@@ -159,6 +159,8 @@ public final class VillageCatalog {
             Map<String, Boolean> nk = new HashMap<>();
             Map<String, List<String>> gn = new HashMap<>();
             Map<String, Profession> pr = new HashMap<>();
+            //1.1.0 (lot 17) : equilibrage des blocs metier (niveaux) et de la Mine
+            JsonObject[] balance = new JsonObject[2];
             map.forEach((id, json) -> {
                 if (!id.getNamespace().equals(Pioneers.MODID)) {
                     return;
@@ -198,6 +200,10 @@ public final class VillageCatalog {
                     } else if (path.equals("repairs")) {
                         //1.9.1 (retours de Guillaume) : seuils d'hostilite et regles des reparations
                         RepairRules.set(VillageRepairs.parse(o));
+                    } else if (path.equals("levels")) {
+                        balance[0] = o;
+                    } else if (path.equals("mine")) {
+                        balance[1] = o;
                     } else if (path.equals("professions")) {
                         for (Map.Entry<String, JsonElement> e : o.entrySet()) {
                             if (e.getKey().startsWith("_")) {
@@ -241,6 +247,8 @@ public final class VillageCatalog {
             if (!pr.isEmpty()) {
                 professions = pr;
             }
+            fr.pioneers.society.village.job.JobLevels.load(balance[0]);
+            fr.pioneers.society.village.job.MineActivity.load(balance[1]);
         }
     }
 

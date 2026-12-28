@@ -34,7 +34,90 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class MineActivity implements Activity {
 
     static final MineActivity INSTANCE = new MineActivity();
-    static final int DIG = 40, BUILD = 30, EXPLOIT = 200, SIZE = 5;
+    static final int SIZE = 5;
+    /** 1.1.0 (lot 17) : durees des gestes (creuser, poser, exploiter), lues dans {@code mine.json} ({@link #load}). */
+    static int dig = 40, build = 30, exploit = 200;
+    /** 1.1.0 (lot 17) : chance de minerai (base et gain par niveau) et poids du gisement du mod sous la mine ({@code mine.json}). */
+    static int chanceBase = 25, chancePerLevel = 3, depositWeight = 40;
+
+    /** 1.1.0 (lot 17) : tranche de profondeur de la table de tirage (a partir de {@code fromY}) : minerais, et en plus en montagne. */
+    public record Band(int fromY, List<Weighted> ores, List<Weighted> mountains) {
+    }
+
+    /** Minerai d'une tranche par son identifiant (resolu au tirage : un objet absent est saute). */
+    public record Weighted(String id, int weight) {
+    }
+
+    /** Tranches par defaut (objets du mod qui remplacent les minerais vanilla : la Mine rend ce que rendent les minerais casses du monde). */
+    static final List<Band> BANDS_DEFAULT = List.of(
+          new Band(40, List.of(new Weighted("pioneers:coal", 50), new Weighted("pioneers:raw_copper", 30), new Weighted("pioneers:raw_iron", 20)),
+                List.of()),
+          new Band(0, List.of(new Weighted("pioneers:raw_iron", 35), new Weighted("pioneers:raw_copper", 25), new Weighted("pioneers:coal", 20),
+                new Weighted("pioneers:raw_tin", 15), new Weighted("pioneers:raw_gold", 5)), List.of()),
+          new Band(Integer.MIN_VALUE, List.of(new Weighted("pioneers:raw_iron", 30), new Weighted("pioneers:raw_gold", 20),
+                new Weighted("pioneers:lapis", 20), new Weighted("pioneers:raw_tin", 15), new Weighted("pioneers:diamond", 5)),
+                List.of(new Weighted("pioneers:emerald", 10))));
+    static List<Band> bands = BANDS_DEFAULT;
+
+    /**
+     * 1.1.0 (lot 17) : lit {@code data/pioneers/village/mine.json} (null : valeurs par defaut) : {@code gesture_ticks} (dig, build, exploit),
+     * {@code ore_chance} (base, per_level), {@code deposit_weight}, {@code bands} (from_y decroissants ; la derniere sans from_y = tout le
+     * reste ; ores et mountains : [{item, weight}]).
+     */
+    public static void load(@Nullable com.google.gson.JsonObject o) {
+        dig = 40;
+        build = 30;
+        exploit = 200;
+        chanceBase = 25;
+        chancePerLevel = 3;
+        depositWeight = 40;
+        bands = BANDS_DEFAULT;
+        if (o == null) {
+            return;
+        }
+        try {
+            if (o.has("gesture_ticks")) {
+                var g = o.getAsJsonObject("gesture_ticks");
+                dig = Math.max(5, g.get("dig").getAsInt());
+                build = Math.max(5, g.get("build").getAsInt());
+                exploit = Math.max(5, g.get("exploit").getAsInt());
+            }
+            if (o.has("ore_chance")) {
+                var c = o.getAsJsonObject("ore_chance");
+                chanceBase = Math.max(0, Math.min(100, c.get("base").getAsInt()));
+                chancePerLevel = Math.max(0, Math.min(10, c.get("per_level").getAsInt()));
+            }
+            if (o.has("deposit_weight")) {
+                depositWeight = Math.max(0, o.get("deposit_weight").getAsInt());
+            }
+            if (o.has("bands")) {
+                List<Band> out = new ArrayList<>();
+                for (var e : o.getAsJsonArray("bands")) {
+                    var b = e.getAsJsonObject();
+                    out.add(new Band(b.has("from_y") ? b.get("from_y").getAsInt() : Integer.MIN_VALUE, weights(b, "ores"), weights(b, "mountains")));
+                }
+                out.sort((x, y) -> Integer.compare(y.fromY(), x.fromY()));
+                if (!out.isEmpty() && out.get(out.size() - 1).fromY() == Integer.MIN_VALUE) {
+                    bands = List.copyOf(out);
+                } else {
+                    fr.pioneers.Pioneers.LOGGER.error("mine.json : la derniere tranche doit couvrir tout le reste (sans from_y), tranches par defaut");
+                }
+            }
+        } catch (RuntimeException ex) {
+            fr.pioneers.Pioneers.LOGGER.error("mine.json illisible : {}", ex.toString());
+        }
+    }
+
+    static List<Weighted> weights(com.google.gson.JsonObject b, String key) {
+        List<Weighted> out = new ArrayList<>();
+        if (b.has(key)) {
+            for (var e : b.getAsJsonArray(key)) {
+                var w = e.getAsJsonObject();
+                out.add(new Weighted(w.get("item").getAsString(), Math.max(0, w.get("weight").getAsInt())));
+            }
+        }
+        return List.copyOf(out);
+    }
     /** Fond par defaut et bornes (Poste de mine). */
     public static final int DEFAULT_DEPTH = -32, MIN_DEPTH = -56;
 
@@ -53,6 +136,11 @@ public final class MineActivity implements Activity {
         String id = t.settings.getString("ore");
         ResourceLocation rl = id.isEmpty() ? null : ResourceLocation.tryParse(id);
         Item i = rl == null ? Items.AIR : BuiltInRegistries.ITEM.get(rl);
+        //1.1.0 (lot 17) : un minerai vanilla vise avant (lot 13) se lit comme l'objet du mod qui le remplace
+        Item mod = fr.pioneers.core.vanilla.VanillaReplacements.replacementOf(i);
+        if (mod != null) {
+            i = mod;
+        }
         return i == Items.AIR ? null : i;
     }
 
@@ -63,8 +151,9 @@ public final class MineActivity implements Activity {
     public static List<Ore> weighted(ServerLevel level, JobTile tile, Parcel s, int y) {
         List<Ore> t = table(y, level.getBiome(new BlockPos(s.x0 + 2, y, s.z0 + 2)).is(BiomeTags.IS_MOUNTAIN));
         Deposits.Deposit dep = Deposits.at(level, s.x0 >> 4, s.z0 >> 4);
-        if (dep != null && dep.type().result() != Items.REDSTONE && dep.type().result() != Items.AIR) {
-            t.add(new Ore(dep.type().result(), 40));
+        //1.1.0 (lot 17) : jamais de redstone, ni le minerai de redstone du mod (regle permanente : la redstone ne vient que des foreuses)
+        if (dep != null && dep.type().result() != Items.AIR && !BuiltInRegistries.ITEM.getKey(dep.type().result()).getPath().contains("redstone")) {
+            t.add(new Ore(dep.type().result(), depositWeight));
         }
         Item target = target(tile);
         if (target != null) {
@@ -77,40 +166,47 @@ public final class MineActivity implements Activity {
         return t;
     }
 
-    /** Table de la tranche de profondeur du fond (specification ; a equilibrer). */
-    static List<Ore> table(int y, boolean mountains) {
+    /** Table de la tranche de profondeur du fond (1.1.0, lot 17 : {@code mine.json}, sinon les valeurs de la specification). */
+    public static List<Ore> table(int y, boolean mountains) {
         List<Ore> t = new ArrayList<>();
-        if (y >= 40) {
-            t.add(new Ore(Items.COAL, 50));
-            t.add(new Ore(Items.RAW_COPPER, 30));
-            t.add(new Ore(Items.RAW_IRON, 20));
-        } else if (y >= 0) {
-            t.add(new Ore(Items.RAW_IRON, 35));
-            t.add(new Ore(Items.RAW_COPPER, 25));
-            t.add(new Ore(Items.COAL, 20));
-            t.add(new Ore(tin(), 15));
-            t.add(new Ore(Items.RAW_GOLD, 5));
-        } else {
-            t.add(new Ore(Items.RAW_IRON, 30));
-            t.add(new Ore(Items.RAW_GOLD, 20));
-            t.add(new Ore(Items.LAPIS_LAZULI, 20));
-            t.add(new Ore(tin(), 15));
-            t.add(new Ore(Items.DIAMOND, 5));
-            if (mountains) {
-                t.add(new Ore(Items.EMERALD, 10));
+        for (Band b : bands) {
+            if (y >= b.fromY()) {
+                add(t, b.ores());
+                if (mountains) {
+                    add(t, b.mountains());
+                }
+                break;
             }
         }
         return t;
     }
 
-    static Item tin() {
-        Item i = BuiltInRegistries.ITEM.get(new ResourceLocation("pioneers", "raw_tin"));
-        return i == Items.AIR ? Items.RAW_COPPER : i;
+    static void add(List<Ore> t, List<Weighted> ws) {
+        for (Weighted w : ws) {
+            ResourceLocation rl = ResourceLocation.tryParse(w.id());
+            Item it = rl == null ? Items.AIR : BuiltInRegistries.ITEM.get(rl);
+            if (it != Items.AIR && w.weight() > 0) {
+                t.add(new Ore(it, w.weight()));
+            }
+        }
+    }
+
+    /** 1.1.0 (lot 17) : tous les minerais que la Mine peut rendre (toutes tranches, montagne comprise ; page JEI des metiers). */
+    public static List<Item> allOres() {
+        List<Item> out = new ArrayList<>();
+        for (Band b : bands) {
+            for (Ore o : table(b.fromY(), true)) {
+                if (!out.contains(o.item())) {
+                    out.add(o.item());
+                }
+            }
+        }
+        return out;
     }
 
     /** Chance (sur 100) qu'un geste d'exploitation rende un minerai. */
     public static int oreChance(int level) {
-        return 25 + 3 * (Math.max(1, Math.min(JobLevels.MAX, level)) - 1);
+        return Math.min(100, chanceBase + chancePerLevel * (Math.max(1, Math.min(JobLevels.MAX, level)) - 1));
     }
 
     @Nullable
@@ -169,7 +265,7 @@ public final class MineActivity implements Activity {
                 return null;
             }
             c.via = ladder(s, s.base);
-            return climb(new Task(cell(s, 4, y), JobLevels.ticks(EXPLOIT, c.level()), MineActivity::exploit));
+            return climb(new Task(cell(s, 4, y), JobLevels.ticks(exploit, c.level()), MineActivity::exploit));
         }
         //creusement : ouverture (une case par geste), puis anneau, echelle, etais
         c.via = ladder(s, s.base);
@@ -178,11 +274,11 @@ public final class MineActivity implements Activity {
             BlockState st = c.level.getBlockState(at);
             if (!st.isAir() && !ours(st) && st.getFluidState().isEmpty()) {
                 c.tile.cursor2 = i;
-                return climb(new Task(at, JobLevels.ticks(DIG, c.level()), MineActivity::dig));
+                return climb(new Task(at, JobLevels.ticks(dig, c.level()), MineActivity::dig));
             }
             if (!st.getFluidState().isEmpty()) {
                 c.tile.cursor2 = i;
-                return climb(new Task(at, JobLevels.ticks(BUILD, c.level()), MineActivity::dig));
+                return climb(new Task(at, JobLevels.ticks(build, c.level()), MineActivity::dig));
             }
         }
         c.tile.cursor2 = 9;
@@ -194,7 +290,7 @@ public final class MineActivity implements Activity {
             c.status = "no_fence";
             return null;
         }
-        return climb(new Task(cell(s, 4, y), JobLevels.ticks(BUILD, c.level()), MineActivity::build));
+        return climb(new Task(cell(s, 4, y), JobLevels.ticks(build, c.level()), MineActivity::build));
     }
 
     /** Une tache dans le puits : l'habitant descend et remonte par l'echelle ({@link Task#climb}). */

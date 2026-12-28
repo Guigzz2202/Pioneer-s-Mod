@@ -69,15 +69,15 @@ public final class PatchP110AutonomieTests {
         JobTile farm = m.tile;
         //un autre bloc metier (Atelier du carrier) a 20 graines de ble qui ne lui servent a rien
         m.job(JobKind.QUARRY_HUT, 1, 8, 4, 11, new ItemStack(Items.STONE_PICKAXE));
-        m.chestTile().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 20));
+        m.chestTile().setItem(0, new ItemStack(PatchP110MetiersTests.seeds(), 20));
         JobTile quarry = m.tile;
         h.runAfterDelay(5, () -> {
             List<Supply.Need> ns = Supply.needs(h.getLevel(), farm);
             Supply.Need seeds = null, hoe = null;
             for (Supply.Need n : ns) {
-                if (n.item() == Items.WHEAT_SEEDS) {
+                if (n.item() == PatchP110MetiersTests.seeds()) {
                     seeds = n;
-                } else if (n.item() == Items.STONE_HOE) {
+                } else if (n.item() == JobKind.FARM.spareTool()) {
                     hoe = n;
                 }
             }
@@ -98,12 +98,12 @@ public final class PatchP110AutonomieTests {
         farm(m, h);
         FakePlayer p = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "gt_depot"));
         p.getInventory().clearContent();
-        p.getInventory().add(new ItemStack(Items.WHEAT_SEEDS, 20));
+        p.getInventory().add(new ItemStack(PatchP110MetiersTests.seeds(), 20));
         p.getInventory().add(new ItemStack(Items.DIRT, 10));
         int n = Supply.deposit(h.getLevel(), m.tile, p.getInventory());
         Gt.equal(16, n, "16 graines deposees (le manque, pas plus)");
-        Gt.equal(16, m.count(s -> s.is(Items.WHEAT_SEEDS)), "graines au coffre de la Ferme");
-        Gt.equal(4, p.getInventory().countItem(Items.WHEAT_SEEDS), "le reste dans l'inventaire");
+        Gt.equal(16, m.count(s -> s.is(PatchP110MetiersTests.seeds())), "graines au coffre de la Ferme");
+        Gt.equal(4, p.getInventory().countItem(PatchP110MetiersTests.seeds()), "le reste dans l'inventaire");
         Gt.equal(10, p.getInventory().countItem(Items.DIRT), "rien d'autre n'est pris");
         p.getInventory().clearContent();
         m.clean();
@@ -119,19 +119,19 @@ public final class PatchP110AutonomieTests {
         BlockPos farmChest = m.chest;
         m.job(JobKind.QUARRY_HUT, 1, 8, 4, 11, new ItemStack(Items.STONE_PICKAXE));
         BlockPos quarryChest = m.chest;
-        m.chestTile().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 20));
+        m.chestTile().setItem(0, new ItemStack(PatchP110MetiersTests.seeds(), 20));
         //le Fermier n'a pas de graine : il va les chercher a l'Atelier du carrier, les range, puis seme
         m.tile = farm;
         m.chest = farmChest;
         m.spawn(5, 5);
         h.succeedWhen(() -> {
-            Gt.check(countAt(h, quarryChest, s -> s.is(Items.WHEAT_SEEDS)) == 4, "16 graines prises chez le carrier (" + m.why() + ", carrier "
-                                                                                  + countAt(h, quarryChest, s -> s.is(Items.WHEAT_SEEDS)) + ", ferme "
-                                                                                  + m.count(s -> s.is(Items.WHEAT_SEEDS)) + ", porte "
-                                                                                  + m.worker.getInventory().countItem(Items.WHEAT_SEEDS) + ", sautes "
+            Gt.check(countAt(h, quarryChest, s -> s.is(PatchP110MetiersTests.seeds())) == 4, "16 graines prises chez le carrier (" + m.why() + ", carrier "
+                                                                                  + countAt(h, quarryChest, s -> s.is(PatchP110MetiersTests.seeds())) + ", ferme "
+                                                                                  + m.count(s -> s.is(PatchP110MetiersTests.seeds())) + ", porte "
+                                                                                  + m.worker.getInventory().countItem(PatchP110MetiersTests.seeds()) + ", sautes "
                                                                                   + farm.skip.keySet() + ", manques " + Supply.needs(h.getLevel(), farm)
                                                                                   + ", journal " + journal(farm) + ")");
-            h.assertBlockPresent(Blocks.WHEAT, new BlockPos(10, 2, 3));
+            Gt.check(h.getBlockState(new BlockPos(10, 2, 3)).getBlock() instanceof net.minecraft.world.level.block.CropBlock, "ble seme");
             m.clean();
         });
     }
@@ -176,12 +176,18 @@ public final class PatchP110AutonomieTests {
         PatchP110MetiersTests.Hamlet m = new PatchP110MetiersTests.Hamlet(h, Gt.BORDER_SIZE);
         m.job(JobKind.MINE, 1, 1, 4, 4, new ItemStack(Items.STONE_PICKAXE));
         Parcel s = m.parcel(7, 1, 11, 5, ParcelType.UNTYPED);
-        int gold = weight(MineActivity.weighted(h.getLevel(), m.tile, s, -20), Items.RAW_GOLD);
+        //1.1.0 (lot 17) : la Mine rend les objets du mod qui remplacent les minerais vanilla
+        Item rawGold = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(fr.pioneers.Pioneers.rl("raw_gold"));
+        Item rawIron = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(fr.pioneers.Pioneers.rl("raw_iron"));
+        int gold = weight(MineActivity.weighted(h.getLevel(), m.tile, s, -20), rawGold);
         Gt.equal(20, gold, "or : poids 20 au fond sans minerai vise");
+        m.tile.settings.putString("ore", "pioneers:raw_gold");
+        Gt.equal(rawGold, MineActivity.target(m.tile), "minerai vise");
+        //un reglage d'avant (minerai vanilla) vise l'objet du mod qui le remplace
         m.tile.settings.putString("ore", "minecraft:raw_gold");
-        Gt.equal(Items.RAW_GOLD, MineActivity.target(m.tile), "minerai vise");
-        Gt.equal(20 * MineActivity.TARGET_WEIGHT, weight(MineActivity.weighted(h.getLevel(), m.tile, s, -20), Items.RAW_GOLD), "or vise : poids x3");
-        Gt.equal(30, weight(MineActivity.weighted(h.getLevel(), m.tile, s, -20), Items.RAW_IRON), "le fer garde son poids");
+        Gt.equal(rawGold, MineActivity.target(m.tile), "minerai vise d'avant (vanilla)");
+        Gt.equal(20 * MineActivity.TARGET_WEIGHT, weight(MineActivity.weighted(h.getLevel(), m.tile, s, -20), rawGold), "or vise : poids x3");
+        Gt.equal(30, weight(MineActivity.weighted(h.getLevel(), m.tile, s, -20), rawIron), "le fer garde son poids");
         m.clean();
         h.succeed();
     }

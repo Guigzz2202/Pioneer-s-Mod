@@ -43,6 +43,11 @@ public final class PatchP110MetiersTests {
     private PatchP110MetiersTests() {
     }
 
+    /** 1.1.0 (lot 17) : graine de ble du mod (celle que le Fermier seme sans reglage, comme le joueur). */
+    static net.minecraft.world.item.Item seeds() {
+        return fr.pioneers.society.village.job.FarmActivity.defaultSeed();
+    }
+
     /** Un petit monde de test : village (chunks du gabarit), parcelle de batiment avec son bloc metier et un coffre, habitant affecte. */
     static final class Hamlet {
         final GameTestHelper h;
@@ -224,11 +229,12 @@ public final class PatchP110MetiersTests {
         h.setBlock(new BlockPos(10, 1, 3), Blocks.FARMLAND);
         h.setBlock(new BlockPos(10, 2, 3), ((CropBlock) Blocks.WHEAT).getStateForAge(7));
         m.spawn(5, 5);
-        m.chestTile().setItem(0, new ItemStack(Items.WHEAT_SEEDS, 4));
+        m.chestTile().setItem(0, new ItemStack(seeds(), 4));
         h.succeedWhen(() -> {
             Gt.check(m.count(s -> s.is(Items.WHEAT)) >= 1, "ble au coffre (" + m.why() + ")");
-            h.assertBlockPresent(Blocks.WHEAT, new BlockPos(10, 2, 3));
-            Gt.check(((CropBlock) Blocks.WHEAT).getAge(h.getBlockState(new BlockPos(10, 2, 3))) < 7, "ble replante");
+            //1.1.0 (lot 17) : replante avec la graine de ble du mod (celle du joueur)
+            net.minecraft.world.level.block.state.BlockState st = h.getBlockState(new BlockPos(10, 2, 3));
+            Gt.check(st.getBlock() instanceof CropBlock crop && !crop.isMaxAge(st), "ble replante (" + st + ")");
             m.clean();
         });
     }
@@ -348,7 +354,7 @@ public final class PatchP110MetiersTests {
         m.spawn(10, 8);
         fr.pioneers.logistics.warehouse.CounterTile inlet = (fr.pioneers.logistics.warehouse.CounterTile) m.level.getBlockEntity(h.absolutePos(new BlockPos(14, 2, 3)));
         fr.pioneers.logistics.warehouse.CounterTile outlet = (fr.pioneers.logistics.warehouse.CounterTile) m.level.getBlockEntity(h.absolutePos(new BlockPos(16, 2, 3)));
-        Gt.equal(1L, (long) fr.pioneers.society.village.job.VillageWarehouse.deficits(m.level, lumber).getOrDefault(Items.STONE_AXE, 0), "hache de rechange demandee");
+        Gt.equal(1L, (long) fr.pioneers.society.village.job.VillageWarehouse.deficits(m.level, lumber).getOrDefault(JobKind.LUMBER_CAMP.spareTool(), 0), "hache de rechange demandee");
         ItemStack pack = fr.pioneers.society.village.job.PackageItem.make(List.of(new ItemStack(Items.BREAD, 3)), m.village.founder);
         Gt.check(pack.hasTag() && pack.getTag().getList("contents", 10).size() == 1, "colis : son contenu");
         h.succeedWhen(() -> {
@@ -361,7 +367,7 @@ public final class PatchP110MetiersTests {
             Gt.check(logs >= 32, "buches deposees a l'entree (" + logs + " ; " + m.why() + ")");
             boolean axe = false;
             for (fr.pioneers.logistics.warehouse.CounterUnit.Keep k : outlet.counter().keeps()) {
-                axe |= k.proto.is(Items.STONE_AXE);
+                axe |= k.proto.is(JobKind.LUMBER_CAMP.spareTool());
             }
             Gt.check(axe, "regle garder N de la hache a la sortie");
             m.clean();

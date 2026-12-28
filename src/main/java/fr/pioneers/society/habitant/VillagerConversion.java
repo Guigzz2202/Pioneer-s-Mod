@@ -42,6 +42,9 @@ public final class VillagerConversion {
     private VillagerConversion() {
     }
 
+    /** 1.1.0 (lot 17) : etiquette d'entite d'un villageois qui reste vanilla (jamais converti : mesures, cartes d'aventure). */
+    public static final String KEEP = "pioneers_vanilla";
+
     public static boolean auto(@Nullable MinecraftServer server) {
         return server != null && !(server instanceof GameTestServer);
     }
@@ -49,7 +52,7 @@ public final class VillagerConversion {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         Entity e = event.getEntity();
-        if (!event.getLevel().isClientSide && e.getType() == EntityType.VILLAGER && auto(event.getLevel().getServer())
+        if (!event.getLevel().isClientSide && e.getType() == EntityType.VILLAGER && auto(event.getLevel().getServer()) && !e.getTags().contains(KEEP)
             && e instanceof Villager v && !HabitantRole.foreign(v.getVillagerData().getProfession())) {
             PENDING.add(new Pending(event.getLevel().dimension(), e.getUUID()));
         }

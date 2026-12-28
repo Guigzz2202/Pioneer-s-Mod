@@ -70,6 +70,15 @@ public final class VillagerTrade implements Trade.TradePartner {
         return PioneerApi.day(level);
     }
 
+    /** 1.1.0 (lot 17) : metiers primaires dont ce villageois, Marchand d'un village sauvage, porte les offres (vide sinon). */
+    private List<String> primaries() {
+        if (!(villager instanceof fr.pioneers.society.habitant.HabitantEntity) || !WildVillages.merchant(villager)) {
+            return List.of();
+        }
+        VillageData.Village w = WildVillages.of(level, villager);
+        return w == null ? List.of() : WildVillages.primaries(level, w);
+    }
+
     /** Raison de refuser l'echange (cle de langue) ou null. */
     @Nullable
     static String refusal(ServerLevel level, ServerPlayer player, Villager v) {
@@ -79,6 +88,10 @@ public final class VillagerTrade implements Trade.TradePartner {
         }
         if ("minecraft:none".equals(prof)) {
             return "village.pioneers.refuse.idle";
+        }
+        //1.1.0 (lot 17) : dans un village sauvage, seuls les Marchands echangent (les offres des metiers primaires passent chez eux)
+        if (v instanceof fr.pioneers.society.habitant.HabitantEntity && !WildVillages.merchant(v) && WildVillages.of(level, v) != null) {
+            return "village.pioneers.refuse.merchant";
         }
         VillagerLore lore = VillagerLore.get(v);
         if (ReputationApi.tier(player, lore.people).refuse()) {
@@ -175,6 +188,18 @@ public final class VillagerTrade implements Trade.TradePartner {
                 out.add(new Trade.Offer(lot(s), -1));
             }
         }
+        //1.1.0 (lot 17) : le Marchand d'un village sauvage vend aussi ce que vendent les metiers primaires du village
+        List<String> primaries = primaries();
+        for (String p : primaries) {
+            VillageCatalog.Profession pp = VillageCatalog.profession(p);
+            if (pp != null) {
+                for (ItemStack s : pp.version(d.version()).sells()) {
+                    if (seen.add(s.getItem())) {
+                        out.add(new Trade.Offer(lot(s), -1));
+                    }
+                }
+            }
+        }
         if (v != null && v.services.contains("workshop") && d.workshopMaxAge() >= 2) {
             for (ItemStack s : ver.workshopSells()) {
                 if (seen.add(s.getItem())) {
@@ -195,7 +220,8 @@ public final class VillagerTrade implements Trade.TradePartner {
             }
         }
         //stock exclusif du peuple, au palier Estime ou plus, chez les metiers qui le portent
-        if (ReputationApi.tier(player, lore().people).exclusive() && exclusiveProfession(prof, d)) {
+        if (ReputationApi.tier(player, lore().people).exclusive()
+            && (exclusiveProfession(prof, d) || primaries.stream().anyMatch(p -> exclusiveProfession(p, d)))) {
             for (ItemStack s : d.exclusive()) {
                 if (seen.add(s.getItem())) {
                     out.add(new Trade.Offer(lot(s), -1));
@@ -234,6 +260,13 @@ public final class VillagerTrade implements Trade.TradePartner {
     @Override
     public List<Item> buyList(ServerPlayer player) {
         Set<Item> out = new LinkedHashSet<>(version().buys());
+        //1.1.0 (lot 17) : le Marchand d'un village sauvage achete aussi pour les metiers primaires du village
+        for (String p : primaries()) {
+            VillageCatalog.Profession pp = VillageCatalog.profession(p);
+            if (pp != null) {
+                out.addAll(pp.version(doctrine().version()).buys());
+            }
+        }
         for (ItemStack s : doctrine().scraps()) {
             out.add(s.getItem());
         }

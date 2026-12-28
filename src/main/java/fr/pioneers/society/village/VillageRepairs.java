@@ -368,6 +368,10 @@ public final class VillageRepairs {
     // ------------------------------------------------------------------ actions du Tableau
     @Nullable
     static VillageData.Village boardVillage(ServerPlayer player, CompoundTag t) {
+        //1.1.0 (lot 17) : rachat des fautes et taches aupres du Representant
+        if (t.getInt("rep") != 0) {
+            return Villagers.active() ? WildVillages.spokesman(player.serverLevel(), player, t.getInt("rep")) : null;
+        }
         BlockPos pos = BlockPos.of(t.getLong("pos"));
         if (player.distanceToSqr(pos.getCenter()) > BOARD_REACH * BOARD_REACH || !Villagers.active()) {
             return null;
@@ -378,6 +382,9 @@ public final class VillageRepairs {
     static void reply(ServerPlayer player, CompoundTag t, @Nullable Component msg) {
         CompoundTag again = new CompoundTag();
         again.putLong("pos", t.getLong("pos"));
+        if (t.getInt("rep") != 0) {
+            again.putInt("rep", t.getInt("rep"));
+        }
         Villages.boardRequest(player, again, msg);
     }
 

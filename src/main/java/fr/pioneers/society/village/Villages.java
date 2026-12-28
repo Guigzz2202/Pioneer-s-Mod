@@ -180,6 +180,8 @@ public final class Villages {
     /** Un village pres d'un joueur : decor la premiere fois, services, evenement, etat des fontaines et lampadaires. */
     static void visit(ServerLevel level, VillageData.Village v) {
         VillageData data = VillageData.get(level);
+        //1.1.0 (lot 17) : un village sans Marchand en recoit un
+        WildVillages.visit(level, v);
         //1.9.1 (retours de Guillaume) : place d'un seul tenant ; une place posee par l'ancienne regle est refaite une fois
         if ((!v.decor || v.decorVersion < VillageDecor.VERSION) && PiCommonConfig.get(RpConfig.VILLAGE_DECOR, true)) {
             if (VillageDecor.refresh(level, v)) {
@@ -531,16 +533,33 @@ public final class Villages {
     }
 
     /** 1.9.1 (retours de Guillaume) : vue du Tableau, avec la section « Reparations » et un message (reponse a une action). */
-    static void boardRequest(ServerPlayer player, CompoundTag t, @Nullable Component msg) {
+    public static void boardRequest(ServerPlayer player, CompoundTag t, @Nullable Component msg) {
         ServerLevel level = player.serverLevel();
         BlockPos pos = BlockPos.of(t.getLong("pos"));
-        if (player.distanceToSqr(pos.getCenter()) > 64) {
-            return;
+        //1.1.0 (lot 17) : le Representant d'un village sauvage parle au nom du village : meme vue, ouverte depuis sa fiche
+        int rep = t.getInt("rep");
+        VillageData.Village v;
+        if (rep != 0) {
+            v = WildVillages.spokesman(level, player, rep);
+            if (v == null) {
+                player.displayClientMessage(Component.translatable("village.pioneers.rep.gone"), true);
+                return;
+            }
+            pos = v.center;
+        } else {
+            if (player.distanceToSqr(pos.getCenter()) > 64) {
+                return;
+            }
+            VillageData.Village owned = VillageData.get(level).owned(pos);
+            v = owned != null ? owned : VillageData.get(level).nearest(pos, DISCOVERY);
         }
-        VillageData.Village owned = VillageData.get(level).owned(pos);
-        VillageData.Village v = owned != null ? owned : VillageData.get(level).nearest(pos, DISCOVERY);
         CompoundTag out = new CompoundTag();
         out.putLong("pos", pos.asLong());
+        if (rep != 0 && level.getEntity(rep) instanceof net.minecraft.world.entity.npc.Villager speaker) {
+            out.putInt("rep", rep);
+            out.putString("repName", Component.Serializer.toJson(speaker.getName()));
+            out.put("recruit", WildVillages.recruitView(level, player, v));
+        }
         if (v == null) {
             out.putBoolean("none", true);
             RpNet.send(player, RpActions.BOARD_VIEW, out);
@@ -649,10 +668,16 @@ public final class Villages {
     static void boardHire(ServerPlayer player, CompoundTag t) {
         ServerLevel level = player.serverLevel();
         BlockPos pos = BlockPos.of(t.getLong("pos"));
-        if (player.distanceToSqr(pos.getCenter()) > 64) {
-            return;
+        VillageData.Village v;
+        if (t.getInt("rep") != 0) {
+            //1.1.0 (lot 17) : ouvriers engages aupres du Representant
+            v = WildVillages.spokesman(level, player, t.getInt("rep"));
+        } else {
+            if (player.distanceToSqr(pos.getCenter()) > 64) {
+                return;
+            }
+            v = VillageData.get(level).nearest(pos, DISCOVERY);
         }
-        VillageData.Village v = VillageData.get(level).nearest(pos, DISCOVERY);
         RuinSites.Site site = v == null ? null : worksite(level, v, player);
         if (v == null || site == null) {
             return;
@@ -690,6 +715,9 @@ public final class Villages {
         RuinSites.get(level).changed();
         CompoundTag again = new CompoundTag();
         again.putLong("pos", pos.asLong());
+        if (t.getInt("rep") != 0) {
+            again.putInt("rep", t.getInt("rep"));
+        }
         //1.9.1 (retours de Guillaume) : plus de bulle ; la replique de l'ouvrier s'ecrit dans le Tableau, avec son nom
         boardRequest(player, again, speaker != null && line != null ? Component.translatable("village.pioneers.dialogue.said", speaker.getDisplayName(),
               Component.translatable(line)) : null);

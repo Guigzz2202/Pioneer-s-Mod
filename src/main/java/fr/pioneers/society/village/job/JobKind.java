@@ -22,7 +22,8 @@ public enum JobKind {
     //1.1.0 (lot 10) : les cultures sont celles de ses Champs (ecran du Champ, produits « crop:<graine> » : FarmActivity.crops) ;
     //lot 12 : les Enclos ont leur propre bloc metier (ANIMAL_PEN)
     FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD), s -> s.is(ItemTags.HOES), List.of()),
-    FISHING_HUT(HabitantRole.FISHER, Set.of(ParcelType.FISHERY), s -> s.is(Items.FISHING_ROD), List.of(
+    //1.1.0 (lot 17) : les cannes du mod (bambou, bronze, acier) : la canne vanilla est remplacee des qu'un joueur la prend
+    FISHING_HUT(HabitantRole.FISHER, Set.of(ParcelType.FISHERY), s -> s.is(Items.FISHING_ROD) || s.getItem() instanceof fr.pioneers.farm.fish.PiRodItem, List.of(
           new Product("fish", s -> s.is(ItemTags.FISHES)))),
     QUARRY_HUT(HabitantRole.QUARRYMAN, Set.of(ParcelType.QUARRY), s -> s.is(ItemTags.PICKAXES), List.of(
           new Product("stone", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE) || s.is(Items.ANDESITE) || s.is(Items.DIORITE)
@@ -150,6 +151,14 @@ public enum JobKind {
     /** 1.1.0 (lot 5) : outil de rechange demande a l'entrepot (null : le metier n'en a pas). */
     @Nullable
     public Item spareTool() {
+        Item vanilla = vanillaSpare();
+        //1.1.0 (lot 17) : l'outil du mod qui remplace l'outil vanilla (le joueur et le village n'ont jamais que lui)
+        Item mod = vanilla == null ? null : fr.pioneers.core.vanilla.VanillaReplacements.replacementOf(vanilla);
+        return mod != null ? mod : vanilla;
+    }
+
+    @Nullable
+    private Item vanillaSpare() {
         return switch (this) {
             case LUMBER_CAMP -> Items.STONE_AXE;
             case FARM -> Items.STONE_HOE;

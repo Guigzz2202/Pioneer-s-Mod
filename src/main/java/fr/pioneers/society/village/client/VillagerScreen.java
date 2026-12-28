@@ -241,6 +241,15 @@ public class VillagerScreen extends Screen {
         int x = x0 + 8, w = HAB_W - 16, y = y0 + 9;
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.role." + h.getString("role")), x, y, 1, TEXT, w);
         y += 11;
+        //1.1.0 (lot 17) : le Representant de son village sauvage (son titre, ou son nom sur la fiche des autres)
+        if (h.getBoolean("representative")) {
+            GuiDraw.text(g, font, Component.translatable("village.pioneers.rep.title"), x, y, 0.75F, 0xFFE8C060, w);
+            y += 10;
+        } else if (h.contains("repName")) {
+            Component rn = Component.Serializer.fromJson(h.getString("repName"));
+            GuiDraw.text(g, font, Component.translatable("village.pioneers.rep.of", rn == null ? Component.literal("?") : rn), x, y, 0.62F, DIM, w);
+            y += 9;
+        }
         Component age = Component.translatable("habitant.pioneers.age." + h.getString("age"));
         if (h.contains("job")) {
             age = age.copy().append(" · ").append(Component.translatable("block.pioneers." + h.getString("job")));
@@ -320,11 +329,14 @@ public class VillagerScreen extends Screen {
             y += 8;
         }
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.children", h.getInt("children")), x, y, 0.65F, DIM, w);
-        //1.1.0 (lot 8) : recruter vers son village
-        if (h.getBoolean("recruit")) {
+        //1.1.0 (lot 17) : le Representant parle au nom du village (Tableau des besoins, recrutement) ; un autre habitant qui suivrait le
+        //joueur le renvoie vers lui
+        if (h.getBoolean("representative")) {
             int bx = x0 + 8, by = y0 + H - 22;
             g.fill(bx, by, bx + HAB_W - 16, by + 14, 0xFF2C3E46);
-            GuiDraw.center(g, font, Component.translatable("habitant.pioneers.recruit"), bx + (HAB_W - 16) / 2F, by + 3, 0.8F, ACCENT, HAB_W - 20);
+            GuiDraw.center(g, font, Component.translatable("village.pioneers.rep.affairs"), bx + (HAB_W - 16) / 2F, by + 3, 0.8F, ACCENT, HAB_W - 20);
+        } else if (h.getBoolean("follow")) {
+            GuiDraw.wrapped(g, font, Component.translatable("village.pioneers.rep.follow_hint"), x0 + 8, y0 + H - 24, 0.6F, ACCENT, HAB_W - 16, 2, 7);
         }
     }
 
@@ -469,12 +481,17 @@ public class VillagerScreen extends Screen {
                 }
             }
         }
-        if (habitant != null && habitant.getBoolean("recruit")
+        if (habitant != null && habitant.getBoolean("representative")
             && inside(mx, my, left + W + HAB_GAP + 8, top + H - 22, HAB_W - 16, 14)) {
-            action = RpActions.VILLAGER_RECRUIT;
+            //1.1.0 (lot 17) : affaires du village chez son Representant (vue du Tableau des besoins)
+            CompoundTag t = new CompoundTag();
+            t.putInt("rep", entity);
+            RpNet.toServer(RpActions.BOARD_REQUEST, t);
+            RpClient.play(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.0F);
+            return true;
         }
         if (action >= 0) {
-            //recrutement : rien d'autre a tester
+            //rien d'autre a tester
         } else if (inside(mx, my, left + 8, top + BTN_Y, bwid, BTN_H) && canTrade) {
             action = RpActions.VILLAGER_TRADE;
         } else if (inside(mx, my, left + 12 + bwid, top + BTN_Y, bwid, BTN_H)) {

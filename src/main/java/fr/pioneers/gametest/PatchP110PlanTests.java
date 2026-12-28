@@ -67,7 +67,9 @@ public final class PatchP110PlanTests {
         Gt.check(b.contains("ph") && b.contains("jp"), "phrase et position du bloc");
         CompoundTag f = parcel(ps, field.id);
         Gt.equal("field", f.getString("type"), "le Champ");
-        Gt.equal("minecraft:wheat_seeds", f.getString("crop"), "culture par defaut");
+        //1.1.0 (lot 17) : la graine de ble du mod (la graine vanilla est remplacee)
+        Gt.equal(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(fr.pioneers.society.village.job.FarmActivity.defaultSeed()).toString(),
+              f.getString("crop"), "culture par defaut");
         Gt.equal(4, f.getIntArray("b").length, "contour");
         Gt.check(v.contains("dash") && v.contains("today") && v.contains("blocks") && v.contains("habitants"), "tableau de bord, production, statistiques");
         Gt.equal(1, v.getList("blocks", Tag.TAG_COMPOUND).size(), "statistiques du bloc");

@@ -64,7 +64,7 @@ public final class PatchP110InterfacesTests {
         Gt.check(check(cs, "workers").hint() != null, "conseil pour embaucher");
         JobStatus.Check tool = check(cs, "tool");
         Gt.equal(JobStatus.BAD, tool.state(), "sans houe : ligne barree");
-        Gt.check(tool.icon().is(Items.STONE_HOE), "la houe de rechange en icone");
+        Gt.check(tool.icon().is(JobKind.FARM.spareTool()), "la houe de rechange en icone");
         Gt.equal(JobStatus.OK, check(cs, "parcel").state(), "parcelle valide");
         Gt.equal(JobStatus.OK, check(cs, "storage").state(), "un coffre");
         Gt.equal(JobStatus.BAD, check(cs, "works").state(), "aucun Champ");
@@ -135,7 +135,8 @@ public final class PatchP110InterfacesTests {
         h.setBlock(new BlockPos(10, 1, 3), Blocks.FARMLAND);
         h.setBlock(new BlockPos(10, 2, 3), ((CropBlock) Blocks.WHEAT).getStateForAge(7));
         //« garder 8 » et deja 10 bles au coffre : le ble mur reste sur pied
-        m.tile.product("crop:minecraft:wheat_seeds")[1] = 8;
+        //1.1.0 (lot 17) : le ble vanilla compte comme le ble du mod du Champ
+        m.tile.product(fr.pioneers.society.village.job.FarmActivity.cropId(fr.pioneers.society.village.job.FarmActivity.defaultSeed()))[1] = 8;
         m.chestTile().setItem(0, new ItemStack(Items.WHEAT, 10));
         m.spawn(5, 5);
         h.runAfterDelay(300, () -> {
@@ -206,7 +207,7 @@ public final class PatchP110InterfacesTests {
         m.spawn(5, 5);
         h.succeedWhen(() -> {
             Gt.equal(1, m.worker.bubble(), "bulle d'arret (" + m.why() + ")");
-            Gt.check(m.worker.need().is(Items.STONE_HOE), "la houe dans la bulle : " + m.worker.need());
+            Gt.check(m.worker.need().is(JobKind.FARM.spareTool()), "la houe dans la bulle : " + m.worker.need());
             m.clean();
         });
     }

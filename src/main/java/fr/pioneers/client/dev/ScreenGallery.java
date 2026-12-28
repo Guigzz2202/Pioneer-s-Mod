@@ -80,6 +80,15 @@ public final class ScreenGallery {
         return id.startsWith("plan:");
     }
 
+    /** 1.1.0 (lot 17) : {@code jei:<categorie>} : la page JEI d'une categorie du mod (nom logique), tout l'ecran. */
+    private static boolean jei(String id) {
+        return id.startsWith("jei:");
+    }
+
+    /** 1.1.0 (lot 17) : ouvre une categorie JEI par son nom logique (pose par le greffon JEI ; null sans JEI). */
+    @javax.annotation.Nullable
+    public static java.util.function.Consumer<String> jeiPage;
+
     /** 1.0.7 : {@code map:deposits} : carte plein ecran, onglet Filons, avec les filons proches connus. */
     private static boolean map(String id) {
         return id.startsWith("map:");
@@ -156,6 +165,10 @@ public final class ScreenGallery {
                     mc.setScreen(new fr.pioneers.society.village.client.VillageMapScreen(null));
                 } else if ("village:notebook".equals(id)) {
                     fr.pioneers.society.rp.client.RpClient.openNotebook("village");
+                } else if (jei(id)) {
+                    if (jeiPage != null) {
+                        jeiPage.accept(id.substring(4));
+                    }
                 } else if (plan(id)) {
                     //1.1.0 (lot 16) : rien a ouvrir ; le temps que les sections se dessinent, sans interface
                     mc.options.hideGui = true;
@@ -179,6 +192,19 @@ public final class ScreenGallery {
                     phase = 4;
                     wait = 2;
                     return;
+                }
+                if (jei(id) && mc.screen != null) {
+                    String name = id.replace(':', '_');
+                    Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.screen.width, mc.screen.height, mc.getWindow().getGuiScale());
+                    Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {
+                    });
+                    phase = 4;
+                    wait = 2;
+                    return;
+                }
+                //1.1.0 (lot 17) : vue du Representant : l'onglet Recrutement
+                if ("village:wild".equals(id) && mc.screen instanceof fr.pioneers.society.village.client.BoardScreen b) {
+                    b.galleryTab(2);
                 }
                 if (village(id) && mc.screen != null && !cornered) {
                     cursorCorner(mc);
@@ -354,12 +380,18 @@ public final class ScreenGallery {
             }
             return false;
         }
+        if (jei(id)) {
+            return false;
+        }
         if (village(id) && p != null) {
             fr.pioneers.core.profile.PioneerProfile profile = fr.pioneers.core.profile.PioneerCap.find(p);
             if (profile != null) {
                 profile.initiated = true;
             }
             VillageGallery.setup(server, p, spot(p));
+            if ("village:wild".equals(id) || "village:rep".equals(id)) {
+                VillageGallery.wildBell(p);
+            }
             return false;
         }
         Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(Pioneers.MODID, id));

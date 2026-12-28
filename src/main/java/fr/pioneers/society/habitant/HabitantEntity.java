@@ -184,7 +184,8 @@ public class HabitantEntity extends Villager {
                 stopSleeping();
             }
             if (now >= nextNeeds) {
-                nextNeeds = now + 1000;
+                //1.1.0 (lot 17) : a 5 % pres : des habitants arrives ensemble ne relisent pas tous leurs besoins au meme tick
+                nextNeeds = now + 975 + getRandom().nextInt(51);
                 updateNeeds(sl);
             }
         }
@@ -235,7 +236,10 @@ public class HabitantEntity extends Villager {
         }
         if (v == null && !data.leaving) {
             var here = data2.at(level, blockPosition());
-            if (here != null && here.habitants.size() < fr.pioneers.society.village.hall.VillageRules.MAX_HABITANTS) {
+            //1.1.0 (lot 17) : au coeur d'un village sauvage, il ne rejoint pas de lui-meme le village pose par-dessus (recrutement chez le
+            //Representant) ; les habitants d'un village fonde au Tableau rejoignent celui de leur fondateur
+            if (here != null && here.habitants.size() < fr.pioneers.society.village.hall.VillageRules.MAX_HABITANTS
+                && fr.pioneers.society.village.WildVillages.mayJoin(level, this, here)) {
                 v = here;
                 data.village = here.founder;
                 here.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.joined", getName().getString());
@@ -345,7 +349,7 @@ public class HabitantEntity extends Villager {
         fr.pioneers.society.village.job.JobService.unassign(this);
         getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME).ifPresent(g -> {
             if (g.dimension() == level.dimension()) {
-                level.getPoiManager().release(g.pos());
+                fr.pioneers.society.habitant.ai.HabitantPois.release(level, g.pos());
             }
         });
         getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);

@@ -117,6 +117,15 @@ public final class HabitantGoals {
         return e instanceof Zombie || e instanceof AbstractIllager || e instanceof Vex || e instanceof Ravager || e instanceof Zoglin;
     }
 
+    /**
+     * 1.1.0 (lot 17) : prochain essai d'un but a {@code base} ticks, a 10 % pres au hasard : des habitants arrives ensemble (village charge
+     * d'un coup) ne refont pas tous leurs recherches au meme tick (mesure a 100 habitants : pics de 15 a 25 ms toutes les 10 s sans cela).
+     */
+    static long later(HabitantEntity h, long now, int base) {
+        int spread = Math.max(1, base / 5);
+        return now + base - spread / 2 + h.getRandom().nextInt(spread + 1);
+    }
+
     static HabitantSchedule.Phase phase(HabitantEntity h) {
         return h.phase();
     }
@@ -299,7 +308,7 @@ public final class HabitantGoals {
             if (sl == null || sl.getGameTime() < next) {
                 return false;
             }
-            next = sl.getGameTime() + 40;
+            next = later(h, sl.getGameTime(), 40);
             if (!danger(sl)) {
                 return false;
             }
@@ -321,7 +330,7 @@ public final class HabitantGoals {
         public void tick() {
             if (bed != null && h.getNavigation().isDone() && !bed.closerToCenterThan(h.position(), 2.5)
                 && h.level().getGameTime() >= next) {
-                next = h.level().getGameTime() + 40;
+                next = later(h, h.level().getGameTime(), 40);
                 walkTo(h, bed, RUN);
             }
         }
@@ -357,7 +366,7 @@ public final class HabitantGoals {
             if (sl == null || phase(h) != HabitantSchedule.Phase.SLEEP || sl.getGameTime() < next) {
                 return false;
             }
-            next = sl.getGameTime() + 100;
+            next = later(h, sl.getGameTime(), 100);
             bed = HabitantPois.home(sl, h, true);
             return bed != null && !sl.getBlockState(bed).getValue(BedBlock.OCCUPIED);
         }
@@ -393,7 +402,7 @@ public final class HabitantGoals {
                 return false;
             }
             if (!h.isSleeping() && h.level().getGameTime() - started > 600) {
-                next = h.level().getGameTime() + 600;
+                next = later(h, h.level().getGameTime(), 600);
                 return false;
             }
             return true;
@@ -410,12 +419,27 @@ public final class HabitantGoals {
 
     // ------------------------------------------------------------------ travail
 
+    /**
+     * Travail d'un habitant d'un village sauvage a son poste vanilla (geste, reassort). 1.1.0 (lot 17) : ZONES IMPLICITES ({@link WildCrafts}) :
+     * le Fermier recolte et replante les champs autour de son composteur, le Pecheur peche pres de son tonneau, le Carrier taille la roche pres
+     * de son tailleur de pierre ; gestes seulement, rien ne sort.
+     */
     static final class Work extends Goal {
         private final HabitantEntity h;
         private long next, repath, swingAt;
         private boolean restocked;
         @Nullable
         private BlockPos site;
+        /** 1.1.0 (lot 17) : geste du metier, sa zone (relevee au plus toutes les 2 minutes), la cible en cours et ses coups. */
+        @Nullable
+        private WildCrafts.Craft craft;
+        private java.util.List<BlockPos> zone = java.util.List.of();
+        @Nullable
+        private BlockPos zoneOf;
+        private long zoneAt, nextSpot;
+        @Nullable
+        private WildCrafts.Spot spot;
+        private int strokes, cursor, tries;
 
         Work(HabitantEntity h) {
             this.h = h;
@@ -428,7 +452,7 @@ public final class HabitantGoals {
             if (sl == null || h.isBaby() || phase(h) != HabitantSchedule.Phase.WORK || sl.getGameTime() < next || h.data().village != null) {
                 return false;
             }
-            next = sl.getGameTime() + 100;
+            next = later(h, sl.getGameTime(), 100);
             site = HabitantPois.jobSite(sl, h);
             return site != null;
         }
@@ -436,31 +460,88 @@ public final class HabitantGoals {
         @Override
         public void start() {
             restocked = false;
-            repath = h.level().getGameTime() + 60;
+            long now = h.level().getGameTime();
+            repath = now + 60;
             h.data().state = HabitantState.GOING_TO_WORK;
+            craft = WildCrafts.of(h);
+            spot = null;
+            nextSpot = 0;
+            if (craft != null) {
+                h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, craft.tool());
+                h.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0F);
+                if (!site.equals(zoneOf) || now - zoneAt > 2400) {
+                    zone = WildCrafts.scan((ServerLevel) h.level(), craft, site);
+                    zoneOf = site;
+                    zoneAt = now;
+                }
+            }
             walkTo(h, site, WALK);
         }
 
         @Override
         public void tick() {
-            long now = h.level().getGameTime();
-            if (site.closerToCenterThan(h.position(), 2.5)) {
+            ServerLevel sl = (ServerLevel) h.level();
+            long now = sl.getGameTime();
+            //1.1.0 (lot 17) : une fois au travail, la cible suivante se choisit d'ou il est (pas d'aller-retour au poste)
+            if (spot == null && craft != null && restocked && now >= nextSpot) {
+                pick(sl, now);
+            }
+            BlockPos goal = spot != null ? spot.stand() : site;
+            boolean there = goal.closerToCenterThan(h.position(), spot != null ? 1.6 : 2.5)
+                            || spot == null && craft != null && restocked && site.closerToCenterThan(h.position(), WildCrafts.radius(craft) + 2);
+            if (there) {
                 h.getNavigation().stop();
-                h.getLookControl().setLookAt(site.getX() + 0.5, site.getY() + 0.5, site.getZ() + 0.5);
+                BlockPos look = spot != null ? spot.target() : site;
+                h.getLookControl().setLookAt(look.getX() + 0.5, look.getY() + 0.5, look.getZ() + 0.5);
                 h.data().state = HabitantState.WORKING;
+                tries = 0;
                 if (!restocked) {
                     restocked = true;
                     if (h.shouldRestock()) {
                         h.restock();
                     }
                 }
-                if (now >= swingAt) {
+                if (now < swingAt) {
+                    return;
+                }
+                if (spot != null) {
+                    //un coup du geste du metier ; la cible finie, une pause puis la suivante
+                    swingAt = now + craft.stroke(h.getRandom());
+                    h.swing(InteractionHand.MAIN_HAND);
+                    if (!WildCrafts.act(sl, h, craft, spot, strokes++, zone)) {
+                        spot = null;
+                        nextSpot = now + craft.pause(h.getRandom());
+                    }
+                } else {
                     swingAt = now + 60 + h.getRandom().nextInt(60);
                     h.swing(InteractionHand.MAIN_HAND);
                 }
             } else if (h.getNavigation().isDone() && now >= repath) {
                 repath = now + 60;
-                walkTo(h, site, WALK);
+                if (spot != null && ++tries > 3) {
+                    //cible injoignable : il la laisse et revient au poste
+                    WildCrafts.release(sl, h, craft, spot);
+                    spot = null;
+                    nextSpot = now + 200;
+                    goal = site;
+                }
+                walkTo(h, goal, WALK);
+            }
+        }
+
+        /** 1.1.0 (lot 17) : cible suivante du geste du metier (ou une pause de 10 s s'il n'y a rien a faire). */
+        private void pick(ServerLevel sl, long now) {
+            spot = zone.isEmpty() ? null : WildCrafts.next(sl, craft, zone, cursor, h.blockPosition());
+            if (!zone.isEmpty()) {
+                cursor = Math.floorMod(cursor + 1 + h.getRandom().nextInt(5), zone.size());
+            }
+            strokes = 0;
+            tries = 0;
+            if (spot == null) {
+                nextSpot = now + 200;
+            } else {
+                repath = now + 40;
+                walkTo(h, spot.stand(), WALK);
             }
         }
 
@@ -473,6 +554,13 @@ public final class HabitantGoals {
         @Override
         public void stop() {
             h.data().state = HabitantState.IDLE;
+            if (craft != null) {
+                if (h.level() instanceof ServerLevel sl) {
+                    WildCrafts.release(sl, h, craft, spot);
+                }
+                h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            spot = null;
         }
     }
 
@@ -492,7 +580,7 @@ public final class HabitantGoals {
                 || h.getVillagerData().getProfession() != VillagerProfession.NONE || h.data().village != null) {
                 return false;
             }
-            next = sl.getGameTime() + 600;
+            next = later(h, sl.getGameTime(), 600);
             if (!HabitantPois.acquireJob(sl, h)) {
                 h.data().state = HabitantState.LOOKING_FOR_WORK;
             }
@@ -533,7 +621,7 @@ public final class HabitantGoals {
                 || h.isTrading()) {
                 return false;
             }
-            next = sl.getGameTime() + 40;
+            next = later(h, sl.getGameTime(), 40);
             BlockPos jp = h.data().job;
             if (!sl.isLoaded(jp)) {
                 return false;
@@ -587,7 +675,7 @@ public final class HabitantGoals {
                 }
                 status = ctx.status;
             }
-            next = sl.getGameTime() + 200;
+            next = later(h, sl.getGameTime(), 200);
             if (!status.equals(tile.status)) {
                 tile.status = status;
                 tile.setChanged();
@@ -775,7 +863,7 @@ public final class HabitantGoals {
                 || phase(h) != HabitantSchedule.Phase.WORK) {
                 return false;
             }
-            next = sl.getGameTime() + 600;
+            next = later(h, sl.getGameTime(), 600);
             var settings = h.villageSettings();
             if (settings != null && settings.autoJob && !fr.pioneers.society.village.job.JobService.autoJob(sl, h)) {
                 h.data().state = HabitantState.LOOKING_FOR_WORK;
@@ -809,7 +897,7 @@ public final class HabitantGoals {
             if (sl == null || !free(phase(h)) || sl.getGameTime() < next) {
                 return false;
             }
-            next = sl.getGameTime() + 200;
+            next = later(h, sl.getGameTime(), 200);
             spot = null;
             //1.1.0 (lot 14) : fete de saison : tout le village a l'hotel de ville ; pluie : chez soi
             festival = false;
@@ -1004,7 +1092,7 @@ public final class HabitantGoals {
                 || h.isTrading() || h.isSleeping()) {
                 return false;
             }
-            next = sl.getGameTime() + 100;
+            next = later(h, sl.getGameTime(), 100);
             if (h.data().ateDay >= HabitantSchedule.day(sl.getDayTime())) {
                 return false;
             }
@@ -1068,7 +1156,7 @@ public final class HabitantGoals {
                     plate = kitchen.take(sl, net.minecraft.world.item.ItemStack::isEdible, 1);
                     if (plate.isEmpty()) {
                         done = true;
-                        next = now + 600;
+                        next = later(h, now, 600);
                         return;
                     }
                     kitchen.setChanged();
@@ -1076,7 +1164,7 @@ public final class HabitantGoals {
                     eatAt = now;
                 } else if (now - started > 600) {
                     done = true;
-                    next = now + 400;
+                    next = later(h, now, 400);
                 } else if (now >= repath && h.getNavigation().isDone()) {
                     repath = now + 40;
                     walkTo(h, target, WALK);

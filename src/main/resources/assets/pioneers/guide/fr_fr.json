@@ -18757,11 +18757,20 @@
     },
     {
      "section": "Le village du joueur",
+     "title": "Les villages sauvages",
+     "items": [
+      "pioneers:needs_board",
+      "minecraft:bell"
+     ],
+     "text": "Chaque village sauvage a son §lReprésentant§r : le plus âgé de ses adultes (son titre est sur sa fiche). Il parle au nom du village : §6Affaires du village§r ouvre les annonces, la réputation, le rachat des fautes, les ouvriers pour vos ruines, et le §lrecrutement§r.\n• Seuls les §lMarchands§r échangent ; ils vendent aussi ce que produisent le Fermier, le Pêcheur et le Carrier du village. Un village sans Marchand en reçoit un.\n• Le Fermier récolte et replante les champs autour de son composteur ; le Pêcheur et le Carrier font les gestes de leur métier près de leur poste.\n• Un hôtel de ville posé sur un village sauvage ne rallie pas ses habitants : on les recrute."
+    },
+    {
+     "section": "Le village du joueur",
      "title": "Recrues, voyageurs, naissances",
      "items": [
       "pioneers:town_hall"
      ],
-     "text": "• §lRecruter§r : sur la fiche d'un habitant d'un village sauvage, le bouton §6Recruter au village§r apparaît à la confiance 3 si votre village a de la place ; il vous rejoint à l'hôtel de ville et garde son métier (un Marchand garde ses échanges).\n• §lVoyageurs§r : si l'hôtel de ville les accueille, un nouvel habitant arrive tous les 3 jours.\n• §lNaissances§r : selon le réglage de l'hôtel de ville, avec un lit libre, jusqu'à 60 habitants."
+     "text": "• §lRecruter§r : chez le Représentant d'un village sauvage, onglet §6Recrutement§r : un adulte qui vous apprécie (§lconfiance 3§r) vous suit si votre village a de la place ; il garde son métier (un Marchand garde ses échanges). Le village perd 5 d'affinité envers vous à chaque départ, sauf si vous êtes §lAllié§r de son peuple.\n• Un village que vous avez fondé au Tableau des besoins vous rejoint de lui-même quand votre hôtel de ville le couvre.\n• §lVoyageurs§r : si l'hôtel de ville les accueille, un nouvel habitant arrive tous les 3 jours.\n• §lNaissances§r : selon le réglage de l'hôtel de ville, avec un lit libre, jusqu'à 60 habitants. JEI, page §6Métiers du village§r : ce que fait chaque bloc métier."
     },
     {
      "section": "Les documents du Carnet",

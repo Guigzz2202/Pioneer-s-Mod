@@ -101,6 +101,10 @@ public final class VillageWarehouse {
         Item spare = k.spareTool();
         if (spare != null) {
             n.put(spare, 1);
+            //1.1.0 (lot 17) : tout outil que la case Outil accepte repond a la demande (une hache de bronze pour la hache de silex)
+            if (match != null) {
+                match.putIfAbsent(spare, k.tool);
+            }
         }
         switch (k) {
             case MINE -> {
