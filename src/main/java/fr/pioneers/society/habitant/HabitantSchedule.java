@@ -45,4 +45,9 @@ public final class HabitantSchedule {
     public static long day(long dayTime) {
         return Math.floorDiv(dayTime, 24000L);
     }
+
+    /** 1.1.0 (lot 14) : jour de repos (reglage de l'HDV) : le septieme jour de chaque semaine. */
+    public static boolean restDay(long day) {
+        return Math.floorMod(day, 7L) == 6L;
+    }
 }

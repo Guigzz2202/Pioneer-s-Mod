@@ -158,6 +158,7 @@ public final class ScreenGallery {
                 wait = 25;
             }
             case 3 -> {
+                fr.pioneers.logistics.robotics.client.RoboticsScreen.noTooltips = true;
                 if (village(id) && mc.screen != null && !cornered) {
                     cursorCorner(mc);
                     cornered = true;
@@ -239,6 +240,8 @@ public final class ScreenGallery {
      */
     private static void cursorCorner(Minecraft mc) {
         long handle = mc.getWindow().getWindow();
+        //1.1.0 (lot 13) : le vrai curseur aussi (un evenement de GLFW le remettait au centre apres l'ouverture d'un ecran)
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(handle, 1, 1);
         org.lwjgl.glfw.GLFWCursorPosCallback move = org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, null);
         org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback(handle, move);
         if (move != null) {

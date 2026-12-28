@@ -18730,6 +18730,16 @@
     },
     {
      "section": "Le village du joueur",
+     "title": "La vie au village",
+     "items": [
+      "pioneers:town_hall",
+      "pioneers:village_kitchen",
+      "pioneers:oak_chair"
+     ],
+     "text": "À midi, chacun va §lmanger à la Cuisine§r : il s'assoit sur une chaise libre de sa parcelle, mange un plat de son coffre et se lève (à 14 h, qui l'a manqué mange quand même). Le soir, il se promène, s'assoit, bavarde ; sous la pluie, il rentre chez lui.\n• §lConfort§r : celui de sa Maison (lits, lumière, siège, table, rangement, toit, décor, place) ; l'écran de la Maison montre ce qui compte.\n• L'§lhumeur§r règle la vitesse du travail (70 à 115 %) ; malheureux trois soirs de suite, un habitant §lquitte le village§r (le plan l'annonce avant).\n• Le premier jour de chaque saison, §lfête§r à l'hôtel de ville (humeur +1) ; un décès met la famille en §ldeuil§r trois jours (humeur −2).\n• Hôtel de ville : §ljour de repos§r (un jour sur sept), fêtes de saison."
+    },
+    {
+     "section": "Le village du joueur",
      "title": "Recrues, voyageurs, naissances",
      "items": [
       "pioneers:town_hall"

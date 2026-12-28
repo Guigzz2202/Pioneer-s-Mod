@@ -74,6 +74,20 @@ public final class PatchP110MetiersTests {
                        || e instanceof net.minecraft.world.entity.item.ItemEntity)) {
                 e.discard();
             }
+            //1.1.0 (lot 14) : un village de test reste d'un test qui a echoue ici (ses chunks fausseraient la fondation suivante)
+            for (PlayerVillages.Village old : new ArrayList<>(data.all())) {
+                if ("Gt".equals(old.founderName) && old.dim == level.dimension()) {
+                    boolean here = false;
+                    for (int cx = (int) Math.floor(area.minX) >> 4; cx <= (int) Math.floor(area.maxX) >> 4 && !here; cx++) {
+                        for (int cz = (int) Math.floor(area.minZ) >> 4; cz <= (int) Math.floor(area.maxZ) >> 4 && !here; cz++) {
+                            here = old.chunks.contains(ChunkPos.asLong(cx, cz));
+                        }
+                    }
+                    if (here) {
+                        data.remove(old);
+                    }
+                }
+            }
             village = data.create(UUID.randomUUID(), "Gt", level.dimension(), origin.above(40));
             BlockPos a = h.absolutePos(BlockPos.ZERO), b = h.absolutePos(new BlockPos(size - 1, 0, size - 1));
             for (int x = Math.min(a.getX(), b.getX()) >> 4; x <= Math.max(a.getX(), b.getX()) >> 4; x++) {
@@ -396,7 +410,8 @@ public final class PatchP110MetiersTests {
         Hamlet m = new Hamlet(h, Gt.BORDER_SIZE);
         m.job(JobKind.VILLAGE_KITCHEN, 1, 1, 6, 6, ItemStack.EMPTY);
         m.chestTile().setItem(0, new ItemStack(Items.BREAD, 4));
-        m.level.setDayTime(7000L);
+        //1.1.0 (lot 14) : 14 h : le repas de rattrapage (celui de midi se prend assis, p110_repas_assis)
+        m.level.setDayTime(8000L);
         HabitantEntity e = HabitantTypes.HABITANT.get().create(m.level);
         BlockPos at = Gt.standing(m.level, h.absolutePos(new BlockPos(10, 2, 10)));
         e.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);

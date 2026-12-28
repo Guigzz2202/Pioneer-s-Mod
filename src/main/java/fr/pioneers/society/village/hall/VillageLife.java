@@ -117,6 +117,7 @@ public final class VillageLife {
         }
         PlayerVillages data = PlayerVillages.get(event.getServer());
         shortages(event.getServer(), data);
+        festivals(event.getServer(), data);
         for (PlayerVillages.Village v : data.all()) {
             if (v.hall == null || !v.settings.travelers || v.habitants.size() >= VillageRules.MAX_HABITANTS) {
                 continue;
@@ -136,6 +137,40 @@ public final class VillageLife {
             }
             arrive(level, data, v, day);
         }
+    }
+
+    /** 1.1.0 (lot 14) : jour de la derniere fete annoncee de chaque village. */
+    private static final java.util.Map<java.util.UUID, Long> FESTIVAL_DAY = new java.util.HashMap<>();
+
+    /**
+     * 1.1.0 (lot 14) : le premier jour de chaque saison est jour de FETE (reglage de l'HDV) : a la fin du travail, l'annonce part aux
+     * gestionnaires et le journal de l'HDV la note ; les habitants se retrouvent a l'hotel de ville ({@code HabitantGoals.Leisure}).
+     */
+    static void festivals(net.minecraft.server.MinecraftServer server, PlayerVillages data) {
+        for (PlayerVillages.Village v : data.all()) {
+            ServerLevel level = server.getLevel(v.dim);
+            if (level == null || v.hall == null || !v.settings.festivals || !level.isLoaded(v.hall) || v.habitants.isEmpty()) {
+                continue;
+            }
+            fr.pioneers.world.season.Seasons.Season season = festival(level);
+            long day = HabitantSchedule.day(level.getDayTime());
+            if (season == null || Long.valueOf(day).equals(FESTIVAL_DAY.get(v.founder)) || HabitantSchedule.hour(level.getDayTime()) < v.settings.workEnd) {
+                continue;
+            }
+            FESTIVAL_DAY.put(v.founder, day);
+            Component name = Component.translatable("village.pioneers.festival." + season.id());
+            v.log(day, "hall.pioneers.log.festival_" + season.id(), "");
+            data.setDirty();
+            fr.pioneers.society.village.map.VillageNotices.notify(server, v, fr.pioneers.society.village.map.VillageNotices.Kind.FESTIVAL,
+                  Component.translatable("village.pioneers.notice.festival", name));
+        }
+    }
+
+    /** 1.1.0 (lot 14) : saison dont c'est aujourd'hui la fete (premier jour), ou null (pas de saisons ici, autre jour). */
+    @Nullable
+    public static fr.pioneers.world.season.Seasons.Season festival(ServerLevel level) {
+        fr.pioneers.world.season.Seasons.Date d = fr.pioneers.world.season.Seasons.now(level);
+        return d != null && d.dayOfSeason() == 1 ? d.season() : null;
     }
 
     /** 1.1.0 (lot 11) : jour de la derniere annonce de penurie de chaque village (une par jour au plus). */

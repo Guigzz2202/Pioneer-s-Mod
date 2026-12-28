@@ -256,10 +256,20 @@ public final class ParcelService {
                 c.putString("name", Component.Serializer.toJson(h.getName()));
                 c.putString("role", h.role().id());
                 c.putBoolean("baby", h.isBaby());
+                c.putInt("mood", h.mood());
                 people.add(c);
             }
         }
         v.put("people", people);
+        //1.1.0 (lot 14) : confort de la Maison (releve relu a l'ouverture de l'ecran) : score et ce qui compte
+        fr.pioneers.society.habitant.HabitantComfort.forget(level, q);
+        fr.pioneers.society.habitant.HabitantComfort.Report r = fr.pioneers.society.habitant.HabitantComfort.report(level, q);
+        CompoundTag comfort = new CompoundTag();
+        comfort.putInt("score", r.score());
+        for (fr.pioneers.society.habitant.HabitantComfort.Item it : fr.pioneers.society.habitant.HabitantComfort.Item.values()) {
+            comfort.putInt(it.id(), r.got().getOrDefault(it, 0));
+        }
+        v.put("comfort", comfort);
     }
 
     /** Vue de dessus : pour chaque colonne (x, z), ce qu'on voit d'en haut dans la parcelle. */

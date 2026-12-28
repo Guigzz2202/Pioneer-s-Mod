@@ -130,7 +130,10 @@ public final class Villagers {
         lore.people = village == null ? PeopleApi.BARE_HANDS : village.people;
         //1.9 (MAJ RP, bloc 4) : un peuple de joueurs reprend les noms du peuple modele de sa doctrine
         String voice = PeopleApi.model(level.getServer(), lore.people);
-        List<String> names = VillageCatalog.names(voice);
+        //1.1.0 (lot 14) : un Habitant porte un nom de femme ou d'homme selon son apparence (HabitantLook)
+        List<String> names = v instanceof fr.pioneers.society.habitant.HabitantEntity
+                             ? VillageCatalog.names(voice, fr.pioneers.society.habitant.HabitantLook.of(v.getUUID(), false).female())
+                             : VillageCatalog.names(voice);
         if (!names.isEmpty()) {
             String n = names.get(Math.floorMod(v.getUUID().hashCode(), names.size()));
             lore.name = VillageCatalog.namesAreKeys(voice) ? "#" + n : n;

@@ -113,13 +113,16 @@ public abstract class RoboticsScreen extends Screen {
         hits.clear();
         hits.addAll(pending);
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (tooltip != null) {
+        if (tooltip != null && !noTooltips) {
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 400);
             graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
             graphics.pose().popPose();
         }
     }
+
+    /** 1.1.0 (lot 14) : galerie des ecrans : aucune infobulle sur les captures (le curseur peut rester au centre de la fenetre). */
+    public static boolean noTooltips;
 
     protected abstract void drawContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick);
 

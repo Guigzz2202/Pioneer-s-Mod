@@ -208,6 +208,15 @@ public final class VillageMapService {
         if (unemployed > 0 && free(tiles) > 0) {
             problems.add(problem(JobStatus.INFO, Component.translatable("village.pioneers.problem.unemployed", unemployed), "hall", -1, v.hall));
         }
+        //1.1.0 (lot 14) : habitants malheureux (ils quittent le village au troisieme soir)
+        for (CompoundTag h : v.habitants.values()) {
+            int low = h.getInt("low");
+            if (low > 0) {
+                Component name = Component.Serializer.fromJson(h.getString("name"));
+                problems.add(problem(low >= 2 ? JobStatus.BAD : JobStatus.WARN, Component.translatable("village.pioneers.problem.unhappy",
+                      name == null ? Component.literal("?") : name, low, fr.pioneers.society.habitant.HabitantNeeds.LEAVE_DAYS), "hall", -1, v.hall));
+            }
+        }
         problems.sort((a, b) -> Integer.compare(sev(b.getByte("sev")), sev(a.getByte("sev"))));
         dash.putInt("problems", problems.size());
         t.put("dash", dash);

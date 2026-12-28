@@ -39,6 +39,17 @@ public final class HabitantData {
     public String jobStatus = "";
     /** Ce qu'il fait, pour la fiche (et les bulles, lot 9). */
     public HabitantState state = HabitantState.IDLE;
+    /**
+     * 1.1.0 (lot 14) : jours de suite finis malheureux (humeur 2 ou moins, releve du soir, {@code lowChecked} = dernier jour releve) ; au
+     * troisieme il quitte le village ({@code leaving}).
+     */
+    public int lowDays;
+    public long lowChecked = -1;
+    public boolean leaving;
+    /** 1.1.0 (lot 14) : deuil (humeur -2) jusqu'a ce jour inclus ; jour de fete (humeur +1). */
+    public long mournUntil = -1, festDay = -1;
+    /** 1.1.0 (lot 14) : confort (besoin) releve dans sa Maison. */
+    public int comfort = HabitantNeeds.NEUTRAL;
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -66,6 +77,13 @@ public final class HabitantData {
             t.put("job", NbtUtils.writeBlockPos(job));
             t.putString("jobKind", jobKind);
         }
+        t.putInt("lowDays", lowDays);
+        t.putLong("lowChecked", lowChecked);
+        if (leaving) {
+            t.putBoolean("leaving", true);
+        }
+        t.putLong("mourn", mournUntil);
+        t.putLong("fest", festDay);
         return t;
     }
 
@@ -91,6 +109,11 @@ public final class HabitantData {
         village = t.hasUUID("village") ? t.getUUID("village") : null;
         job = t.contains("job") ? NbtUtils.readBlockPos(t.getCompound("job")) : null;
         jobKind = job != null ? t.getString("jobKind") : null;
+        lowDays = t.getInt("lowDays");
+        lowChecked = t.contains("lowChecked") ? t.getLong("lowChecked") : -1;
+        leaving = t.getBoolean("leaving");
+        mournUntil = t.contains("mourn") ? t.getLong("mourn") : -1;
+        festDay = t.contains("fest") ? t.getLong("fest") : -1;
     }
 
     public boolean has(Trait t) {

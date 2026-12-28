@@ -61,6 +61,8 @@ public final class HabitantGoals {
 
     public static void register(HabitantEntity h, GoalSelector g) {
         g.addGoal(0, new FloatGoal(h));
+        //1.1.0 (lot 14) : l'habitant qui quitte le village s'en va, rien ne l'arrete
+        g.addGoal(1, new Leave(h));
         g.addGoal(1, new Flee(h));
         g.addGoal(1, new AvoidEntityGoal<>(h, Mob.class, 12.0F, WALK, RUN,
               e -> !guard(h) && hostile(e) && (h.data().has(HabitantData.Trait.FEARFUL) || e.distanceToSqr(h) < 64)));
@@ -74,6 +76,8 @@ public final class HabitantGoals {
         //1.1.0 (lot 3) : village de joueur : travail au bloc metier, affectation automatique
         g.addGoal(6, new JobWork(h));
         g.addGoal(6, new VillageFindJob(h));
+        //1.1.0 (lot 14) : le repas, assis a la Cuisine du village
+        g.addGoal(6, new Meal(h));
         g.addGoal(7, new Leisure(h));
         g.addGoal(8, new WaterAvoidingRandomStrollGoal(h, WALK) {
             @Override
@@ -669,7 +673,8 @@ public final class HabitantGoals {
                     swingAt = now + 12;
                     h.swing(InteractionHand.MAIN_HAND);
                 }
-                if (now - arrived >= task.ticks()) {
+                //1.1.0 (lot 14) : l'humeur regle la vitesse du geste (70 a 115 %)
+                if (now - arrived >= fr.pioneers.society.habitant.HabitantNeeds.ticks(task.ticks(), h.mood())) {
                     ctx.target = t;
                     task.effect().accept(ctx);
                     ctx.tile.setChanged();
@@ -753,9 +758,11 @@ public final class HabitantGoals {
 
     static final class Leisure extends Goal {
         private final HabitantEntity h;
-        private long next, started, chatAt, moveAt;
+        private long next, started, chatAt, moveAt, seatedUntil, noteAt;
         @Nullable
-        private BlockPos spot;
+        private BlockPos spot, chair;
+        /** 1.1.0 (lot 14) : jour de fete (rendez-vous a l'hotel de ville). */
+        private boolean festival;
 
         Leisure(HabitantEntity h) {
             this.h = h;
@@ -774,6 +781,24 @@ public final class HabitantGoals {
             }
             next = sl.getGameTime() + 200;
             spot = null;
+            //1.1.0 (lot 14) : fete de saison : tout le village a l'hotel de ville ; pluie : chez soi
+            festival = false;
+            var settings = h.villageSettings();
+            if (h.data().village != null && settings != null && settings.festivals && !h.data().leaving
+                && fr.pioneers.society.village.hall.VillageLife.festival(sl) != null) {
+                var v = fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer()).of(h.data().village);
+                if (v != null && v.hall != null && v.hall.distSqr(h.blockPosition()) < 96 * 96) {
+                    spot = v.hall;
+                    festival = true;
+                    return true;
+                }
+            }
+            if (sl.isRainingAt(h.blockPosition().above(2)) || sl.isRaining() && !sl.canSeeSky(h.blockPosition().above())) {
+                spot = HabitantPois.home(sl, h, false);
+                if (spot != null) {
+                    return true;
+                }
+            }
             if (!h.data().has(HabitantData.Trait.HOMEBODY)) {
                 Optional<GlobalPos> meet = h.getBrain().getMemory(MemoryModuleType.MEETING_POINT);
                 if (meet.isPresent() && meet.get().dimension() == sl.dimension() && meet.get().pos().distSqr(h.blockPosition()) < 64 * 64) {
@@ -789,12 +814,19 @@ public final class HabitantGoals {
         @Override
         public void start() {
             started = h.level().getGameTime();
-            h.data().state = HabitantState.LEISURE;
+            seatedUntil = 0;
+            chair = null;
+            h.data().state = festival ? HabitantState.CELEBRATING : HabitantState.LEISURE;
             wander();
         }
 
         private void wander() {
-            BlockPos p = spot.offset(h.getRandom().nextInt(9) - 4, 0, h.getRandom().nextInt(9) - 4);
+            //1.1.0 (lot 14) : une fois sur trois, une chaise libre pres du lieu (hors fete)
+            chair = null;
+            if (!festival && h.getRandom().nextInt(3) == 0 && h.level() instanceof ServerLevel sl) {
+                chair = Seats.free(sl, spot.offset(-6, -2, -6), spot.offset(6, 2, 6), spot);
+            }
+            BlockPos p = chair != null ? chair : spot.offset(h.getRandom().nextInt(9) - 4, 0, h.getRandom().nextInt(9) - 4);
             walkTo(h, p, WALK);
             moveAt = h.level().getGameTime() + 100 + h.getRandom().nextInt(100);
         }
@@ -802,10 +834,40 @@ public final class HabitantGoals {
         @Override
         public void tick() {
             ServerLevel sl = server(h);
-            if (sl == null || !h.getNavigation().isDone()) {
+            if (sl == null) {
                 return;
             }
             long now = sl.getGameTime();
+            //1.1.0 (lot 14) : assis ; fete (notes de musique, humeur +1 aujourd'hui)
+            if (seatedUntil > 0) {
+                if (now >= seatedUntil || !h.isPassenger()) {
+                    Seats.stand(h);
+                    seatedUntil = 0;
+                    h.data().state = HabitantState.LEISURE;
+                    wander();
+                }
+                return;
+            }
+            if (chair != null && chair.closerToCenterThan(h.position(), 1.6) && Seats.sit(h, chair)) {
+                seatedUntil = now + 200 + h.getRandom().nextInt(200);
+                h.data().state = HabitantState.SITTING;
+                chair = null;
+                return;
+            }
+            if (festival && spot.closerToCenterThan(h.position(), 8)) {
+                long today = HabitantSchedule.day(sl.getDayTime());
+                if (h.data().festDay != today) {
+                    h.data().festDay = today;
+                }
+                if (now >= noteAt) {
+                    noteAt = now + 40 + h.getRandom().nextInt(40);
+                    sl.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, h.getX(), h.getY() + 2.3, h.getZ(), 1, 0, 0, 0,
+                          h.getRandom().nextInt(24) / 24D);
+                }
+            }
+            if (!h.getNavigation().isDone()) {
+                return;
+            }
             if (now >= chatAt) {
                 chatAt = now + (h.data().has(HabitantData.Trait.CHATTY) ? 100 : 200);
                 chat(sl, now);
@@ -876,7 +938,210 @@ public final class HabitantGoals {
 
         @Override
         public void stop() {
+            Seats.stand(h);
+            seatedUntil = 0;
             h.data().state = HabitantState.IDLE;
+        }
+    }
+
+    // ------------------------------------------------------------------ 1.1.0 (lot 14) : repas, depart
+
+    /**
+     * 1.1.0 (lot 14) : le REPAS a la Cuisine du village (heure du repas) : l'habitant va a une chaise libre de la parcelle de la Cuisine (sinon
+     * pres du bloc), s'assoit, prend un plat a son stockage, le mange (son et miettes, 3 s) et se leve ; le bol vide retourne au stockage.
+     * Plus de plat : pas de repas (a 14 h, celui qui l'a manque mange quand meme s'il en reste, {@code HabitantEntity.eat}).
+     */
+    static final class Meal extends Goal {
+        static final int EAT = 60;
+        private final HabitantEntity h;
+        private long next, started, eatAt, repath;
+        @Nullable
+        private fr.pioneers.society.village.job.JobTile kitchen;
+        @Nullable
+        private BlockPos target;
+        private boolean chair, done;
+        private net.minecraft.world.item.ItemStack plate = net.minecraft.world.item.ItemStack.EMPTY;
+
+        Meal(HabitantEntity h) {
+            this.h = h;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            ServerLevel sl = server(h);
+            if (sl == null || h.data().village == null || h.data().leaving || phase(h) != HabitantSchedule.Phase.MEAL || sl.getGameTime() < next
+                || h.isTrading() || h.isSleeping()) {
+                return false;
+            }
+            next = sl.getGameTime() + 100;
+            if (h.data().ateDay >= HabitantSchedule.day(sl.getDayTime())) {
+                return false;
+            }
+            kitchen = null;
+            double bd = Double.MAX_VALUE;
+            for (fr.pioneers.society.village.job.JobTile t : fr.pioneers.society.village.job.Supply.jobs(sl, h.data().village)) {
+                if (t.kind() == fr.pioneers.society.village.job.JobKind.VILLAGE_KITCHEN && t.count(sl, net.minecraft.world.item.ItemStack::isEdible) > 0) {
+                    double d = t.getBlockPos().distSqr(h.blockPosition());
+                    if (d < bd) {
+                        bd = d;
+                        kitchen = t;
+                    }
+                }
+            }
+            if (kitchen == null || bd > 96 * 96) {
+                return false;
+            }
+            fr.pioneers.society.village.parcel.Parcel b = kitchen.building(sl);
+            target = null;
+            chair = false;
+            if (b != null) {
+                target = Seats.free(sl, new BlockPos(b.x0, b.base - 1, b.z0), new BlockPos(b.x1, b.base + 3, b.z1), kitchen.getBlockPos());
+                chair = target != null;
+            }
+            if (target == null) {
+                target = kitchen.getBlockPos();
+            }
+            return true;
+        }
+
+        @Override
+        public void start() {
+            started = h.level().getGameTime();
+            repath = started + 40;
+            eatAt = -1;
+            done = false;
+            plate = net.minecraft.world.item.ItemStack.EMPTY;
+            h.data().state = HabitantState.EATING;
+            walkTo(h, target, WALK);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            ServerLevel sl = server(h);
+            if (done || sl == null || kitchen == null || target == null) {
+                return;
+            }
+            long now = sl.getGameTime();
+            if (eatAt < 0) {
+                double reach = chair ? 2.25 : 6.25;
+                if (h.distanceToSqr(Vec3.atBottomCenterOf(target)) <= reach) {
+                    h.getNavigation().stop();
+                    if (chair && !Seats.sit(h, target)) {
+                        chair = false;
+                    }
+                    plate = kitchen.take(sl, net.minecraft.world.item.ItemStack::isEdible, 1);
+                    if (plate.isEmpty()) {
+                        done = true;
+                        next = now + 600;
+                        return;
+                    }
+                    kitchen.setChanged();
+                    h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, plate.copy());
+                    eatAt = now;
+                } else if (now - started > 600) {
+                    done = true;
+                    next = now + 400;
+                } else if (now >= repath && h.getNavigation().isDone()) {
+                    repath = now + 40;
+                    walkTo(h, target, WALK);
+                }
+                return;
+            }
+            if ((now - eatAt) % 8 == 0) {
+                h.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT, 0.5F, 0.9F + h.getRandom().nextFloat() * 0.2F);
+                sl.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, plate),
+                      h.getX(), h.getEyeY() - 0.25, h.getZ(), 4, 0.12, 0.05, 0.12, 0.03);
+            }
+            if (now - eatAt >= EAT) {
+                h.data().ateDay = HabitantSchedule.day(sl.getDayTime());
+                if (plate.hasCraftingRemainingItem()) {
+                    net.minecraft.world.item.ItemStack rest = kitchen.store(sl, plate.getCraftingRemainingItem().copy());
+                    if (!rest.isEmpty()) {
+                        h.spawnAtLocation(rest);
+                    }
+                }
+                done = true;
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !done && h.isAlive() && (eatAt >= 0 || phase(h) == HabitantSchedule.Phase.MEAL);
+        }
+
+        @Override
+        public void stop() {
+            Seats.stand(h);
+            h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            h.data().state = HabitantState.IDLE;
+            kitchen = null;
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 14) : l'habitant qui quitte le village (trop malheureux) s'eloigne de l'endroit ou il etait, puis disparait dans un nuage
+     * a 40 blocs de la, ou au bout de 2 minutes.
+     */
+    static final class Leave extends Goal {
+        private final HabitantEntity h;
+        private long started, repath;
+        @Nullable
+        private Vec3 from, dir;
+
+        Leave(HabitantEntity h) {
+            this.h = h;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return h.data().leaving && !h.level().isClientSide;
+        }
+
+        @Override
+        public void start() {
+            started = h.level().getGameTime();
+            repath = started;
+            from = h.position();
+            double a = h.getRandom().nextDouble() * Math.PI * 2;
+            dir = new Vec3(Math.cos(a), 0, Math.sin(a));
+            h.data().state = HabitantState.LEAVING;
+            Seats.stand(h);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            ServerLevel sl = server(h);
+            if (sl == null || from == null || dir == null) {
+                return;
+            }
+            long now = sl.getGameTime();
+            if (h.position().distanceToSqr(from) > 40 * 40 || now - started > 2400) {
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, h.getX(), h.getY() + 1, h.getZ(), 20, 0.3, 0.5, 0.3, 0.02);
+                h.discard();
+                return;
+            }
+            if (now >= repath && h.getNavigation().isDone()) {
+                repath = now + 60;
+                Vec3 t = h.position().add(dir.scale(16));
+                h.getNavigation().moveTo(t.x, t.y, t.z, WALK);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return h.isAlive() && h.data().leaving;
         }
     }
 }

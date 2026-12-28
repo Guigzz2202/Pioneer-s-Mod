@@ -25,10 +25,10 @@ public class HallScreen extends Screen {
     static final int W = 300, H = 232;
     private static final int TEXT = 0xFFE8E8E8, DIM = 0xFF8A96A2, ACCENT = 0xFF3FD0A0, BAD = 0xFFE3735F, GOOD = 0xFF6FCF7F;
     private static final String[] TABS = {"village", "habitants", "parcels", "warehouse", "settings", "chunks"};
-    private static final String[] TOGGLES = {"job", "home", "curfew", "births", "travelers", "bell"};
+    private static final String[] TOGGLES = {"job", "home", "curfew", "births", "travelers", "bell", "rest", "fest"};
     private static final String[] HOURS = {"wake", "work_start", "work_end", "sleep"};
     /** 1.1.0 (lot 11) : sortes d'annonces, dans l'ordre des bits de {@code VillageNotices.Kind}. */
-    private static final String[] NOTICES = {"birth", "arrival", "departure", "death", "level", "shortage"};
+    private static final String[] NOTICES = {"birth", "arrival", "departure", "death", "level", "shortage", "festival"};
     private static final int WARN = 0xFFE8C04A;
     private CompoundTag view;
     private int tab, left, top, scroll;
@@ -269,7 +269,7 @@ public class HallScreen extends Screen {
             GuiDraw.text(g, font, Component.literal(hours[i] + " h"), bx + 18, yy + 2, 0.8F, ACCENT, 30);
         }
         int rx = x + cw + 10, bits = s.contains("notices") ? s.getInt("notices") : (1 << NOTICES.length) - 1;
-        g.fill(rx - 6, y, rx - 5, y + 140, 0xFF2C3640);
+        g.fill(rx - 6, y, rx - 5, y + 172, 0xFF2C3640);
         GuiDraw.text(g, font, Component.translatable("hall.pioneers.notices"), rx, y + 2, 0.8F, ACCENT, cw);
         GuiDraw.wrapped(g, font, Component.translatable("hall.pioneers.notices_hint"), rx, y + 12, 0.6F, DIM, cw, 3, 7);
         for (int i = 0; i < NOTICES.length; i++) {

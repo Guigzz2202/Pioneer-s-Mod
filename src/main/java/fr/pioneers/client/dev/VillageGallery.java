@@ -113,6 +113,12 @@ final class VillageGallery {
         }
         h.beds = 2;
         house = h.id;
+        //1.1.0 (lot 14) : de quoi montrer le confort : une lanterne, une chaise, un tapis, un coffre (ni toit ni table)
+        level.setBlock(new BlockPos(hx + 5, base, hz + 1), Blocks.LANTERN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(hx + 4, base, hz + 4), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+              new net.minecraft.resources.ResourceLocation("pioneers", "oak_chair")).defaultBlockState(), 3);
+        level.setBlock(new BlockPos(hx + 2, base, hz + 5), Blocks.RED_CARPET.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(hx + 5, base, hz + 5), Blocks.CHEST.defaultBlockState(), 3);
         //un Fermier
         HabitantEntity hab = HabitantTypes.HABITANT.get().create(level);
         if (hab != null) {
@@ -215,7 +221,8 @@ final class VillageGallery {
             cs.xp = 180;
             carpenter = shop;
         }
-        int mx = x + 30, mz = z + 10;
+        //(a l'est du Bosquet, qui s'etend jusqu'a x + 31)
+        int mx = x + 34, mz = z + 10;
         d.add(v.founder, mx, base - 4, mz, mx + 9, base + 16, mz + 9, base);
         BlockPos post = new BlockPos(mx, base, mz);
         level.setBlock(post, JobBlocks.JOBS.get(JobKind.MINE).getBlock().defaultBlockState(), 3);

@@ -396,14 +396,32 @@ public class ParcelScreen extends VillageScreen {
                 if (people.isEmpty()) {
                     y += wrapped(g, Component.translatable("parcel.pioneers.ui.house_empty"), x, y, 0.64F, D_DIM, w, 3) + 4;
                 }
-                for (int i = 0; i < people.size() && y < bottom - 10; i++) {
+                for (int i = 0; i < people.size() && i < 4; i++) {
                     CompoundTag p = people.getCompound(i);
-                    GuiDraw.text(g, font, json(p.getString("name")), x, y, 0.72F, D_TEXT, w - 60);
+                    GuiDraw.text(g, font, json(p.getString("name")), x, y, 0.72F, D_TEXT, w - 90);
                     GuiDraw.right(g, font, Component.translatable(p.getBoolean("baby") ? "habitant.pioneers.age.child"
-                                                                                       : "habitant.pioneers.role." + p.getString("role")), x + w, y, 0.6F, D_DIM);
+                                                                                       : "habitant.pioneers.role." + p.getString("role")), x + w - 34, y, 0.6F, D_DIM);
+                    int mood = p.getInt("mood");
+                    GuiDraw.right(g, font, Component.translatable("parcel.pioneers.ui.mood", mood), x + w, y, 0.6F, mood <= 2 ? C_BAD : mood <= 4 ? C_WARN : C_OK);
                     y += 11;
                 }
-                wrapped(g, Component.translatable("parcel.pioneers.ui.house_hint"), x, y + 4, 0.58F, D_FAINT, w, 5);
+                //1.1.0 (lot 14) : confort : score et ce qui compte (gagne ou a ajouter)
+                CompoundTag c = view.getCompound("comfort");
+                y = section(g, x, y + 3, w, Component.translatable("parcel.pioneers.ui.comfort", c.getInt("score")));
+                String[] items = {"beds", "light", "seat", "table", "storage", "roof", "decor", "space"};
+                int[] max = {30, 10, 10, 5, 5, 10, 20, 10};
+                int cw = (w - 6) / 2;
+                for (int i = 0; i < items.length; i++) {
+                    int got = c.getInt(items[i]);
+                    int cx = x + (i % 2) * (cw + 6), cy = y + (i / 2) * 11;
+                    int col = got >= max[i] ? C_OK : got > 0 ? C_WARN : D_DIM;
+                    GuiDraw.text(g, font, Component.literal((got > 0 ? "✓ " : "· ")).append(Component.translatable("parcel.pioneers.comfort." + items[i])),
+                          cx, cy, 0.62F, col, cw - 26);
+                    GuiDraw.right(g, font, Component.literal(got + "/" + max[i]), cx + cw, cy, 0.58F, col);
+                    tooltip(mx, my, cx, cy - 1, cw, 10, Component.translatable("parcel.pioneers.comfort." + items[i] + ".tip"));
+                }
+                y += 4 * 11 + 2;
+                wrapped(g, Component.translatable("parcel.pioneers.ui.comfort_hint"), x, y, 0.56F, D_FAINT, w, 3);
             }
             case BUILDING -> {
                 String kind = view.getString("jobKind");

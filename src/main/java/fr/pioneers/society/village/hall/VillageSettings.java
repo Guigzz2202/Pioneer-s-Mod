@@ -12,6 +12,8 @@ public final class VillageSettings {
     public int wake = 6, workStart = 7, workEnd = 18, sleep = 21;
     /** 1.1.0 (lot 11) : sortes d'annonces envoyees aux gestionnaires (bits de {@code VillageNotices.Kind}). */
     public int notices = fr.pioneers.society.village.map.VillageNotices.ALL;
+    /** 1.1.0 (lot 14) : politiques du village : un jour de repos par semaine ; les fetes de saison. */
+    public boolean restDay, festivals = true;
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -23,6 +25,8 @@ public final class VillageSettings {
         t.putBoolean("bell", bellGather);
         t.putIntArray("hours", new int[]{wake, workStart, workEnd, sleep});
         t.putInt("notices", notices);
+        t.putBoolean("rest", restDay);
+        t.putBoolean("fest", festivals);
         return t;
     }
 
@@ -38,6 +42,8 @@ public final class VillageSettings {
         s.travelers = t.getBoolean("travelers");
         s.bellGather = t.getBoolean("bell");
         s.notices = t.contains("notices") ? t.getInt("notices") : fr.pioneers.society.village.map.VillageNotices.ALL;
+        s.restDay = t.getBoolean("rest");
+        s.festivals = !t.contains("fest") || t.getBoolean("fest");
         int[] h = t.getIntArray("hours");
         if (h.length == 4) {
             s.wake = h[0];
@@ -70,6 +76,8 @@ public final class VillageSettings {
             case "births" -> births = !births;
             case "travelers" -> travelers = !travelers;
             case "bell" -> bellGather = !bellGather;
+            case "rest" -> restDay = !restDay;
+            case "fest" -> festivals = !festivals;
             case "wake" -> wake += delta;
             case "work_start" -> workStart += delta;
             case "work_end" -> workEnd += delta;

@@ -65,6 +65,8 @@ public final class VillageCatalog {
     private static volatile Map<String, Profession> professions = Map.of();
     private static volatile Map<String, List<String>> names = Map.of();
     private static volatile Map<String, Boolean> nameKeys = Map.of();
+    /** 1.1.0 (lot 14) : noms de femme et d'homme d'un peuple (prenoms mixtes dans les deux), cle {@code <peuple>/f} ou {@code <peuple>/m}. */
+    private static volatile Map<String, List<String>> gendered = Map.of();
     private static volatile JsonObject dialogue = new JsonObject();
     private static volatile Map<String, List<String>> dictons = Map.of();
 
@@ -80,6 +82,12 @@ public final class VillageCatalog {
 
     public static List<String> names(String people) {
         return names.getOrDefault(people, List.of());
+    }
+
+    /** 1.1.0 (lot 14) : noms d'un peuple pour une femme ou un homme (les noms de tous s'il n'a pas de listes par sexe). */
+    public static List<String> names(String people, boolean female) {
+        List<String> g = gendered.get(people + (female ? "/f" : "/m"));
+        return g == null || g.isEmpty() ? names(people) : g;
     }
 
     /** Les noms de ce peuple sont des cles de langue (surnoms de Colporteur) plutot que des noms litteraux. */
@@ -149,6 +157,7 @@ public final class VillageCatalog {
             Map<String, Doctrine> d = new HashMap<>();
             Map<String, List<String>> n = new HashMap<>();
             Map<String, Boolean> nk = new HashMap<>();
+            Map<String, List<String>> gn = new HashMap<>();
             Map<String, Profession> pr = new HashMap<>();
             map.forEach((id, json) -> {
                 if (!id.getNamespace().equals(Pioneers.MODID)) {
@@ -179,6 +188,13 @@ public final class VillageCatalog {
                         (keys ? o.getAsJsonArray("keys") : o.getAsJsonArray("names")).forEach(x -> list.add(x.getAsString()));
                         n.put(people, List.copyOf(list));
                         nk.put(people, keys);
+                        for (String sex : new String[]{"female", "male"}) {
+                            if (o.has(sex)) {
+                                List<String> g = new ArrayList<>();
+                                o.getAsJsonArray(sex).forEach(x -> g.add(x.getAsString()));
+                                gn.put(people + ("female".equals(sex) ? "/f" : "/m"), List.copyOf(g));
+                            }
+                        }
                     } else if (path.equals("repairs")) {
                         //1.9.1 (retours de Guillaume) : seuils d'hostilite et regles des reparations
                         RepairRules.set(VillageRepairs.parse(o));
@@ -220,6 +236,7 @@ public final class VillageCatalog {
             if (!n.isEmpty()) {
                 names = n;
                 nameKeys = nk;
+                gendered = gn;
             }
             if (!pr.isEmpty()) {
                 professions = pr;

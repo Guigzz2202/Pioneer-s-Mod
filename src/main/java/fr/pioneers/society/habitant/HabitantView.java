@@ -55,6 +55,12 @@ public final class HabitantView {
             t.putString("spouse", Component.Serializer.toJson(s != null ? s.getName() : Component.literal("?")));
         }
         t.putInt("children", d.children.size());
+        //1.1.0 (lot 14) : vitesse du travail selon l'humeur ; soirs malheureux (depart au 3e) ; deuil ; fete
+        long today = HabitantSchedule.day(level.getDayTime());
+        t.putInt("speed", HabitantNeeds.speed(h.mood()));
+        t.putInt("lowDays", d.lowDays);
+        t.putBoolean("mourning", today <= d.mournUntil);
+        t.putBoolean("festival", d.festDay == today);
         return t;
     }
 }

@@ -211,9 +211,28 @@ public class VillagerScreen extends Screen {
         }
         int mood = Mth.clamp(h.getInt("mood"), 0, 10);
         GuiDraw.text(g, font, Component.translatable("habitant.pioneers.mood", mood), x, y, 0.75F, TEXT, w);
+        //1.1.0 (lot 14) : vitesse du travail selon l'humeur
+        if (h.contains("speed")) {
+            int sp = h.getInt("speed");
+            GuiDraw.right(g, font, Component.translatable("habitant.pioneers.speed", sp + " %"), x + w, y, 0.6F, sp < 100 ? WARN : DIM);
+        }
         y += 9;
         bar(g, x, y, w, mood * 10);
         y += 8;
+        //1.1.0 (lot 14) : deuil, fete, soirs malheureux (il part au troisieme)
+        if (h.getBoolean("mourning")) {
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.mourning"), x, y, 0.6F, WARN, w);
+            y += 8;
+        }
+        if (h.getBoolean("festival")) {
+            GuiDraw.text(g, font, Component.translatable("habitant.pioneers.festival"), x, y, 0.6F, DIM, w);
+            y += 8;
+        }
+        if (h.getInt("lowDays") > 0) {
+            int lines = GuiDraw.wrapped(g, font, Component.translatable("habitant.pioneers.unhappy", h.getInt("lowDays"),
+                  fr.pioneers.society.habitant.HabitantNeeds.LEAVE_DAYS), x, y, 0.6F, BAD, w, 2, 7);
+            y += lines * 7 + 2;
+        }
         int[] needs = h.getIntArray("needs");
         for (int i = 0; i < NEEDS.length && i < needs.length; i++) {
             GuiDraw.text(g, font, Component.translatable("habitant.pioneers.need." + NEEDS[i]), x, y, 0.65F, DIM, w / 2F);

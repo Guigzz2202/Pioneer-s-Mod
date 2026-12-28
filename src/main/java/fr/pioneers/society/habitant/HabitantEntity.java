@@ -141,8 +141,10 @@ public class HabitantEntity extends Villager {
         return HabitantRole.of(getVillagerData().getProfession());
     }
 
+    /** Humeur 0..10 : moyenne des besoins, +1 un jour de fete, -2 en deuil (lot 14). */
     public int mood() {
-        return HabitantNeeds.mood(data.needs);
+        long today = HabitantSchedule.day(level().getDayTime());
+        return HabitantNeeds.mood(data.needs, data.festDay == today, today <= data.mournUntil);
     }
 
     // ------------------------------------------------------------------ cerveau : memoires et capteurs, aucune activite
@@ -202,8 +204,15 @@ public class HabitantEntity extends Villager {
     public HabitantSchedule.Phase phase() {
         boolean early = data.has(HabitantData.Trait.EARLY_BIRD);
         var st = settings;
-        return st == null ? HabitantSchedule.phase(level().getDayTime(), early)
-                          : HabitantSchedule.phase(level().getDayTime(), early, st.wake, st.workStart, st.workEnd, st.sleep);
+        if (st == null) {
+            return HabitantSchedule.phase(level().getDayTime(), early);
+        }
+        HabitantSchedule.Phase p = HabitantSchedule.phase(level().getDayTime(), early, st.wake, st.workStart, st.workEnd, st.sleep);
+        //1.1.0 (lot 14) : jour de repos (reglage de l'HDV) : un jour sur sept, le travail devient du temps libre
+        if (p == HabitantSchedule.Phase.WORK && st.restDay && HabitantSchedule.restDay(HabitantSchedule.day(level().getDayTime()))) {
+            return HabitantSchedule.Phase.LEISURE;
+        }
+        return p;
     }
 
     @Nullable
@@ -220,7 +229,7 @@ public class HabitantEntity extends Villager {
         if (v == null && data.village != null) {
             data.village = null;
         }
-        if (v == null) {
+        if (v == null && !data.leaving) {
             var here = data2.at(level, blockPosition());
             if (here != null && here.habitants.size() < fr.pioneers.society.village.hall.VillageRules.MAX_HABITANTS) {
                 v = here;
@@ -236,6 +245,8 @@ public class HabitantEntity extends Villager {
             sum.putString("state", data.state.id());
             sum.putInt("mood", mood());
             sum.putString("age", ageStage());
+            //1.1.0 (lot 14) : soirs malheureux (plan du village : « ce qui bloque »)
+            sum.putInt("low", data.lowDays);
             v.habitants.put(getUUID(), sum);
             data2.setDirty();
         }
@@ -246,6 +257,23 @@ public class HabitantEntity extends Villager {
         if (level() instanceof ServerLevel sl && data.job != null && sl.isLoaded(data.job)
             && sl.getBlockEntity(data.job) instanceof fr.pioneers.society.village.job.JobTile t) {
             t.release(getUUID());
+        }
+        //1.1.0 (lot 14) : la famille en deuil trois jours
+        if (level() instanceof ServerLevel sl) {
+            long today = HabitantSchedule.day(sl.getDayTime());
+            java.util.List<java.util.UUID> family = new java.util.ArrayList<>(data.parents);
+            family.addAll(data.children);
+            if (data.spouse != null) {
+                family.add(data.spouse);
+            }
+            for (java.util.UUID u : family) {
+                if (sl.getEntity(u) instanceof HabitantEntity o && o.isAlive()) {
+                    o.data.mournUntil = today + 3;
+                    if (getUUID().equals(o.data.spouse)) {
+                        o.data.spouse = null;
+                    }
+                }
+            }
         }
         if (level() instanceof ServerLevel sl && data.village != null) {
             var data2 = fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer());
@@ -278,7 +306,10 @@ public class HabitantEntity extends Villager {
         data.needs[HabitantNeeds.Need.FOOD.ordinal()] = HabitantNeeds.food(today, data.ateDay, eat(level, today));
         data.needs[HabitantNeeds.Need.SLEEP.ordinal()] = HabitantNeeds.sleep(today, data.sleptDay);
         data.needs[HabitantNeeds.Need.SAFETY.ordinal()] = HabitantNeeds.safety(today, data.hurtDay, raid != null && raid.isActive());
-        data.needs[HabitantNeeds.Need.COMFORT.ordinal()] = HabitantNeeds.NEUTRAL;
+        //1.1.0 (lot 14) : confort de la Maison ou il dort (village de joueur ; ailleurs neutre)
+        data.comfort = data.village == null ? HabitantNeeds.NEUTRAL
+                                            : HabitantComfort.of(level, fr.pioneers.society.habitant.ai.HabitantPois.home(level, this, false));
+        data.needs[HabitantNeeds.Need.COMFORT.ordinal()] = data.comfort;
         data.needs[HabitantNeeds.Need.WORK.ordinal()] = HabitantNeeds.work(hasJob,
               getVillagerData().getProfession() == VillagerProfession.NITWIT);
         syncRole();
@@ -286,6 +317,45 @@ public class HabitantEntity extends Villager {
         if (entityData.get(ELDER) != elder) {
             entityData.set(ELDER, elder);
         }
+        //1.1.0 (lot 14) : releve du soir (des 20 h) : malheureux trois soirs de suite, il quitte le village
+        if (data.village != null && !data.leaving && !isBaby() && data.lowChecked < today && HabitantSchedule.hour(level.getDayTime()) >= 20) {
+            data.lowChecked = today;
+            data.lowDays = mood() <= HabitantNeeds.UNHAPPY ? data.lowDays + 1 : 0;
+            if (data.lowDays >= HabitantNeeds.LEAVE_DAYS) {
+                leave(level);
+            }
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 14) : il quitte le village (trop malheureux) : poste et lit rendus, annonce aux gestionnaires et journal de l'HDV, puis il
+     * s'en va a pied ({@code HabitantGoals.Leave}) et disparait loin de l'hotel de ville.
+     */
+    public void leave(ServerLevel level) {
+        if (data.job != null && level.isLoaded(data.job) && level.getBlockEntity(data.job) instanceof fr.pioneers.society.village.job.JobTile t) {
+            t.release(getUUID());
+        }
+        fr.pioneers.society.village.job.JobService.unassign(this);
+        getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME).ifPresent(g -> {
+            if (g.dimension() == level.dimension()) {
+                level.getPoiManager().release(g.pos());
+            }
+        });
+        getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);
+        var data2 = fr.pioneers.society.village.hall.PlayerVillages.get(level.getServer());
+        var v = data2.of(data.village);
+        if (v != null) {
+            v.habitants.remove(getUUID());
+            v.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.left", getName().getString());
+            data2.setDirty();
+            fr.pioneers.society.village.map.VillageNotices.notify(level.getServer(), v, fr.pioneers.society.village.map.VillageNotices.Kind.DEPARTURE,
+                  net.minecraft.network.chat.Component.translatable("village.pioneers.notice.left", getName()));
+        }
+        data.village = null;
+        data.leaving = true;
+        data.state = HabitantState.LEAVING;
+        settings = null;
+        syncRole();
     }
 
     /**
@@ -304,7 +374,9 @@ public class HabitantEntity extends Villager {
                 continue;
             }
             kitchen = true;
-            if (data.ateDay < today && HabitantSchedule.hour(level.getDayTime()) >= 12) {
+            //1.1.0 (lot 14) : le repas se prend assis a la Cuisine a midi (HabitantGoals.Meal) ; a partir de 14 h, un habitant qui l'a manque
+            //mange quand meme
+            if (data.ateDay < today && HabitantSchedule.hour(level.getDayTime()) >= 14) {
                 net.minecraft.world.item.ItemStack meal = t.take(level, net.minecraft.world.item.ItemStack::isEdible, 1);
                 if (!meal.isEmpty()) {
                     data.ateDay = today;

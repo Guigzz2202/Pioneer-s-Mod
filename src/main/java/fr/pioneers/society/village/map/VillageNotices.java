@@ -19,7 +19,9 @@ import net.minecraft.server.level.ServerPlayer;
 public final class VillageNotices {
 
     public enum Kind {
-        BIRTH, ARRIVAL, DEPARTURE, DEATH, LEVEL, SHORTAGE;
+        BIRTH, ARRIVAL, DEPARTURE, DEATH, LEVEL, SHORTAGE,
+        //1.1.0 (lot 14) : en fin de liste (bits sauves)
+        FESTIVAL;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
