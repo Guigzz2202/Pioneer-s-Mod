@@ -24,6 +24,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -116,7 +117,7 @@ public final class ParcelClient {
         if (b.length != 6 || mc.level == null) {
             return;
         }
-        SHOWN.add(new Box(new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1), b[1], t.getInt("color"), null, null, true));
+        SHOWN.add(new Box(new AABB(b[0], b[1], b[2], b[3] + 1, b[4] + 1, b[5] + 1), Math.max(b[1], Math.min(b[4], mc.player.getBlockY())), t.getInt("color"), null, null, true));
         SHOWN_UNTIL.add(mc.level.getGameTime() + t.getInt("ticks"));
         while (SHOWN.size() > 8) {
             SHOWN.remove(0);
@@ -267,21 +268,66 @@ public final class ParcelClient {
         }
     }
 
-    /** 1.1.0 (lot 18) : une parcelle : son cadre au ras du sol, bien marque, sur 3 blocs de haut ; son volume entier en trait leger. */
-    private static void frame(PoseStack ps, VertexConsumer vc, AABB b, double base, float r, float g, float bl) {
-        double lo = Math.max(b.minY, base + 0.03), hi = Math.min(b.maxY, base + 3);
-        LevelRenderer.renderLineBox(ps, vc, b.minX, lo, b.minZ, b.maxX, lo + 0.06, b.maxZ, r, g, bl, 1F);
-        LevelRenderer.renderLineBox(ps, vc, b.minX, lo, b.minZ, b.maxX, Math.max(lo, hi), b.maxZ, r, g, bl, 0.9F);
-        LevelRenderer.renderLineBox(ps, vc, b, r, g, bl, 0.2F);
+    /**
+     * 1.1.0 (lot 20, Guillaume : « il faut que les parcelles se forment en coin et non en rectangle car cela prete a confusion ») : une parcelle
+     * est marquee a ses QUATRE COINS : un piquet et deux equerres au sol, comme un terrain borne par un geometre. Plus de cadre ferme ni de
+     * boite autour du batiment. {@code post} : hauteur des piquets.
+     */
+    private static void corners(PoseStack ps, VertexConsumer vc, AABB b, double base, double post, float r, float g, float bl) {
+        double w = 0.09;
+        b = b.inflate(0.02);
+        double ax = arm(b.getXsize()), az = arm(b.getZsize());
+        for (int c = 0; c < 4; c++) {
+            boolean east = (c & 1) != 0, south = (c & 2) != 0;
+            double x = east ? b.maxX : b.minX, z = south ? b.maxZ : b.minZ, dx = east ? -1 : 1, dz = south ? -1 : 1;
+            double y = ground(Mth.floor(x + dx * 0.5), (int) Math.floor(base), Mth.floor(z + dz * 0.5)) + 0.02;
+            beam(ps, vc, x, y, z, x + dx * w, y + post, z + dz * w, r, g, bl, 0.95F);
+            beam(ps, vc, x + dx * w, y, z, x + dx * ax, y + w, z + dz * w, r, g, bl, 0.95F);
+            beam(ps, vc, x, y, z + dz * w, x + dx * w, y + w, z + dz * az, r, g, bl, 0.95F);
+        }
     }
 
-    private static void side(PoseStack ps, VertexConsumer vc, int x0, int z0, int x1, int z1, double y, float r, float g, float b) {
-        for (int k = 0; k <= 4; k++) {
-            double x = x0 + (x1 - x0) * k / 4.0, z = z0 + (z1 - z0) * k / 4.0;
-            LevelRenderer.renderLineBox(ps, vc, x, y - 6, z, x, y + 6, z, r, g, b, k % 4 == 0 ? 0.9F : 0.35F);
+    private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
+
+    /** Sol sous un coin (terrain en pente) : premier bloc libre a 3 blocs au plus de la base ; sinon la base (coin dans un mur). */
+    private static int ground(int x, int base, int z) {
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        if (free(level, x, base, z)) {
+            for (int y = base; y > base - 4; y--) {
+                if (!free(level, x, y - 1, z)) {
+                    return y;
+                }
+            }
+            return base;
         }
-        LevelRenderer.renderLineBox(ps, vc, x0, y - 1, z0, x1, y - 1, z1, r, g, b, 0.8F);
-        LevelRenderer.renderLineBox(ps, vc, x0, y + 3, z0, x1, y + 3, z1, r, g, b, 0.8F);
+        for (int y = base + 1; y <= base + 3; y++) {
+            if (free(level, x, y, z)) {
+                return y;
+            }
+        }
+        return base;
+    }
+
+    private static boolean free(net.minecraft.client.multiplayer.ClientLevel level, int x, int y, int z) {
+        return level.getBlockState(AT.set(x, y, z)).getCollisionShape(level, AT).isEmpty();
+    }
+
+    /** Longueur d'une equerre : le quart du cote, de 0,75 a 3 blocs (jamais assez pour se rejoindre). */
+    private static double arm(double side) {
+        return Math.min(side * 0.4, Math.max(0.75, Math.min(3, side / 4)));
+    }
+
+    /** Une petite poutre pleine (type de rendu vanilla des boites de mise au point). */
+    private static void beam(PoseStack ps, VertexConsumer vc, double x0, double y0, double z0, double x1, double y1, double z1, float r, float g, float b,
+                             float a) {
+        LevelRenderer.addChainedFilledBoxVertices(ps, vc, Math.min(x0, x1), y0, Math.min(z0, z1), Math.max(x0, x1), y1, Math.max(z0, z1), r, g, b, a);
+    }
+
+    /** Limite d'un village sur un cote de chunk : un trait au sol et deux pieux (lot 20 : plus de grillage). */
+    private static void side(PoseStack ps, VertexConsumer vc, int x0, int z0, int x1, int z1, double y, float r, float g, float b) {
+        LevelRenderer.renderLineBox(ps, vc, x0, y + 0.05, z0, x1, y + 0.05, z1, r, g, b, 0.8F);
+        LevelRenderer.renderLineBox(ps, vc, x0, y - 6, z0, x0, y + 6, z0, r, g, b, 0.7F);
+        LevelRenderer.renderLineBox(ps, vc, x1, y - 6, z1, x1, y + 6, z1, r, g, b, 0.7F);
     }
 
     @SubscribeEvent
@@ -307,39 +353,35 @@ public final class ParcelClient {
         PoseStack ps = event.getPoseStack();
         Vec3 cam = event.getCamera().getPosition();
         MultiBufferSource.BufferSource src = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = src.getBuffer(RenderType.lines());
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
+        //1) les coins, pleins (un seul tampon ouvert a la fois)
+        VertexConsumer solid = src.getBuffer(RenderType.debugFilledBox());
         for (Box b : hold ? BOXES : List.<Box>of()) {
-            float r = (b.color >> 16 & 255) / 255F, g = (b.color >> 8 & 255) / 255F, bl = (b.color & 255) / 255F;
-            frame(ps, vc, b.box.inflate(0.01), b.base, r, g, bl);
+            corners(ps, solid, b.box, b.base, b.fault == null ? 1.5 : 2.5, (b.color >> 16 & 255) / 255F, (b.color >> 8 & 255) / 255F, (b.color & 255) / 255F);
         }
         for (Box b : SHOWN) {
-            float r = (b.color >> 16 & 255) / 255F, g = (b.color >> 8 & 255) / 255F, bl = (b.color & 255) / 255F;
-            LevelRenderer.renderLineBox(ps, vc, b.box.inflate(0.03), r, g, bl, 1F);
+            corners(ps, solid, b.box, b.base, 3, (b.color >> 16 & 255) / 255F, (b.color >> 8 & 255) / 255F, (b.color & 255) / 255F);
         }
-        if (!hold) {
-            ps.popPose();
-            src.endBatch(RenderType.lines());
-            return;
+        BlockPos corner = hold ? corner(mc) : null, at = corner == null ? null : aimed(mc);
+        if (at != null) {
+            AABB q = traced(corner, at);
+            boolean bad = ParcelRules.sizeFault((int) q.getXsize(), (int) q.getZsize()) != null || growth(q) < 0;
+            boolean warn = touched(q) != null;
+            corners(ps, solid, q, q.minY + ParcelType.UNTYPED.down, 2, bad || warn ? 1F : 0.35F, bad ? 0.25F : warn ? 0.8F : 1F, bad || warn ? 0.2F : 0.5F);
         }
-        //1.1.0 (lot 18) : limites des villages (dore : le mien ; gris : un autre), et le trace en cours jusqu'au bloc vise
-        double y = Math.floor(mc.player.getY());
-        borders(ps, vc, OWN, y, 1F, 0.8F, 0.25F);
-        borders(ps, vc, OTHERS, y, 0.6F, 0.6F, 0.6F);
-        BlockPos corner = corner(mc);
-        if (corner != null) {
-            LevelRenderer.renderLineBox(ps, vc, new AABB(corner).inflate(0.02), 1F, 1F, 0.3F, 1F);
-            BlockPos at = aimed(mc);
-            if (at != null) {
-                AABB q = traced(corner, at);
-                boolean bad = ParcelRules.sizeFault((int) q.getXsize(), (int) q.getZsize()) != null || growth(q) < 0;
-                boolean warn = touched(q) != null;
-                frame(ps, vc, q.inflate(0.02), q.minY + ParcelType.UNTYPED.down, bad || warn ? 1F : 0.35F, bad ? 0.25F : warn ? 0.8F : 1F,
-                      bad || warn ? 0.2F : 0.5F);
+        src.endBatch(RenderType.debugFilledBox());
+        if (hold) {
+            //2) limites des villages (dore : le mien ; gris : un autre) et premier coin pose
+            VertexConsumer vc = src.getBuffer(RenderType.lines());
+            double y = Math.floor(mc.player.getY());
+            borders(ps, vc, OWN, y, 1F, 0.8F, 0.25F);
+            borders(ps, vc, OTHERS, y, 0.6F, 0.6F, 0.6F);
+            if (corner != null) {
+                LevelRenderer.renderLineBox(ps, vc, new AABB(corner).inflate(0.02), 1F, 1F, 0.3F, 1F);
             }
+            src.endBatch(RenderType.lines());
         }
         ps.popPose();
-        src.endBatch(RenderType.lines());
     }
 }
