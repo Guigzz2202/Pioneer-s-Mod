@@ -177,6 +177,10 @@ public class JobScreen extends VillageScreen {
     // ------------------------------------------------------------------ production
 
     private void production(GuiGraphics g, int x, int y, int w, int bottom, int mx, int my) {
+        if (view.contains("pen")) {
+            pen(g, x, y, w, mx, my);
+            return;
+        }
         if (view.contains("crafts")) {
             crafts(g, x, y + 16, w, bottom, mx, my);
             return;
@@ -232,6 +236,79 @@ public class JobScreen extends VillageScreen {
         }
         if (!ps.isEmpty()) {
             wrapped(g, Component.translatable("job.pioneers.ui.keep_hint"), x, Math.max(y + 4, bottom - 18), 0.58F, D_FAINT, w, 3);
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 12) : l'Enclos : troupeau par espece (case : l'Eleveur s'en occupe ; nombre voulu : il fait reproduire en dessous et abat
+     * au-dessus si « abattre le surplus ») et reglages de l'elevage.
+     */
+    private void pen(GuiGraphics g, int x, int y, int w, int mx, int my) {
+        CompoundTag pen = view.getCompound("pen");
+        y = section(g, x, y, w, Component.translatable("job.pioneers.pen.herd"));
+        ListTag hs = pen.getList("herds", Tag.TAG_COMPOUND);
+        if (hs.isEmpty()) {
+            y += wrapped(g, Component.translatable("job.pioneers.pen.empty"), x, y, 0.66F, D_DIM, w, 4) + 4;
+        } else {
+            //colonnes : espece (case : l'Eleveur s'en occupe), nombre voulu
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.pen.col_species"), x + 27, y, 0.6F, D_FAINT, 80);
+            GuiDraw.center(g, font, Component.translatable("job.pioneers.pen.want"), x + w - 62, y, 0.6F, D_FAINT, 62);
+            y += 10;
+        }
+        for (int i = 0; i < hs.size(); i++) {
+            CompoundTag h = hs.getCompound(i);
+            String id = h.getString("id");
+            boolean on = h.getBoolean("on");
+            boolean hover = over(mx, my, x, y, w - 76, ROW - 2);
+            if (hover) {
+                g.fill(x - 2, y - 1, x + w + 2, y + ROW - 2, 0x30FFFFFF);
+            }
+            g.fill(x, y + 4, x + 9, y + 13, 0xFF222A30);
+            g.renderOutline(x, y + 4, 9, 9, on ? ACCENT : 0xFF3C4A57);
+            if (on) {
+                g.fill(x + 2, y + 6, x + 7, y + 11, ACCENT);
+            }
+            item(g, stack(h.getString("icon")), x + 11, y + 1, 0.85F);
+            GuiDraw.text(g, font, json(h.getString("name")), x + 27, y + 1, 0.7F, on ? D_TEXT : D_DIM, w - 27 - 76);
+            Component detail = h.getInt("males") >= 0
+                               ? Component.translatable("job.pioneers.pen.count_sexed", h.getInt("males"), h.getInt("females"), h.getInt("babies"))
+                               : Component.translatable("job.pioneers.pen.count", h.getInt("count") - h.getInt("babies"), h.getInt("babies"));
+            GuiDraw.text(g, font, detail, x + 27, y + 9, 0.56F, D_DIM, w - 27 - 68);
+            click(x, y, w - 76, ROW - 2, () -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("id", id);
+                send("product", t);
+            });
+            if (hover) {
+                tooltip(List.of(Component.translatable("job.pioneers.pen.herd_tip")));
+            }
+            stepper(g, mx, my, x + w - 62, y + 2, 62, h.getInt("keep"), 0, 64, 4, v -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("id", id);
+                t.putInt("value", v);
+                send("keep", t);
+            });
+            y += ROW;
+        }
+        y = section(g, x, y + 2, w, Component.translatable("job.pioneers.pen.settings"));
+        ListTag fs = pen.getList("flags", Tag.TAG_COMPOUND);
+        int cw = (w - 6) / 2;
+        for (int i = 0; i < fs.size(); i++) {
+            CompoundTag f = fs.getCompound(i);
+            String id = f.getString("id");
+            Component label = switch (id) {
+                case "shear" -> Component.translatable("job.pioneers.pen.flag.shear", pen.getInt("shears"));
+                case "milk" -> Component.translatable("job.pioneers.pen.flag.milk", pen.getInt("buckets"));
+                case "honey" -> Component.translatable("job.pioneers.pen.flag.honey", pen.getInt("frames"));
+                default -> Component.translatable("job.pioneers.pen.flag." + id);
+            };
+            int fx = x + (i % 2) * (cw + 6), fy = y + (i / 2) * 13;
+            toggle(g, mx, my, fx, fy + 2, cw, label, f.getBoolean("on"), () -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("id", id);
+                send("product", t);
+            });
+            tooltip(mx, my, fx, fy, cw, 12, Component.translatable("job.pioneers.pen.flag." + id + ".tip"));
         }
     }
 

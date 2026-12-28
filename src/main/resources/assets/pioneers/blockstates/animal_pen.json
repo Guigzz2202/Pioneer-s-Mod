@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "pioneers:block/village/animal_pen"
+  },
+  "facing=east": {
+   "model": "pioneers:block/village/animal_pen",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "pioneers:block/village/animal_pen",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "pioneers:block/village/animal_pen",
+   "y": 270
+  }
+ }
+}

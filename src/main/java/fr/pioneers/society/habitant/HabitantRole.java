@@ -12,7 +12,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 public enum HabitantRole {
     //1.1.0 (lot 3) : Bucheron (EN FIN, les noms servent aux textures et a la langue)
-    FARMER, FISHER, QUARRYMAN, MERCHANT, UNEMPLOYED, LUMBERJACK, MINER, COURIER, CARPENTER, MASON, POTTER, TANNER, COOK, MILLER, SMITH, COPPERSMITH, FOUNDER, TOOLMAKER, GUARD, ASSEMBLER, ELECTRICIAN;
+    //1.1.0 (lot 12) : Eleveur (bloc Enclos), EN FIN
+    FARMER, FISHER, QUARRYMAN, MERCHANT, UNEMPLOYED, LUMBERJACK, MINER, COURIER, CARPENTER, MASON, POTTER, TANNER, COOK, MILLER, SMITH, COPPERSMITH, FOUNDER, TOOLMAKER, GUARD, ASSEMBLER, ELECTRICIAN, BREEDER;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

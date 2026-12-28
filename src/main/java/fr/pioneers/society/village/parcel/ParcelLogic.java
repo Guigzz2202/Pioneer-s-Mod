@@ -20,7 +20,7 @@ public final class ParcelLogic {
     public static final int ATTACH_RANGE = 48;
     /** Batiment qui accepte chaque parcelle de travail. */
     public static final Map<ParcelType, Set<String>> ACCEPTS = Map.of(
-          ParcelType.FIELD, Set.of("farm"), ParcelType.PEN, Set.of("farm"), ParcelType.GROVE, Set.of("lumber_camp"),
+          ParcelType.FIELD, Set.of("farm"), ParcelType.PEN, Set.of(), ParcelType.GROVE, Set.of("lumber_camp"),
           ParcelType.QUARRY, Set.of("quarry_hut"), ParcelType.FISHERY, Set.of("fishing_hut"), ParcelType.SHAFT, Set.of("mine"));
 
     private ParcelLogic() {

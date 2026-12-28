@@ -18636,7 +18636,7 @@
       "pioneers:field_marker",
       "pioneers:grove_marker"
      ],
-     "text": "The §6Surveyor's Cord§r (Tanner's Bench) draws §lparcels§r: click one ground corner, then the opposite one (3 to 64 blocks per side); §lShift + click§r inside a parcel opens §lits screen§r (name, heights, building, top view, Show, Resize, Delete); in hand, it shows outlines (red = faulty).\n• What you place inside decides what it is: a §lbed§r = a House; a §ljob block§r = a job building; a §lzone marker§r = a work parcel (Field, Pen, Grove, Quarry, Fishery, Mine Shaft), attached by itself to the nearest matching building (48 blocks); right-clicking the marker opens its parcel screen.\n• One job block per parcel; two parcels never overlap, except the Shaft inside its Mine. Once the village has Houses, villagers sleep only in their beds."
+     "text": "The §6Surveyor's Cord§r (Tanner's Bench) draws §lparcels§r: click one ground corner, then the opposite one (3 to 64 blocks per side); §lShift + click§r inside a parcel opens §lits screen§r (name, heights, building, top view, Show, Resize, Delete); in hand, it shows outlines (red = faulty).\n• What you place inside decides what it is: a §lbed§r = a House; a §ljob block§r = a job building; a §lzone marker§r = a work parcel (Field, Grove, Quarry, Fishery, Mine Shaft), attached by itself to the nearest matching building (48 blocks); right-clicking the marker opens its parcel screen. The §6Animal Pen§r block makes its parcel a pen, with no other building.\n• One job block per parcel; two parcels never overlap, except the Shaft inside its Mine. Once the village has Houses, villagers sleep only in their beds."
     },
     {
      "section": "The player village",
@@ -18646,7 +18646,7 @@
       "pioneers:farm",
       "pioneers:quarry_hut"
      ],
-     "text": "The §ljob block§r is the brain of an activity: place it in a parcel with a §lchest§r or §lbarrel§r (the storage); §lright-clicking it with the tool§r sets it in its Tool slot. A jobless villager takes the place on their own (or the §6Hire§r button).\n• §lRight-click§r: its screen. At the top, the §lstate§r in one sentence; on the left, §lWhat it needs§r: each crossed-out line says what to do. Tabs §lProduction§r (check, “keep N”: ∞ = until storage is full, amount per day, search), §lParcels§r (Show, Set up), §lWorkers§r, §lStock§r (and what is missing), §lLog§r, §lLevel§r.\n• A red “!” above a villager means they are waiting for you; the item they lack floats beside it (hoe, seeds, ladder…).\n• §lLevel§r 1 to 10: it gains experience from work. Faster at each level (×2.2 at level 10), a 2nd villager at level 5, a 3rd at level 10, less tool wear, more work parcels, richer harvests. The level stays in the item when the block is broken.\n• Harvest jobs: §6Lumber Camp§r (Groves), §6Farm§r (Fields and Pens), §6Fishing Hut§r (Fisheries), §6Quarry Workshop§r (Quarries, in steps)."
+     "text": "The §ljob block§r is the brain of an activity: place it in a parcel with a §lchest§r or §lbarrel§r (the storage); §lright-clicking it with the tool§r sets it in its Tool slot. A jobless villager takes the place on their own (or the §6Hire§r button).\n• §lRight-click§r: its screen. At the top, the §lstate§r in one sentence; on the left, §lWhat it needs§r: each crossed-out line says what to do. Tabs §lProduction§r (check, “keep N”: ∞ = until storage is full, amount per day, search), §lParcels§r (Show, Set up), §lWorkers§r, §lStock§r (and what is missing), §lLog§r, §lLevel§r.\n• A red “!” above a villager means they are waiting for you; the item they lack floats beside it (hoe, seeds, ladder…).\n• §lLevel§r 1 to 10: it gains experience from work. Faster at each level (×2.2 at level 10), a 2nd villager at level 5, a 3rd at level 10, less tool wear, more work parcels, richer harvests. The level stays in the item when the block is broken.\n• Harvest jobs: §6Lumber Camp§r (Groves), §6Farm§r (Fields), §6Animal Pen§r (its own pen), §6Fishing Hut§r (Fisheries), §6Quarry Workshop§r (Quarries, in steps)."
     },
     {
      "section": "The player village",
@@ -18655,7 +18655,25 @@
       "pioneers:farm",
       "pioneers:field_marker"
      ],
-     "text": "Right-click the §6Field marker§r: the field screen, with its top view (ripe, growing, tilled, water).\n• §lCrop§r: click the icon and pick any seed, vanilla or modded (genetic seeds included). The Farmer sows that crop, and nothing else.\n• §lAlternating rows§r: every other row takes a second crop. §lFertilizer§r: they apply bone meal from storage. §lFallow§r: they sow nothing more.\n• They harvest what is ripe while the stock stays under “keep N” (Farm Production tab); beyond that, the rest waits in the field. Seeds come from the Farm's storage."
+     "text": "Right-click the §6Field marker§r: the field screen, with its top view (ripe, growing, tilled, water).\n• §lCrop§r: click the icon and pick any seed, vanilla or modded (genetic seeds included), melon or pumpkin stems (every other row stays free for the fruit), sugar cane (on dirt or sand by the water), bamboo or berries. The Farmer sows that crop, and nothing else.\n• §lAlternating rows§r: every other row takes a second crop. §lFertilizer§r: bone meal from storage. §lFallow§r: they sow nothing more. §lCompost§r: with a composter in the Field or the Farm, the surplus goes in and the bone meal comes back. §lWater§r: a water bucket from storage on dry soil.\n• They harvest what is ripe while the stock stays under “keep N” (Farm Production tab); beyond that, the rest waits in the field."
+    },
+    {
+     "section": "The player village",
+     "title": "The animal pen and the breeder",
+     "items": [
+      "pioneers:animal_pen"
+     ],
+     "text": "Fence a meadow, draw its parcel with the Cord and place the §6Animal Pen§r block (Carpenter's Bench) and a chest in it: the §lBreeder§r takes care of it. Bring animals in with a lead or food; they are marked to the pen.\n• Right-click the block, §lProduction§r tab: one line per species (males, females, young). §lWanted number§r: below it, he breeds a pair (a male and a female for cows, sheep, pigs, chickens and goats) with food from the chest; above it, he culls one extra animal if checked.\n• Settings: §lcollect§r eggs, feathers and wool (and nest boxes), §lshear§r (shears), §lmilk§r (empty buckets), §lhives§r (full frames taken, empty frames put back), §lspare named animals§r, §lbring back escapees§r (24 blocks)."
+    },
+    {
+     "section": "The player village",
+     "title": "Grove, fishery, quarry",
+     "items": [
+      "pioneers:grove_marker",
+      "pioneers:fishery_marker",
+      "pioneers:quarry_marker"
+     ],
+     "text": "Right-click the marker: the parcel screen and its settings.\n• §lGrove§r: the §lspecies to fell§r (none checked = all; the number of mature trees of each), the §lreforesting§r sapling (or any), §lreplant the stump§r, §lreforest the grid§r, §lleaves with shears§r. 2 × 2 trees (giant spruce, jungle, dark oak) are replanted with four saplings.\n• §lFishery§r: rod fishing, and the mod's §lpots and nets§r placed in the water: the Fisher collects the catch and rebaits the pots with bait from the chest.\n• §lQuarry§r: §lsteps§r or straight walls, §ltorches§r from the chest on the steps; ore that turns up is kept if the §6Ore§r product is checked (otherwise it stays in place).\n• §lShaft§r: the bottom of the Mine's shaft is also set in its screen."
     },
     {
      "section": "The player village",

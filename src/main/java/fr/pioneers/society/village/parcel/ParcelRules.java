@@ -13,6 +13,8 @@ public final class ParcelRules {
     public static final int MIN = 3, MAX = 64, MAX_HEIGHT = 128;
     /** Le bloc metier de la mine (le Puits ne se trace que dedans). */
     public static final String MINE = "mine";
+    /** 1.1.0 (lot 12) : le bloc Enclos fait de sa parcelle un Enclos (parcelle de travail a elle seule, sans batiment). */
+    public static final String PEN_JOB = "animal_pen";
 
     private ParcelRules() {
     }
@@ -26,6 +28,9 @@ public final class ParcelRules {
             return ParcelType.INVALID;
         }
         String b = blocks.iterator().next();
+        if (PEN_JOB.equals(b)) {
+            return ParcelType.PEN;
+        }
         return b.startsWith("zone:") ? ParcelType.zone(b.substring(5)) : ParcelType.BUILDING;
     }
 
@@ -54,7 +59,8 @@ public final class ParcelRules {
         if (t == ParcelType.INVALID) {
             return "two_blocks";
         }
-        if (t.work() && t != ParcelType.SHAFT) {
+        //1.1.0 (lot 12) : un Enclos porte son bloc metier : rien a rattacher
+        if (t.work() && t != ParcelType.SHAFT && p.jobId() == null) {
             Parcel b = all.get(p.attached);
             if (b == null || b.type() != ParcelType.BUILDING) {
                 return "not_attached";

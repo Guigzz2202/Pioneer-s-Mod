@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.CropBlock;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,7 +40,9 @@ public class ParcelScreen extends VillageScreen {
     private boolean picker, confirmDelete;
     private int pickerSlot;
     @Nullable
-    private static List<Item> seeds;
+    private static List<Item> seeds, saplings;
+    /** 1.1.0 (lot 12) : le choix ouvert : culture du Champ, ou pousse du reboisement du Bosquet. */
+    private boolean pickSapling;
 
     public ParcelScreen(CompoundTag view) {
         super(titleOf(view), W, H);
@@ -62,12 +65,14 @@ public class ParcelScreen extends VillageScreen {
         }
     }
 
-    /** Graines que le Fermier sait semer (objets qui posent une culture), triees par nom. */
+    /**
+     * Graines que le Fermier sait semer (cultures, tiges de melon et de citrouille, canne a sucre, bambou, baies : lot 12), triees par nom.
+     */
     static List<Item> seeds() {
         if (seeds == null) {
             List<Item> out = new ArrayList<>();
             for (Item it : BuiltInRegistries.ITEM) {
-                if (it instanceof BlockItem bi && bi.getBlock() instanceof CropBlock) {
+                if (fr.pioneers.society.village.job.FarmActivity.isSeed(it)) {
                     out.add(it);
                 }
             }
@@ -75,6 +80,21 @@ public class ParcelScreen extends VillageScreen {
             seeds = out;
         }
         return seeds;
+    }
+
+    /** 1.1.0 (lot 12) : pousses (tag des pousses), triees par nom. */
+    static List<Item> saplings() {
+        if (saplings == null) {
+            List<Item> out = new ArrayList<>();
+            for (Item it : BuiltInRegistries.ITEM) {
+                if (it.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.SAPLINGS)) {
+                    out.add(it);
+                }
+            }
+            out.sort((a, b) -> new ItemStack(a).getHoverName().getString().compareToIgnoreCase(new ItemStack(b).getHoverName().getString()));
+            saplings = out;
+        }
+        return saplings;
     }
 
     @Override
@@ -156,7 +176,8 @@ public class ParcelScreen extends VillageScreen {
             });
         }
         y += 16;
-        if (type.work()) {
+        //1.1.0 (lot 12) : un Enclos porte son bloc : rien a rattacher
+        if (type.work() && !view.contains("jobKind")) {
             y = attach(g, left + 8, y, panelWidth - 16, mx, my);
         }
         int y0 = Math.max(y + 2, top + (type.work() ? 72 : 56)), bottom = top + panelHeight - 24;
@@ -327,6 +348,7 @@ public class ParcelScreen extends VillageScreen {
                 ItemStack produce = view.contains("produce") ? stack(view.getString("produce")) : crop;
                 iconChip(g, mx, my, x, y, 22, 22, produce, true, 0x4E6B2A, () -> {
                     picker = true;
+                    pickSapling = false;
                     pickerSlot = 0;
                 });
                 GuiDraw.text(g, font, produce.getHoverName(), x + 27, y + 3, 0.8F, D_TEXT, w - 27);
@@ -349,6 +371,7 @@ public class ParcelScreen extends VillageScreen {
                     ItemStack c2 = s.contains("crop2") ? stack(s.getString("crop2")) : crop;
                     iconChip(g, mx, my, x, y, 18, 18, c2, true, 0x4E6B2A, () -> {
                         picker = true;
+                        pickSapling = false;
                         pickerSlot = 1;
                     });
                     GuiDraw.text(g, font, Component.translatable("parcel.pioneers.ui.crop2", c2.getHoverName()), x + 22, y + 5, 0.66F, D_TEXT, w - 22);
@@ -357,6 +380,13 @@ public class ParcelScreen extends VillageScreen {
                 toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.fertilize"), s.getBoolean("fertilize"), () -> flag("fertilize"));
                 y += 13;
                 toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.fallow"), s.getBoolean("fallow"), () -> flag("fallow"));
+                y += 13;
+                //1.1.0 (lot 12) : composteur, arrosage
+                toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.compost"), s.getBoolean("compost"), () -> flag("compost"));
+                tooltip(mx, my, x, y - 2, w, 12, Component.translatable("parcel.pioneers.ui.compost_tip"));
+                y += 13;
+                toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.irrigate"), !s.getBoolean("dry"), () -> flag("dry"));
+                tooltip(mx, my, x, y - 2, w, 12, Component.translatable("parcel.pioneers.ui.irrigate_tip"));
                 y += 15;
                 wrapped(g, Component.translatable("parcel.pioneers.ui.field_hint"), x, y, 0.58F, D_FAINT, w, 5);
             }
@@ -389,6 +419,69 @@ public class ParcelScreen extends VillageScreen {
                 }
                 wrapped(g, Component.translatable("parcel.pioneers.ui.building_hint"), x, y, 0.6F, D_DIM, w, 6);
             }
+            case GROVE -> grove(g, s, x, y, w, bottom, mx, my);
+            case FISHERY -> {
+                y = section(g, x, y, w, Component.translatable("parcel.pioneers.ui.fishery"));
+                GuiDraw.text(g, font, Component.translatable("parcel.pioneers.ui.traps", view.getInt("pots"), view.getInt("nets"), view.getInt("caught")),
+                      x, y, 0.66F, D_TEXT, w);
+                y += 10;
+                GuiDraw.text(g, font, Component.translatable("parcel.pioneers.ui.bait", view.getInt("bait")), x, y, 0.62F,
+                      view.getInt("pots") > 0 && view.getInt("bait") == 0 ? C_WARN : D_DIM, w);
+                y += 13;
+                toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.rod"), !s.getBoolean("no_rod"), () -> flag("no_rod"));
+                y += 13;
+                toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.tend_traps"), !s.getBoolean("no_traps"), () -> flag("no_traps"));
+                y += 15;
+                wrapped(g, Component.translatable("parcel.pioneers.ui.fishery_hint"), x, y, 0.58F, D_FAINT, w, 6);
+            }
+            case QUARRY -> {
+                y = section(g, x, y, w, Component.translatable("parcel.pioneers.ui.quarry"));
+                toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.stairs"), !s.getBoolean("no_stairs"), () -> flag("no_stairs"));
+                tooltip(mx, my, x, y - 2, w, 12, Component.translatable("parcel.pioneers.ui.stairs_tip"));
+                y += 13;
+                toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.light", view.getInt("torches")), !s.getBoolean("no_light"),
+                      () -> flag("no_light"));
+                tooltip(mx, my, x, y - 2, w, 12, Component.translatable("parcel.pioneers.ui.light_tip"));
+                y += 15;
+                wrapped(g, Component.translatable("parcel.pioneers.ui.quarry_hint"), x, y, 0.58F, D_FAINT, w, 6);
+            }
+            case SHAFT -> {
+                y = section(g, x, y, w, Component.translatable("parcel.pioneers.ui.shaft"));
+                if (view.contains("depth")) {
+                    GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.depth_label"), x, y + 2, 0.7F, D_TEXT, w - 76);
+                    stepper(g, mx, my, x + w - 70, y, 70, view.getInt("depth"), view.getInt("depthMin"), view.getInt("depthMax"), 8, v -> {
+                        CompoundTag t = new CompoundTag();
+                        t.putInt("value", v);
+                        send("depth", t);
+                    });
+                    y += 16;
+                    GuiDraw.text(g, font, Component.translatable("job.pioneers.ui.dug", view.getInt("dug")), x, y, 0.62F, D_DIM, w);
+                    y += 12;
+                }
+                wrapped(g, Component.translatable("parcel.pioneers.ui.work_hint.shaft"), x, y, 0.6F, D_FAINT, w, 8);
+            }
+            case PEN -> {
+                y = section(g, x, y, w, Component.translatable("block.pioneers.animal_pen"));
+                ListTag hs = view.getCompound("pen").getList("herds", Tag.TAG_COMPOUND);
+                for (int i = 0; i < hs.size() && y < bottom - 40; i++) {
+                    CompoundTag h = hs.getCompound(i);
+                    item(g, stack(h.getString("icon")), x, y, 0.62F);
+                    GuiDraw.text(g, font, json(h.getString("name")), x + 13, y + 1, 0.7F, D_TEXT, w - 60);
+                    GuiDraw.right(g, font, Component.translatable("parcel.pioneers.ui.herd", h.getInt("count"), h.getInt("keep")), x + w, y + 1, 0.62F,
+                          h.getInt("count") < h.getInt("keep") ? C_WARN : D_DIM);
+                    y += 12;
+                }
+                if (view.contains("job")) {
+                    primary(g, mx, my, x, y + 2, 110, 14, Component.translatable("parcel.pioneers.ui.open_pen"), true, () -> {
+                        CompoundTag t = new CompoundTag();
+                        t.put("pos", view.getCompound("job"));
+                        returnTo(this);
+                        RpNet.toServer(RpActions.JOB_OPEN, t);
+                    });
+                    y += 20;
+                }
+                wrapped(g, Component.translatable("parcel.pioneers.ui.pen_hint"), x, y + 2, 0.58F, D_FAINT, w, 6);
+            }
             case UNTYPED -> {
                 y = section(g, x, y, w, Component.translatable("parcel.pioneers.type.untyped"));
                 wrapped(g, Component.translatable("parcel.pioneers.ui.untyped_hint"), x, y, 0.64F, D_DIM, w, 8);
@@ -398,6 +491,62 @@ public class ParcelScreen extends VillageScreen {
                 wrapped(g, Component.translatable("parcel.pioneers.ui.work_hint." + type.id()), x, y, 0.64F, D_DIM, w, 8);
             }
         }
+    }
+
+    /** 1.1.0 (lot 12) : Bosquet : essences a abattre, pousse du reboisement, replanter, reboiser, feuillage aux cisailles. */
+    private void grove(GuiGraphics g, CompoundTag s, int x, int y, int w, int bottom, int mx, int my) {
+        y = section(g, x, y, w, Component.translatable("parcel.pioneers.ui.fell"));
+        ListTag fell = s.getList("fell", Tag.TAG_STRING);
+        java.util.Set<String> on = new java.util.HashSet<>();
+        for (int i = 0; i < fell.size(); i++) {
+            on.add(fell.getString(i));
+        }
+        java.util.Map<String, Integer> trees = new java.util.HashMap<>();
+        for (Tag t : view.getList("trees", Tag.TAG_COMPOUND)) {
+            trees.put(((CompoundTag) t).getString("item"), ((CompoundTag) t).getInt("n"));
+        }
+        List<Item> all = saplings();
+        int per = Math.max(1, (w + 2) / 20);
+        for (int i = 0; i < all.size() && i < per * 2; i++) {
+            Item it = all.get(i);
+            String id = BuiltInRegistries.ITEM.getKey(it).toString();
+            int cx = x + (i % per) * 20, cy = y + (i / per) * 20;
+            boolean sel = on.isEmpty() || on.contains(id);
+            iconChip(g, mx, my, cx, cy, 18, 18, new ItemStack(it), sel && !on.isEmpty(), 0x3F9050, () -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("item", id);
+                send("species", t);
+            });
+            if (!sel) {
+                g.fill(cx + 1, cy + 1, cx + 17, cy + 17, 0x90101418);
+            }
+            int n = trees.getOrDefault(id, 0);
+            if (n > 0) {
+                GuiDraw.right(g, font, Component.literal(String.valueOf(n)), cx + 18, cy + 11, 0.55F, 0xFFFFFFFF);
+            }
+            tooltip(mx, my, cx, cy, 18, 18, new ItemStack(it).getHoverName(), Component.translatable("parcel.pioneers.ui.trees", n)
+                  .withStyle(ChatFormatting.GRAY), Component.translatable(on.contains(id) ? "parcel.pioneers.ui.fell_on" : "parcel.pioneers.ui.fell_off")
+                  .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        y += Math.min(2, (Math.min(all.size(), per * 2) + per - 1) / per) * 20 + 1;
+        GuiDraw.text(g, font, Component.translatable(on.isEmpty() ? "parcel.pioneers.ui.fell_all" : "parcel.pioneers.ui.fell_some", on.size()), x, y,
+              0.58F, D_DIM, w);
+        y += 10;
+        String plant = s.getString("plant");
+        ItemStack ps = plant.isEmpty() ? new ItemStack(Items.OAK_SAPLING) : stack(plant);
+        iconChip(g, mx, my, x, y, 18, 18, ps, !plant.isEmpty(), 0x3F9050, () -> {
+            picker = true;
+            pickSapling = true;
+        });
+        GuiDraw.text(g, font, Component.translatable("parcel.pioneers.ui.plant", plant.isEmpty() ? Component.translatable("parcel.pioneers.ui.any_sapling")
+                                                                                              : ps.getHoverName()), x + 22, y + 5, 0.64F, D_TEXT, w - 22);
+        y += 22;
+        toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.replant"), !s.getBoolean("no_replant"), () -> flag("no_replant"));
+        y += 13;
+        toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.reforest"), !s.getBoolean("no_reforest"), () -> flag("no_reforest"));
+        y += 13;
+        toggle(g, mx, my, x, y, w, Component.translatable("parcel.pioneers.ui.leaves"), s.getBoolean("leaves"), () -> flag("leaves"));
+        tooltip(mx, my, x, y - 2, w, 12, Component.translatable("parcel.pioneers.ui.leaves_tip"));
     }
 
     private void flag(String n) {
@@ -440,23 +589,37 @@ public class ParcelScreen extends VillageScreen {
         //le panneau garde les clics (rien dessous ne repond pendant le choix)
         click(px, py, pw, ph, () -> {
         });
-        GuiDraw.text(g, font, Component.translatable(pickerSlot == 1 ? "parcel.pioneers.ui.pick_crop2" : "parcel.pioneers.ui.pick_crop"), px + 6, py + 5,
-              0.75F, D_TEXT, pw - 50);
+        GuiDraw.text(g, font, Component.translatable(pickSapling ? "parcel.pioneers.ui.pick_sapling"
+                                                                 : pickerSlot == 1 ? "parcel.pioneers.ui.pick_crop2" : "parcel.pioneers.ui.pick_crop"),
+              px + 6, py + 5, 0.75F, D_TEXT, pw - 50);
         button(g, mx, my, px + pw - 44, py + 3, 40, 12, Component.translatable("parcel.pioneers.ui.close"), true, () -> picker = false);
-        List<Item> all = seeds();
+        if (pickSapling) {
+            //1.1.0 (lot 12) : n'importe quelle pousse, puis chaque pousse
+            button(g, mx, my, px + 6, py + ph - 16, 110, 12, Component.translatable("parcel.pioneers.ui.any_sapling"), true, () -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("item", "");
+                send("plant", t);
+                picker = false;
+            });
+        }
+        List<Item> all = pickSapling ? saplings() : seeds();
         int per = (pw - 12) / 20;
         for (int i = 0; i < all.size(); i++) {
             Item it = all.get(i);
             int cx = px + 6 + (i % per) * 20, cy = py + 20 + (i / per) * 20;
-            if (cy > py + ph - 20) {
+            if (cy > py + ph - (pickSapling ? 38 : 20)) {
                 break;
             }
             ItemStack s = new ItemStack(it);
             iconChip(g, mx, my, cx, cy, 18, 18, s, false, 0x4E6B2A, () -> {
                 CompoundTag t = new CompoundTag();
-                t.putInt("slot", pickerSlot);
                 t.putString("item", BuiltInRegistries.ITEM.getKey(it).toString());
-                send("crop", t);
+                if (pickSapling) {
+                    send("plant", t);
+                } else {
+                    t.putInt("slot", pickerSlot);
+                    send("crop", t);
+                }
                 picker = false;
             });
             tooltip(mx, my, cx, cy, 18, 18, s.getHoverName());

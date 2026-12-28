@@ -225,6 +225,12 @@ public final class JobService {
 
     private static void products(ServerLevel level, JobTile t, @Nullable JobKind k, CompoundTag v) {
         ListTag ps = new ListTag();
+        if (k == JobKind.ANIMAL_PEN) {
+            //1.1.0 (lot 12) : l'Enclos : ses reglages (cocher) et son troupeau par espece (voulu, compte)
+            v.put("pen", pen(level, t));
+            v.put("products", ps);
+            return;
+        }
         if (k == JobKind.FARM) {
             //1.1.0 (lot 10) : une ligne par culture de ses Champs (choisie dans l'ecran du Champ)
             for (Item seed : FarmActivity.crops(level, t)) {
@@ -254,6 +260,59 @@ public final class JobService {
             }
         }
         v.put("products", ps);
+    }
+
+    /** 1.1.0 (lot 12) : vue de l'Enclos : reglages et especes presentes (ou deja reglees). */
+    public static CompoundTag pen(ServerLevel level, JobTile t) {
+        CompoundTag out = new CompoundTag();
+        ListTag flags = new ListTag();
+        for (String f : PenActivity.FLAGS) {
+            CompoundTag c = new CompoundTag();
+            c.putString("id", f);
+            c.putBoolean("on", t.on(f));
+            flags.add(c);
+        }
+        out.put("flags", flags);
+        ListTag herds = new ListTag();
+        Parcel b = t.building(level);
+        if (b != null) {
+            for (Map.Entry<String, List<net.minecraft.world.entity.animal.Animal>> e : PenActivity.herds(level, b).entrySet()) {
+                List<net.minecraft.world.entity.animal.Animal> g = e.getValue();
+                CompoundTag c = new CompoundTag();
+                String id = "herd:" + e.getKey();
+                c.putString("id", id);
+                c.putString("name", Component.Serializer.toJson(PenActivity.speciesName(g.get(0))));
+                c.putString("icon", BuiltInRegistries.ITEM.getKey(PenActivity.speciesIcon(g.get(0)).getItem()).toString());
+                int babies = 0, males = 0, females = 0;
+                boolean sexed = false;
+                for (net.minecraft.world.entity.animal.Animal a : g) {
+                    if (a.isBaby()) {
+                        babies++;
+                    }
+                    fr.pioneers.farm.animal.AnimalData d = fr.pioneers.farm.animal.AnimalSpecies.of(a) == null ? null : fr.pioneers.farm.animal.PiAnimals.get(a);
+                    if (d != null && !a.isBaby()) {
+                        sexed = true;
+                        if (d.male) {
+                            males++;
+                        } else {
+                            females++;
+                        }
+                    }
+                }
+                c.putInt("count", g.size());
+                c.putInt("babies", babies);
+                c.putInt("males", sexed ? males : -1);
+                c.putInt("females", sexed ? females : -1);
+                c.putBoolean("on", t.on(id));
+                c.putInt("keep", t.keep(id));
+                herds.add(c);
+            }
+        }
+        out.put("herds", herds);
+        out.putInt("shears", t.count(level, s -> s.is(Items.SHEARS)));
+        out.putInt("buckets", t.count(level, s -> s.is(Items.BUCKET)));
+        out.putInt("frames", t.count(level, s -> s.is(fr.pioneers.farm.device.PiFarmDevices.HIVE_FRAME.get())));
+        return out;
     }
 
     /** Contenu du stockage, regroupe par objet (les 36 plus nombreux). */
@@ -314,7 +373,7 @@ public final class JobService {
     }
 
     private static boolean validProduct(@Nullable JobKind k, String id) {
-        return k != null && (k.product(id) != null || k == JobKind.FARM && id.startsWith("crop:"));
+        return k != null && (k.product(id) != null || k == JobKind.FARM && id.startsWith("crop:") || k == JobKind.ANIMAL_PEN && id.startsWith("herd:"));
     }
 
     /** Valeur absolue ({@code value}) ou relative ({@code delta}) d'un reglage. */

@@ -123,7 +123,7 @@ public final class VillageMapService {
                 c.putString("fault", fault);
                 problems.add(problem(JobStatus.BAD, parcelName(q).copy().append(" : ").append(Component.translatable("parcel.pioneers.fault." + fault)),
                       "parcel", q.id, null));
-            } else if (type.work() && q.attached < 0) {
+            } else if (type.work() && q.attached < 0 && q.jobId() == null) {
                 problems.add(problem(JobStatus.WARN, parcelName(q).copy().append(" : ").append(Component.translatable("parcel.pioneers.state.unattached")),
                       "parcel", q.id, null));
             }

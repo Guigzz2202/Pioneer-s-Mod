@@ -9,25 +9,25 @@
  "ingredients": [
   {
    "ingredient": {
-    "item": "minecraft:stick"
+    "item": "minecraft:oak_fence"
    },
-   "count": 2
+   "count": 4
   },
   {
    "ingredient": {
-    "tag": "minecraft:wool"
+    "item": "minecraft:hay_block"
    },
    "count": 1
   },
   {
    "ingredient": {
-    "item": "minecraft:leather"
+    "item": "minecraft:lead"
    },
    "count": 1
   }
  ],
  "result": {
-  "item": "pioneers:pen_marker",
+  "item": "pioneers:animal_pen",
   "count": 1
  }
 }

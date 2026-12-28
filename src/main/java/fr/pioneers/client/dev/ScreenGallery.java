@@ -60,6 +60,11 @@ public final class ScreenGallery {
     private static volatile boolean multi;
     /** 1.0.7 : objet a ecran ({@code item:<objet>}, ou {@code item:<objet>:scan} : premier choix clique avant la capture). */
     private static boolean clicked;
+    /**
+     * 1.1.0 (lot 12) : curseur remis dans le coin apres l'ouverture de l'ecran (l'ouverture d'un ecran lache la souris au centre de la fenetre :
+     * l'infobulle de ce qui s'y trouve passait sur la capture).
+     */
+    private static boolean cornered;
 
     private static boolean item(String id) {
         return id.startsWith("item:") || map(id);
@@ -133,6 +138,7 @@ public final class ScreenGallery {
             }
             case 2 -> {
                 cursorCorner(mc);
+                cornered = false;
                 if (map(id)) {
                     fr.pioneers.client.minimap.MinimapConfig.set(fr.pioneers.client.minimap.MinimapConfig.MAP_ZOOM, 1);
                     fr.pioneers.client.minimap.WorldMapScreen.tab(id.endsWith("fluids") ? 2 : 1);
@@ -152,6 +158,12 @@ public final class ScreenGallery {
                 wait = 25;
             }
             case 3 -> {
+                if (village(id) && mc.screen != null && !cornered) {
+                    cursorCorner(mc);
+                    cornered = true;
+                    wait = 3;
+                    return;
+                }
                 //ecran parasite par-dessus (identite du joueur, carnet...) : ferme, puis l'interface est rouverte (3 essais)
                 if (item(id) && mc.screen != null) {
                     if (id.endsWith(":scan") && !clicked && mc.screen instanceof fr.pioneers.world.geology.scanner.client.DepositScannerScreen sc) {

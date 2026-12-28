@@ -668,6 +668,30 @@ public final class PiRemaps {
         return path.endsWith("_spawn_egg") && P107_WILD_SPECIES.contains(path.substring(0, path.length() - "_spawn_egg".length())) || p107WildBlock(path);
     }
 
+    /**
+     * 1.1.0 (lot 12, villageois) : le piquet d'Enclos ({@code pen_marker}) est devenu le bloc metier Enclos ({@code animal_pen}) : le bloc
+     * pose et l'objet sont remappes (la parcelle suit : {@code Parcel.load}).
+     */
+    @SubscribeEvent
+    public static void onMissingVillage(MissingMappingsEvent event) {
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.ITEMS, Pioneers.MODID)) {
+            if (mapping.getKey().getPath().equals("pen_marker")) {
+                Item pen = ForgeRegistries.ITEMS.getValue(Pioneers.rl("animal_pen"));
+                if (pen != null && pen != Items.AIR) {
+                    mapping.remap(pen);
+                }
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.BLOCKS, Pioneers.MODID)) {
+            if (mapping.getKey().getPath().equals("pen_marker")) {
+                net.minecraft.world.level.block.Block pen = ForgeRegistries.BLOCKS.getValue(Pioneers.rl("animal_pen"));
+                if (pen != null && pen != Blocks.AIR) {
+                    mapping.remap(pen);
+                }
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onMissingWild(MissingMappingsEvent event) {
         for (var mapping : event.getMappings(ForgeRegistries.Keys.ITEMS, Pioneers.MODID)) {

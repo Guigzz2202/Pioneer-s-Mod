@@ -97,15 +97,15 @@ public final class VillageWarehouse {
                 for (Item seed : FarmActivity.crops(level, t)) {
                     n.merge(seed, 16, Math::max);
                 }
-                Parcel b = t.building(level);
-                if (b != null) {
-                    for (Parcel w : t.works(level, b)) {
-                        if (w.type() == ParcelType.PEN) {
-                            n.merge(Items.WHEAT, 16, Math::max);
-                            n.merge(Items.SHEARS, 1, Math::max);
-                            break;
-                        }
-                    }
+            }
+            case ANIMAL_PEN -> {
+                //1.1.0 (lot 12) : nourriture des couples, cisailles, seaux et cadres selon les reglages de l'Enclos
+                n.merge(Items.WHEAT, 16, Math::max);
+                if (t.on("shear")) {
+                    n.merge(Items.SHEARS, 1, Math::max);
+                }
+                if (t.on("milk")) {
+                    n.merge(Items.BUCKET, 4, Math::max);
                 }
             }
             default -> {

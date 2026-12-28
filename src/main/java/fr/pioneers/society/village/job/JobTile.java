@@ -44,7 +44,7 @@ public class JobTile extends BlockEntity {
 
     public static final TagKey<Block> CONTAINER = BlockTags.create(new ResourceLocation("pioneers", "habitant_container"));
     /** Parcelles de travail de base (avant les niveaux) : Ferme 4 Champs et 2 Enclos, les autres 2. */
-    static final int BASE_WORKS = 2, FARM_FIELDS = 4, FARM_PENS = 2;
+    static final int BASE_WORKS = 2, FARM_FIELDS = 4;
 
     public int xp;
     public final List<UUID> workers = new ArrayList<>();
@@ -146,7 +146,8 @@ public class JobTile extends BlockEntity {
             return v;
         }
         JobKind k = kind();
-        return new int[]{k != null && k.bench != null ? 0 : 1, "herd".equals(id) ? 6 : 0};
+        //1.1.0 (lot 12) : troupeau voulu d'une espece de l'Enclos (« herd:<espece> ») : 6 par defaut
+        return new int[]{k != null && k.bench != null ? 0 : 1, id.startsWith("herd") ? 6 : 0};
     }
 
     public boolean on(String id) {
@@ -172,19 +173,22 @@ public class JobTile extends BlockEntity {
         if (k == null) {
             return out;
         }
+        //1.1.0 (lot 12) : l'Enclos travaille dans sa propre parcelle
+        if (k.selfWork()) {
+            if (k.works.contains(building.type())) {
+                out.add(building);
+            }
+            return out;
+        }
         int extra = JobLevels.extraWorks(level());
-        int fields = 0, pens = 0, other = 0;
+        int fields = 0, other = 0;
         List<Parcel> all = new ArrayList<>(ParcelData.get(level).all());
         all.sort((a, b) -> Integer.compare(a.id, b.id));
         for (Parcel p : all) {
             if (p.attached != building.id || !k.works.contains(p.type())) {
                 continue;
             }
-            if (p.type() == ParcelType.PEN) {
-                if (pens++ < FARM_PENS + extra) {
-                    out.add(p);
-                }
-            } else if (k == JobKind.MINE) {
+            if (k == JobKind.MINE) {
                 if (other++ < 1) {
                     out.add(p);
                 }
@@ -232,6 +236,11 @@ public class JobTile extends BlockEntity {
             }
         }
         return out;
+    }
+
+    /** 1.1.0 (lot 12) : cases du stockage, en lecture (ecrans des parcelles). */
+    public List<IItemHandler> handlersView(ServerLevel level) {
+        return handlers(level);
     }
 
     public boolean hasStorage(ServerLevel level) {

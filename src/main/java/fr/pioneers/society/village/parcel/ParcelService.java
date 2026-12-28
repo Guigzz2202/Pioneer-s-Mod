@@ -117,8 +117,94 @@ public final class ParcelService {
         if (type == ParcelType.HOUSE) {
             house(level, q, v);
         }
+        //1.1.0 (lot 12) : ce que montrent les ecrans du Bosquet, de la Pecherie, de la Carriere, du Puits et de l'Enclos
+        JobTile work = q.jobBlock() != null && level.getBlockEntity(q.jobBlock()) instanceof JobTile jt ? jt
+                       : b != null && b.jobBlock() != null && level.isLoaded(b.jobBlock()) && level.getBlockEntity(b.jobBlock()) instanceof JobTile jt2 ? jt2 : null;
+        switch (type) {
+            case GROVE -> grove(level, q, work, v);
+            case FISHERY -> fishery(level, q, work, v);
+            case QUARRY -> v.putInt("torches", work == null ? 0 : work.count(level, s -> s.is(net.minecraft.world.item.Items.TORCH)));
+            case SHAFT -> {
+                if (work != null && work.kind() == JobKind.MINE) {
+                    v.putInt("depth", work.depth);
+                    v.putInt("dug", work.cursor);
+                    v.putInt("depthMax", b == null ? 320 : b.base - 2);
+                    v.putInt("depthMin", fr.pioneers.society.village.job.MineActivity.MIN_DEPTH);
+                }
+            }
+            case PEN -> {
+                if (work != null && work.kind() == JobKind.ANIMAL_PEN) {
+                    v.put("pen", JobService.pen(level, work));
+                }
+            }
+            default -> {
+            }
+        }
         v.putString("phrase", Component.Serializer.toJson(phrase(level, q)));
         return v;
+    }
+
+    /** 1.1.0 (lot 12) : Bosquet : arbres murs par essence, pousses du stockage de la Cabane. */
+    private static void grove(ServerLevel level, Parcel q, @javax.annotation.Nullable JobTile work, CompoundTag v) {
+        java.util.Map<String, Integer> trees = new java.util.LinkedHashMap<>();
+        for (int x = q.x0; x <= q.x1; x++) {
+            for (int z = q.z0; z <= q.z1; z++) {
+                if (!level.hasChunk(x >> 4, z >> 4)) {
+                    continue;
+                }
+                BlockPos base = fr.pioneers.society.village.job.LumberActivity.treeBase(level, q, new BlockPos(x, q.base, z));
+                if (base != null) {
+                    Item sap = fr.pioneers.society.village.job.LumberActivity.saplingFor(level.getBlockState(base));
+                    if (sap != null) {
+                        trees.merge(BuiltInRegistries.ITEM.getKey(sap).toString(), 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        ListTag ts = new ListTag();
+        trees.forEach((id, n) -> {
+            CompoundTag c = new CompoundTag();
+            c.putString("item", id);
+            c.putInt("n", n);
+            ts.add(c);
+        });
+        v.put("trees", ts);
+        ListTag saps = new ListTag();
+        if (work != null) {
+            java.util.Map<Item, Integer> m = new java.util.LinkedHashMap<>();
+            for (net.minecraftforge.items.IItemHandler h : work.handlersView(level)) {
+                for (int i = 0; i < h.getSlots(); i++) {
+                    ItemStack s = h.getStackInSlot(i);
+                    if (s.is(net.minecraft.tags.ItemTags.SAPLINGS)) {
+                        m.merge(s.getItem(), s.getCount(), Integer::sum);
+                    }
+                }
+            }
+            m.forEach((it, n) -> {
+                CompoundTag c = new CompoundTag();
+                c.putString("item", BuiltInRegistries.ITEM.getKey(it).toString());
+                c.putInt("n", n);
+                saps.add(c);
+            });
+        }
+        v.put("saplings", saps);
+    }
+
+    /** 1.1.0 (lot 12) : Pecherie : casiers et filets du mod, prises en attente, appats du stockage. */
+    private static void fishery(ServerLevel level, Parcel q, @javax.annotation.Nullable JobTile work, CompoundTag v) {
+        int pots = 0, nets = 0, caught = 0;
+        for (fr.pioneers.farm.crustacean.TrapTile t : fr.pioneers.society.village.job.FishActivity.traps(level, q)) {
+            if (t.kind() == fr.pioneers.farm.crustacean.TrapBlock.Kind.POT) {
+                pots++;
+            } else {
+                nets++;
+            }
+            caught += t.caught();
+        }
+        v.putInt("pots", pots);
+        v.putInt("nets", nets);
+        v.putInt("caught", caught);
+        v.putInt("bait", work == null ? 0 : work.count(level, s -> s.is(fr.pioneers.farm.crustacean.PiCrustaceans.BAITS)));
     }
 
     private static CompoundTag building(Parcel o) {
@@ -137,7 +223,7 @@ public final class ParcelService {
             return Component.translatable("parcel.pioneers.fault." + fault);
         }
         ParcelType type = q.type();
-        if (type.work() && q.attached < 0) {
+        if (type.work() && q.attached < 0 && q.jobId() == null) {
             return Component.translatable("parcel.pioneers.state.unattached");
         }
         return switch (type) {
@@ -150,6 +236,11 @@ public final class ParcelService {
                 JobKind k = JobKind.byId(q.jobId());
                 yield Component.translatable("parcel.pioneers.state.building", k == null ? Component.literal("?")
                                                                                        : Component.translatable("block.pioneers." + k.id()));
+            }
+            //1.1.0 (lot 12) : l'Enclos et ses betes
+            case PEN -> {
+                int n = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, q.box(), net.minecraft.world.entity.LivingEntity::isAlive).size();
+                yield q.jobId() == null ? Component.translatable("parcel.pioneers.state.work") : Component.translatable("parcel.pioneers.state.pen", n);
             }
             default -> Component.translatable("parcel.pioneers.state.work");
         };
@@ -285,8 +376,46 @@ public final class ParcelService {
             }
             case "flag" -> {
                 String f = t.getString("name");
-                if (q.type() == ParcelType.FIELD && ("fertilize".equals(f) || "fallow".equals(f))) {
+                if (FLAGS.getOrDefault(q.type(), Set.of()).contains(f)) {
                     q.settings.putBoolean(f, !q.settings.getBoolean(f));
+                }
+            }
+            case "species" -> {
+                //1.1.0 (lot 12) : Bosquet : une essence a abattre (aucune cochee = toutes)
+                Item it = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(t.getString("item")));
+                if (q.type() == ParcelType.GROVE && it.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.SAPLINGS)) {
+                    String id = BuiltInRegistries.ITEM.getKey(it).toString();
+                    ListTag fell = q.settings.getList("fell", net.minecraft.nbt.Tag.TAG_STRING);
+                    boolean found = false;
+                    for (int i = 0; i < fell.size(); i++) {
+                        if (fell.getString(i).equals(id)) {
+                            fell.remove(i);
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        fell.add(net.minecraft.nbt.StringTag.valueOf(id));
+                    }
+                    q.settings.put("fell", fell);
+                }
+            }
+            case "plant" -> {
+                //Bosquet : pousse du reboisement (vide = n'importe laquelle)
+                String id = t.getString("item");
+                Item it = id.isEmpty() ? net.minecraft.world.item.Items.AIR : BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id));
+                if (q.type() == ParcelType.GROVE && (id.isEmpty() || it.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.SAPLINGS))) {
+                    q.settings.putString("plant", id.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(it).toString());
+                }
+            }
+            case "depth" -> {
+                //Puits : fond du puits de la Mine
+                Parcel mine = d.get(q.attached);
+                if (q.type() == ParcelType.SHAFT && mine != null && mine.jobBlock() != null && level.getBlockEntity(mine.jobBlock()) instanceof JobTile jt) {
+                    int top = mine.base - 2;
+                    jt.depth = Math.max(fr.pioneers.society.village.job.MineActivity.MIN_DEPTH, Math.min(top,
+                          t.contains("value") ? t.getInt("value") : jt.depth + t.getInt("delta")));
+                    jt.setChanged();
                 }
             }
             case "attach" -> attach(d, q, t.getInt("to"));
@@ -314,6 +443,13 @@ public final class ParcelService {
         push(player, level, q);
         SurveyorCordItem.push(level, player);
     }
+
+    /** 1.1.0 (lot 12) : reglages a cocher de chaque type de parcelle (valeur par defaut : decoche). */
+    static final java.util.Map<ParcelType, Set<String>> FLAGS = java.util.Map.of(
+          ParcelType.FIELD, Set.of("fertilize", "fallow", "compost", "dry"),
+          ParcelType.GROVE, Set.of("no_replant", "no_reforest", "leaves"),
+          ParcelType.FISHERY, Set.of("no_rod", "no_traps"),
+          ParcelType.QUARRY, Set.of("no_stairs", "no_light"));
 
     /** Rattache a la main (le rattachement automatique le respecte) ; -1 = la detacher. */
     static void attach(ParcelData d, Parcel q, int to) {

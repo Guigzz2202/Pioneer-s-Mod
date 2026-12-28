@@ -13,8 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 1.1.0 (lot 3) : l'Atelier du carrier et ses Carrieres. Il extrait couche par couche, du haut de la parcelle vers le bas, en gradins : sous
  * le sol, chaque couche est plus etroite d'un bloc de chaque cote (un escalier ou l'on marche). Il ne touche qu'a la roche naturelle, la
- * terre, le sable, le gravier et l'argile (jamais un minerai, une buche ni un bloc-entite). Un produit decoche (ou a son « garder N ») est
- * extrait mais pas garde.
+ * terre, le sable, le gravier et l'argile (jamais une buche ni un bloc-entite). Un produit decoche (ou a son « garder N ») est
+ * extrait mais pas garde. Lot 12 (ecran de la Carriere) : gradins ou parois droites, torches du stockage sur les gradins (tous les 6 blocs),
+ * minerais extraits et gardes si le produit « Minerai » est coche (sinon laisses en place).
  */
 public final class QuarryActivity implements Activity {
 
@@ -47,6 +48,9 @@ public final class QuarryActivity implements Activity {
             return null;
         }
         Parcel p = c.works.get(Math.floorMod(c.tile.cursor2, c.works.size()));
+        boolean stairs = !p.settings.getBoolean("no_stairs");
+        JobKind.Product ore = c.kind.product("ore");
+        boolean ores = ore != null && c.tile.on(ore.id);
         for (int tries = 0; tries < SCAN; tries++) {
             int top = Math.min(p.y1, p.base + 20);
             int layer = top - c.tile.cursor / (p.width() * p.depth());
@@ -57,7 +61,7 @@ public final class QuarryActivity implements Activity {
                 c.status = "quarry_done";
                 return null;
             }
-            int d = Math.max(0, p.base - 1 - layer);
+            int d = stairs ? Math.max(0, p.base - 1 - layer) : 0;
             int x0 = p.x0 + d, x1 = p.x1 - d, z0 = p.z0 + d, z1 = p.z1 - d;
             if (x0 > x1 || z0 > z1) {
                 c.tile.cursor = 0;
@@ -72,9 +76,13 @@ public final class QuarryActivity implements Activity {
                 continue;
             }
             BlockPos at = new BlockPos(x, layer, z);
-            if (diggable(c.level.getBlockState(at)) && !c.tile.skipped(at, c.now()) && !c.level.getBlockState(at).hasBlockEntity()) {
+            BlockState st = c.level.getBlockState(at);
+            if ((diggable(st) || ores && st.is(net.minecraftforge.common.Tags.Blocks.ORES) && !st.is(net.minecraftforge.common.Tags.Blocks.ORES_REDSTONE)) && !c.tile.skipped(at, c.now()) && !st.hasBlockEntity()) {
                 c.tile.cursor--;
-                return new Task(at, JobLevels.ticks(DIG, c.level()), QuarryActivity::dig);
+                //gradin : la case du bord d'une couche sous le sol reste le sol de la marche (torche possible)
+                boolean step = stairs && layer < p.base - 1 && (x == x0 || x == x1 || z == z0 || z == z1);
+                boolean torch = step && !p.settings.getBoolean("no_light") && Math.floorMod(x + z, 6) == 0;
+                return new Task(at, JobLevels.ticks(DIG, c.level()), x2 -> dig(x2, torch));
             }
         }
         c.status = "nothing";
@@ -87,9 +95,9 @@ public final class QuarryActivity implements Activity {
                || s.is(Blocks.DIRT_PATH);
     }
 
-    static void dig(Ctx c) {
+    static void dig(Ctx c, boolean torch) {
         BlockState s = c.level.getBlockState(c.target);
-        if (!diggable(s)) {
+        if (!diggable(s) && !s.is(net.minecraftforge.common.Tags.Blocks.ORES)) {
             return;
         }
         ItemStack pick = c.tile.tool.getStackInSlot(0).copy();
@@ -107,5 +115,13 @@ public final class QuarryActivity implements Activity {
         c.level.destroyBlock(c.target, false, c.h);
         c.tile.wear(c.level, c.level.random);
         c.tile.addXp(1);
+        //1.1.0 (lot 12) : une torche du stockage sur la marche (contre les monstres de la carriere)
+        if (torch && c.level.getBlockState(c.target).isAir()
+            && c.level.getBlockState(c.target.below()).isFaceSturdy(c.level, c.target.below(), net.minecraft.core.Direction.UP)) {
+            ItemStack t = c.tile.take(c.level, x -> x.is(Items.TORCH), 1);
+            if (!t.isEmpty()) {
+                c.level.setBlock(c.target, Blocks.TORCH.defaultBlockState(), 3);
+            }
+        }
     }
 }

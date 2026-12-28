@@ -19,7 +19,8 @@ public final class JobBlocks {
     public static final Map<JobKind, BlockEntry<JobBlock>> JOBS = new EnumMap<>(JobKind.class);
     /** Blocs de zone : id de zone -> bloc ({@code <id>_marker}). */
     public static final Map<String, BlockEntry<ZoneBlock>> ZONES = new LinkedHashMap<>();
-    public static final String[] ZONE_IDS = {"field", "pen", "grove", "quarry", "fishery", "shaft"};
+    /** 1.1.0 (lot 12) : plus de piquet d'Enclos : l'Enclos est un bloc metier ({@link JobKind#ANIMAL_PEN} ; ancien {@code pen_marker} remappe). */
+    public static final String[] ZONE_IDS = {"field", "grove", "quarry", "fishery", "shaft"};
 
     static {
         for (JobKind k : JobKind.values()) {

@@ -37,7 +37,9 @@ final class VillageGallery {
 
     @Nullable
     private static BlockPos farm;
-    private static int field = -1, house = -1;
+    private static int field = -1, house = -1, groveId = -1;
+    @Nullable
+    private static BlockPos pen;
 
     private VillageGallery() {
     }
@@ -127,6 +129,7 @@ final class VillageGallery {
         level.setBlock(new BlockPos(lx + 5, base, z + 5), Blocks.BARREL.defaultBlockState(), 3);
         Parcel grove = d.add(v.founder, lx - 2, base - 4, z + 8, lx + 11, base + 40, z + 21, base);
         grove.name = "Bois de l'est";
+        groveId = grove.id;
         level.setBlock(new BlockPos(lx - 2, base, z + 8), JobBlocks.ZONES.get("grove").getBlock().defaultBlockState(), 3);
         ParcelData.register(level, new BlockPos(lx - 2, base, z + 8), "zone:grove");
         for (int i = 0; i < 4; i++) {
@@ -138,6 +141,46 @@ final class VillageGallery {
                 w.moveTo(lx + 2.5, base, z + 2.5, 0, 0);
                 level.addFreshEntity(w);
                 lumber.assign(w);
+            }
+        }
+        //1.1.0 (lot 12) : un Enclos cloture (vaches, moutons, poules) avec son Eleveur
+        int px = x - 14;
+        Parcel pp = d.add(v.founder, px, base - 2, z, px + 10, base + 8, z + 10, base);
+        pp.name = "Pré du bas";
+        for (int i = -1; i <= 11; i++) {
+            for (int k = -1; k <= 11; k++) {
+                if (i == -1 || i == 11 || k == -1 || k == 11) {
+                    level.setBlock(new BlockPos(px + i, base, z + k), Blocks.OAK_FENCE.defaultBlockState(), 3);
+                }
+            }
+        }
+        BlockPos penBlock = new BlockPos(px + 1, base, z + 1);
+        level.setBlock(penBlock, JobBlocks.JOBS.get(JobKind.ANIMAL_PEN).getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, penBlock, JobKind.ANIMAL_PEN.id());
+        BlockPos penChest = new BlockPos(px + 9, base, z + 9);
+        level.setBlock(penChest, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(penChest) instanceof ChestBlockEntity c) {
+            c.setItem(0, new ItemStack(Items.WHEAT, 32));
+            c.setItem(1, new ItemStack(Items.SHEARS));
+            c.setItem(2, new ItemStack(Items.BUCKET, 3));
+        }
+        pen = penBlock;
+        net.minecraft.world.entity.EntityType<?>[] beasts = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.COW,
+              net.minecraft.world.entity.EntityType.SHEEP, net.minecraft.world.entity.EntityType.SHEEP, net.minecraft.world.entity.EntityType.SHEEP,
+              net.minecraft.world.entity.EntityType.CHICKEN, net.minecraft.world.entity.EntityType.CHICKEN};
+        for (int i = 0; i < beasts.length; i++) {
+            net.minecraft.world.entity.Entity e = beasts[i].create(level);
+            if (e != null) {
+                e.moveTo(px + 2.5 + (i % 4) * 2, base, z + 3.5 + (i / 4) * 3, i * 40F, 0);
+                level.addFreshEntity(e);
+            }
+        }
+        if (level.getBlockEntity(penBlock) instanceof JobTile penTile) {
+            HabitantEntity w = HabitantTypes.HABITANT.get().create(level);
+            if (w != null) {
+                w.moveTo(px + 5.5, base, z + 5.5, 0, 0);
+                level.addFreshEntity(w);
+                penTile.assign(w);
             }
         }
         for (int i = 0; i < 2; i++) {
@@ -161,6 +204,18 @@ final class VillageGallery {
             }
             case "field", "house" -> {
                 Parcel q = ParcelData.get(level).get("field".equals(what) ? field : house);
+                if (q != null) {
+                    ParcelService.open(p, level, q);
+                }
+            }
+            //1.1.0 (lot 12) : l'Enclos (reglages de l'elevage), l'ecran du Bosquet
+            case "pen" -> {
+                if (pen != null) {
+                    JobService.open(p, level, pen);
+                }
+            }
+            case "grove" -> {
+                Parcel q = ParcelData.get(level).get(groveId);
                 if (q != null) {
                     ParcelService.open(p, level, q);
                 }

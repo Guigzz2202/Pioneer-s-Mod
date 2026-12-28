@@ -104,6 +104,7 @@ public interface Activity {
             case CARPENTER_WORKSHOP, MASON_WORKSHOP, POTTERY, TANNERY, VILLAGE_KITCHEN, MILL, FORGE_WORKSHOP, COPPERSMITHY, FOUNDRY_WORKSHOP,
                  TOOLSHOP, COMPONENTS_WORKSHOP, ELECTRIC_WORKSHOP -> CraftActivity.INSTANCE;
             case GUARD_POST -> GuardActivity.INSTANCE;
+            case ANIMAL_PEN -> PenActivity.INSTANCE;
         };
     }
 }

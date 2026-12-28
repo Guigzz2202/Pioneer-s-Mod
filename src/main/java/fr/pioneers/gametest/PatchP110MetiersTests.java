@@ -59,6 +59,21 @@ public final class PatchP110MetiersTests {
             level.setDayTime(2000L);
             PlayerVillages data = PlayerVillages.get(level.getServer());
             BlockPos origin = h.absolutePos(BlockPos.ZERO);
+            //1.1.0 (lot 12) : restes d'un test qui a echoue au meme endroit (parcelles, betes, habitants) : retires d'abord
+            BlockPos far = h.absolutePos(new BlockPos(size - 1, 0, size - 1));
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(Math.min(origin.getX(), far.getX()) - 2, origin.getY() - 8,
+                  Math.min(origin.getZ(), far.getZ()) - 2, Math.max(origin.getX(), far.getX()) + 3, origin.getY() + 48, Math.max(origin.getZ(), far.getZ()) + 3);
+            ParcelData pd = ParcelData.get(level);
+            for (Parcel old : new ArrayList<>(pd.all())) {
+                if (old.box().intersects(area)) {
+                    pd.remove(old);
+                }
+            }
+            for (net.minecraft.world.entity.Entity e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, area,
+                  e -> e instanceof net.minecraft.world.entity.animal.Animal || e instanceof HabitantEntity
+                       || e instanceof net.minecraft.world.entity.item.ItemEntity)) {
+                e.discard();
+            }
             village = data.create(UUID.randomUUID(), "Gt", level.dimension(), origin.above(40));
             BlockPos a = h.absolutePos(BlockPos.ZERO), b = h.absolutePos(new BlockPos(size - 1, 0, size - 1));
             for (int x = Math.min(a.getX(), b.getX()) >> 4; x <= Math.max(a.getX(), b.getX()) >> 4; x++) {

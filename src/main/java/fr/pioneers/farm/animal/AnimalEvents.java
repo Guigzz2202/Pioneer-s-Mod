@@ -287,6 +287,31 @@ public final class AnimalEvents {
         db.hunger = Math.max(0, db.hunger - 15);
     }
 
+    // ------------------------------------------------------------------ 1.1.0 (lot 12) : Eleveur du village
+
+    /** Femelle adulte d'une espece a lait dont le lait est pret (traite possible). */
+    public static boolean milkReady(Animal animal) {
+        AnimalSpecies sp = AnimalSpecies.of(animal);
+        AnimalData d = sp == null ? null : PiAnimals.get(animal);
+        return sp != null && d != null && sp.milked && !animal.isBaby() && !d.male && d.produce >= 0.999F;
+    }
+
+    /**
+     * Traite par l'Eleveur d'un Enclos (sans joueur, donc sans le bonus de soins) : la minuterie du lait repart. Vrai si la bete a ete
+     * traite ; l'appelant donne le seau de lait.
+     */
+    public static boolean milkBy(Animal animal) {
+        if (!milkReady(animal)) {
+            return false;
+        }
+        AnimalSpecies sp = AnimalSpecies.of(animal);
+        AnimalData d = PiAnimals.get(animal);
+        d.milkTimer = MILK_INTERVAL / Math.max(0.2F, sp.breed(d.breed).milk());
+        d.produce = 0;
+        PiAnimals.sync(animal, d, true);
+        return true;
+    }
+
     // ------------------------------------------------------------------ interactions
 
     @SubscribeEvent

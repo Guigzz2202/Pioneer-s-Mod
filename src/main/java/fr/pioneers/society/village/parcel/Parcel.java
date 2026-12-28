@@ -113,7 +113,7 @@ public final class Parcel {
         y1 = base + up;
     }
 
-    CompoundTag save() {
+    public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putInt("id", id);
         t.putUUID("village", village);
@@ -137,15 +137,22 @@ public final class Parcel {
         return t;
     }
 
-    static Parcel load(CompoundTag t) {
+    public static Parcel load(CompoundTag t) {
         int[] b = t.getIntArray("box");
         Parcel p = new Parcel(t.getInt("id"), t.getUUID("village"), b[0], b[1], b[2], b[3], b[4], b[5], b.length > 6 ? b[6] : b[1]);
+        boolean pen = false;
         for (Tag x : t.getList("blocks", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) x;
-            p.blocks.put(NbtUtils.readBlockPos(c), c.getString("b"));
+            String id = c.getString("b");
+            //1.1.0 (lot 12) : l'ancien piquet d'Enclos est devenu le bloc metier Enclos (remappe dans le monde : PiRemaps.onMissingVillage)
+            if ("zone:pen".equals(id)) {
+                id = ParcelRules.PEN_JOB;
+                pen = true;
+            }
+            p.blocks.put(NbtUtils.readBlockPos(c), id);
         }
         p.beds = t.getInt("beds");
-        p.attached = t.contains("attached") ? t.getInt("attached") : -1;
+        p.attached = pen ? -1 : t.contains("attached") ? t.getInt("attached") : -1;
         p.name = t.getString("name");
         p.pinned = t.getBoolean("pinned");
         p.settings.merge(t.getCompound("settings"));

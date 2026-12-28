@@ -43,7 +43,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
           Map.entry(HabitantRole.POTTER, 0xA0583A), Map.entry(HabitantRole.TANNER, 0x6A4A2E), Map.entry(HabitantRole.COOK, 0xD8D4CC),
           Map.entry(HabitantRole.MILLER, 0xC8BC9C), Map.entry(HabitantRole.SMITH, 0x3C3A3A), Map.entry(HabitantRole.COPPERSMITH, 0xA85E3A),
           Map.entry(HabitantRole.FOUNDER, 0x5A4C44), Map.entry(HabitantRole.TOOLMAKER, 0x5C6470), Map.entry(HabitantRole.GUARD, 0x2E4466),
-          Map.entry(HabitantRole.ASSEMBLER, 0x46607A), Map.entry(HabitantRole.ELECTRICIAN, 0xB08C2C));
+          Map.entry(HabitantRole.ASSEMBLER, 0x46607A), Map.entry(HabitantRole.ELECTRICIAN, 0xB08C2C), Map.entry(HabitantRole.BREEDER, 0x7A6A34));
     /** Couleurs des trois peuples de villageois ({@code data/pioneers/peoples/*.json}). */
     private static final Map<String, Integer> PEOPLE = Map.of("restorers", 0x2F4B8C, "bare_hands", 0x8C8A84, "peddlers", 0x4E8F7E);
 
@@ -202,7 +202,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
 
         private static Set<String> plain(HabitantRole role) {
             return switch (role) {
-                case FARMER -> FARMER;
+                case FARMER, BREEDER -> FARMER;
                 case FISHER -> FISHER;
                 case QUARRYMAN -> QUARRY;
                 case MERCHANT -> MERCHANT;

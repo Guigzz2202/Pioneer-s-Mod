@@ -81,7 +81,15 @@ public final class JobStatus {
                 out.add(new Check("storage", OK, Component.translatable("job.pioneers.check.storage", pct + " %"), null, ItemStack.EMPTY));
             }
         }
-        if (!k.works.isEmpty()) {
+        if (k.selfWork()) {
+            //1.1.0 (lot 12) : l'Enclos : ses betes
+            int beasts = 0;
+            for (List<net.minecraft.world.entity.animal.Animal> g : PenActivity.herds(level, b).values()) {
+                beasts += g.size();
+            }
+            out.add(new Check("animals", beasts == 0 ? BAD : OK, Component.translatable("job.pioneers.check.animals", beasts),
+                  beasts == 0 ? Component.translatable("job.pioneers.hint.animals") : null, beasts == 0 ? new ItemStack(Items.LEAD) : ItemStack.EMPTY));
+        } else if (!k.works.isEmpty()) {
             List<Parcel> ws = t.works(level, b);
             if (ws.isEmpty()) {
                 out.add(new Check("works", BAD, Component.translatable("job.pioneers.check.works_none"),
@@ -188,7 +196,13 @@ public final class JobStatus {
             case "no_ladder" -> new ItemStack(Items.LADDER);
             case "no_fence" -> new ItemStack(Items.OAK_FENCE);
             case "no_rock" -> new ItemStack(Items.COBBLESTONE);
-            case "no_water" -> new ItemStack(Items.WATER_BUCKET);
+            case "no_water", "dry_field" -> new ItemStack(Items.WATER_BUCKET);
+            //1.1.0 (lot 12) : Enclos vide, nourriture du couple ; Bosquet sans pousse ; casiers sans appat ; Carriere a eclairer
+            case "no_animals" -> new ItemStack(Items.LEAD);
+            case "no_feed" -> new ItemStack(Items.WHEAT);
+            case "no_sapling" -> new ItemStack(Items.OAK_SAPLING);
+            case "no_bait" -> new ItemStack(fr.pioneers.farm.PiFishing.FISH_BAIT.get());
+            case "no_torch" -> new ItemStack(Items.TORCH);
             case "no_seed" -> {
                 Item seed = FarmActivity.missingSeed(level, t);
                 yield seed == null ? new ItemStack(Items.WHEAT_SEEDS) : new ItemStack(seed);

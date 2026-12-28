@@ -232,7 +232,6 @@
   "pioneers:farm",
   "pioneers:fishing_hut",
   "pioneers:field_marker",
-  "pioneers:pen_marker",
   "pioneers:grove_marker",
   "pioneers:quarry_marker",
   "pioneers:fishery_marker",
@@ -241,6 +240,7 @@
   "pioneers:village_warehouse",
   "pioneers:carpenter_workshop",
   "pioneers:tannery",
-  "pioneers:guard_post"
+  "pioneers:guard_post",
+  "pioneers:animal_pen"
  ]
 }

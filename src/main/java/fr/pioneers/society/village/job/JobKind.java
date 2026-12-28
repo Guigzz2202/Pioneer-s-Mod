@@ -19,20 +19,21 @@ import net.minecraft.world.item.Items;
 public enum JobKind {
     LUMBER_CAMP(HabitantRole.LUMBERJACK, Set.of(ParcelType.GROVE), s -> s.is(ItemTags.AXES), List.of(
           new Product("logs", s -> s.is(ItemTags.LOGS)), new Product("saplings", s -> s.is(ItemTags.SAPLINGS)))),
-    //1.1.0 (lot 10) : les cultures sont celles de ses Champs (ecran du Champ, produits « crop:<graine> » : FarmActivity.crops)
-    FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD, ParcelType.PEN), s -> s.is(ItemTags.HOES), List.of(new Product("herd", s -> false))),
+    //1.1.0 (lot 10) : les cultures sont celles de ses Champs (ecran du Champ, produits « crop:<graine> » : FarmActivity.crops) ;
+    //lot 12 : les Enclos ont leur propre bloc metier (ANIMAL_PEN)
+    FARM(HabitantRole.FARMER, Set.of(ParcelType.FIELD), s -> s.is(ItemTags.HOES), List.of()),
     FISHING_HUT(HabitantRole.FISHER, Set.of(ParcelType.FISHERY), s -> s.is(Items.FISHING_ROD), List.of(
           new Product("fish", s -> s.is(ItemTags.FISHES)))),
     QUARRY_HUT(HabitantRole.QUARRYMAN, Set.of(ParcelType.QUARRY), s -> s.is(ItemTags.PICKAXES), List.of(
           new Product("stone", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE) || s.is(Items.ANDESITE) || s.is(Items.DIORITE)
                                     || s.is(Items.GRANITE) || s.is(Items.TUFF)),
           new Product("gravel", s -> s.is(Items.GRAVEL) || s.is(Items.FLINT)), new Product("sand", s -> s.is(ItemTags.SAND)),
-          new Product("clay", s -> s.is(Items.CLAY_BALL) || s.is(Items.CLAY)), new Product("dirt", s -> s.is(Items.DIRT)))),
+          new Product("clay", s -> s.is(Items.CLAY_BALL) || s.is(Items.CLAY)), new Product("dirt", s -> s.is(Items.DIRT)),
+          //1.1.0 (lot 12) : minerais croises dans la Carriere (decoche : laisses en place)
+          new Product("ore", JobKind::ore))),
     //1.1.0 (lot 4) : la Mine (Poste de mine) et son Puits
     MINE(HabitantRole.MINER, Set.of(ParcelType.SHAFT), s -> s.is(ItemTags.PICKAXES), List.of(
-          new Product("ore", s -> s.is(ItemTags.COALS) || s.is(Items.RAW_IRON) || s.is(Items.RAW_COPPER) || s.is(Items.RAW_GOLD)
-                                  || s.is(Items.LAPIS_LAZULI) || s.is(Items.DIAMOND) || s.is(Items.EMERALD)
-                                  || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().startsWith("raw_")),
+          new Product("ore", JobKind::ore),
           new Product("rock", s -> s.is(Items.COBBLESTONE) || s.is(Items.COBBLED_DEEPSLATE)))),
     //1.1.0 (lot 5) : l'Entrepot du village et son Coursier (aucun outil, aucune parcelle de travail)
     VILLAGE_WAREHOUSE(HabitantRole.COURIER, Set.of(), s -> false, List.of()),
@@ -52,7 +53,12 @@ public enum JobKind {
     COMPONENTS_WORKSHOP(HabitantRole.ASSEMBLER, fr.pioneers.tech.bronze.bench.BenchType.COMPONENTS, JobEnergy.FE),
     ELECTRIC_WORKSHOP(HabitantRole.ELECTRICIAN, fr.pioneers.tech.bronze.bench.BenchType.REDSTONER, JobEnergy.FE),
     GUARD_POST(HabitantRole.GUARD, Set.of(), s -> s.getItem() instanceof net.minecraft.world.item.SwordItem
-                                                 || s.getItem() instanceof net.minecraft.world.item.AxeItem, List.of());
+                                                 || s.getItem() instanceof net.minecraft.world.item.AxeItem, List.of()),
+    //1.1.0 (lot 12) : l'Enclos (bloc metier pose DANS la parcelle cloturee, qui est sa propre parcelle de travail) et son Eleveur ; ses
+    //« produits » sont les reglages de l'elevage (cocher / decocher) et le troupeau voulu par espece (« herd:<espece> », PenActivity)
+    ANIMAL_PEN(HabitantRole.BREEDER, Set.of(ParcelType.PEN), s -> false, List.of(new Product("gather", s -> false), new Product("shear", s -> false),
+          new Product("milk", s -> false), new Product("honey", s -> false), new Product("cull", s -> false), new Product("spare_named", s -> false),
+          new Product("escape", s -> false)));
 
     /** Outils des etablis (case Outil d'un artisan) : classe a part (un enum ne lit pas ses champs statiques dans ses constructeurs). */
     static final class BenchTools {
@@ -103,6 +109,21 @@ public enum JobKind {
         this.tool = BenchTools::test;
         this.products = List.of();
         this.bench = bench;
+    }
+
+    /**
+     * Minerai (produit « ore » de la Mine et de la Carriere) : charbon, minerais bruts, lapis, diamant, emeraude (vanilla ou leurs remplacants
+     * du mod : {@code pioneers:raw_iron}, {@code pioneers:coal}...), redstone exclue.
+     */
+    static boolean ore(ItemStack s) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+        return s.is(ItemTags.COALS) || s.is(net.minecraftforge.common.Tags.Items.RAW_MATERIALS) || path.startsWith("raw_") || path.equals("coal")
+               || path.equals("lapis_lazuli") || path.equals("diamond") || path.equals("emerald");
+    }
+
+    /** 1.1.0 (lot 12) : le metier travaille dans la parcelle de son bloc (l'Enclos), sans parcelle de travail rattachee. */
+    public boolean selfWork() {
+        return this == ANIMAL_PEN;
     }
 
     /** Identifiant (= nom du bloc, inscrit dans la parcelle ; {@code ParcelLogic.ACCEPTS}). */

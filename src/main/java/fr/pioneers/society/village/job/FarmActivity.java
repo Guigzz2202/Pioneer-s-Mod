@@ -24,25 +24,24 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.StemGrownBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 /**
- * 1.1.0 (lot 3) : la Ferme, ses Champs et ses Enclos. Champ (lot 10) : seme la culture choisie dans l'ecran du Champ (rangees
- * alternees possibles, jachere), recolte les cultures mures tant que leur stock est sous « garder N » (le Champ garde le reste sur pied),
- * resseme, met la poudre d'os du stockage si le Champ le demande, laboure la terre arrosee (houe en case Outil). Enclos :
- * ramasse ce qui traine (oeufs, laine, plumes), tond les moutons (cisailles du stockage), fait reproduire sous la taille du troupeau
- * (« garder N » du produit troupeau, 6 par defaut) avec la nourriture du stockage, abat le surplus adulte. Une tache sur deux va aux
- * Enclos quand il y en a.
+ * 1.1.0 (lot 3) : la Ferme et ses Champs. Champ (lot 10) : seme la culture choisie dans l'ecran du Champ (rangees alternees possibles,
+ * jachere), recolte les cultures mures tant que leur stock est sous « garder N » (le Champ garde le reste sur pied), resseme, met la
+ * poudre d'os du stockage si le Champ le demande, laboure la terre arrosee (houe en case Outil). Lot 12 : les Enclos ont leur bloc
+ * (PenActivity).
  */
 public final class FarmActivity implements Activity {
 
@@ -54,11 +53,13 @@ public final class FarmActivity implements Activity {
 
     @Override
     public @Nullable Task next(Ctx c) {
-        List<Parcel> fields = new ArrayList<>(), pens = new ArrayList<>();
+        List<Parcel> fields = new ArrayList<>();
         for (Parcel p : c.works) {
-            (p.type() == ParcelType.PEN ? pens : fields).add(p);
+            if (p.type() == ParcelType.FIELD) {
+                fields.add(p);
+            }
         }
-        if (fields.isEmpty() && pens.isEmpty()) {
+        if (fields.isEmpty()) {
             c.status = "no_work_parcel";
             return null;
         }
@@ -66,15 +67,7 @@ public final class FarmActivity implements Activity {
             c.status = "storage_full";
             return null;
         }
-        boolean pensFirst = !pens.isEmpty() && (c.tile.cursor2++ & 1) == 1;
-        Task t = pensFirst ? pen(c, pens) : null;
-        if (t == null && !fields.isEmpty()) {
-            t = field(c, fields);
-        }
-        if (t == null && !pensFirst && !pens.isEmpty()) {
-            t = pen(c, pens);
-        }
-        return t;
+        return field(c, fields);
     }
 
     // ------------------------------------------------------------------ champs
@@ -84,9 +77,46 @@ public final class FarmActivity implements Activity {
     /** Recolte d'une graine : le premier produit qui n'est pas la graine (ble pour les graines de ble), calcule une fois. */
     private static final Map<Item, Item> PRODUCE = new HashMap<>();
 
-    /** Une graine que le Fermier sait semer : un objet qui pose une culture (vanilla ou du mod, graines a genes comprises). */
+    /**
+     * 1.1.0 (lot 12) : ce que pose une graine du Champ : culture (vanilla ou du mod, graines a genes comprises), tige (melon, citrouille :
+     * une rangee sur deux reste libre pour les fruits), canne a sucre (sur terre ou sable au bord de l'eau), bambou, baies sucrees.
+     */
+    public enum Plant {
+        CROP, STEM, CANE, BAMBOO, BERRY;
+
+        /** Se plante sur la terre labouree (sinon sur la terre nue, le Fermier ne laboure pas). */
+        public boolean tilled() {
+            return this == CROP || this == STEM;
+        }
+    }
+
+    @Nullable
+    public static Plant plantOf(Item it) {
+        if (!(it instanceof BlockItem bi)) {
+            return null;
+        }
+        Block b = bi.getBlock();
+        if (b instanceof CropBlock) {
+            return Plant.CROP;
+        }
+        if (b instanceof StemBlock) {
+            return Plant.STEM;
+        }
+        if (b == Blocks.SUGAR_CANE) {
+            return Plant.CANE;
+        }
+        if (b == Blocks.BAMBOO_SAPLING || b == Blocks.BAMBOO) {
+            return Plant.BAMBOO;
+        }
+        if (b instanceof SweetBerryBushBlock) {
+            return Plant.BERRY;
+        }
+        return null;
+    }
+
+    /** Une graine que le Fermier sait semer ({@link Plant}). */
     public static boolean isSeed(Item it) {
-        return it instanceof BlockItem bi && bi.getBlock() instanceof CropBlock;
+        return plantOf(it) != null;
     }
 
     /** Graine du Champ pour la rangee {@code row} (motif « rangees alternees » : une rangee sur deux prend la seconde culture). */
@@ -106,7 +136,17 @@ public final class FarmActivity implements Activity {
     /** Ce que donne la recolte d'une graine (le premier objet qui n'est pas la graine). */
     public static Item produceOf(ServerLevel level, Item seed) {
         return PRODUCE.computeIfAbsent(seed, s -> {
-            if (!(s instanceof BlockItem bi) || !(bi.getBlock() instanceof CropBlock crop)) {
+            Plant plant = plantOf(s);
+            if (plant == Plant.STEM && s instanceof BlockItem si && si.getBlock() instanceof StemBlock stem) {
+                //1.1.0 (lot 12) : le fruit de la tige (tranche de pasteque, citrouille)
+                for (ItemStack d : Block.getDrops(stem.getFruit().defaultBlockState(), level, BlockPos.ZERO, null)) {
+                    if (!d.isEmpty()) {
+                        return d.getItem();
+                    }
+                }
+                return stem.getFruit().asItem();
+            }
+            if (plant != Plant.CROP || !(s instanceof BlockItem bi) || !(bi.getBlock() instanceof CropBlock crop)) {
                 return s;
             }
             try {
@@ -162,14 +202,16 @@ public final class FarmActivity implements Activity {
         }
         boolean hoe = c.tile.hasTool();
         Map<Item, Boolean> harvest = new HashMap<>(), seeds = new HashMap<>();
-        boolean bonemeal = false, wantsSeed = false;
+        boolean wantsSeed = false, dry = false;
         BlockPos grow = null;
         for (int i = 0; i < SCAN && total > 0; i++) {
             BlockPos col = LumberActivity.column(fields, Math.floorMod(c.tile.cursor++, total));
             Parcel p = LumberActivity.owner(fields, col);
             boolean fallow = p.settings.getBoolean("fallow");
-            Item want = seedOf(p, col.getZ() - p.z0);
-            for (int y = Math.min(p.y1 - 1, p.base + 2); y >= Math.max(p.y0, p.base - 2); y--) {
+            int row = col.getZ() - p.z0;
+            Item want = seedOf(p, row);
+            Plant plant = plantOf(want);
+            for (int y = Math.min(p.y1 - 1, p.base + 3); y >= Math.max(p.y0, p.base - 2); y--) {
                 BlockPos at = new BlockPos(col.getX(), y, col.getZ());
                 BlockState s = c.level.getBlockState(at);
                 if (s.isAir()) {
@@ -178,12 +220,13 @@ public final class FarmActivity implements Activity {
                 if (c.tile.skipped(at, c.now())) {
                     break;
                 }
-                if (s.getBlock() instanceof CropBlock crop) {
+                Block b = s.getBlock();
+                if (b instanceof CropBlock crop) {
                     if (crop.isMaxAge(s)) {
                         Item mine = crop.getCloneItemStack(c.level, at, s).getItem();
                         //une autre culture que celle du Champ part toujours (le Champ change de culture)
                         if (mine != want || harvest.computeIfAbsent(want, w -> allowed(c, w))) {
-                            Item replant = fallow ? null : want;
+                            Item replant = fallow || mine != want && plant != Plant.CROP ? null : want;
                             return new Task(at, JobLevels.ticks(HARVEST, c.level()), x -> harvest(x, replant));
                         }
                     } else if (grow == null && p.settings.getBoolean("fertilize")) {
@@ -191,15 +234,82 @@ public final class FarmActivity implements Activity {
                     }
                     break;
                 }
-                if (s.getBlock() instanceof FarmBlock && c.level.getBlockState(at.above()).isAir() && !fallow) {
-                    if (seeds.computeIfAbsent(want, w -> c.tile.count(c.level, x -> x.is(w)) > 0)) {
-                        return new Task(at.above(), JobLevels.ticks(SOW, c.level()), x -> plant(x, x.target, want));
+                //1.1.0 (lot 12) : fruits des tiges, canne a sucre, bambou, baies
+                if (b instanceof StemGrownBlock) {
+                    if (harvest.computeIfAbsent(want, w -> allowed(c, w)) || plant != Plant.STEM) {
+                        return new Task(at, JobLevels.ticks(HARVEST, c.level()), FarmActivity::pick);
                     }
-                    wantsSeed = true;
                     break;
                 }
-                if (hoe && !fallow && (s.is(Blocks.DIRT) || s.is(Blocks.GRASS_BLOCK)) && c.level.getBlockState(at.above()).isAir() && wet(c.level, at)) {
-                    return new Task(at, JobLevels.ticks(TILL, c.level()), FarmActivity::till);
+                if (b instanceof StemBlock || b instanceof AttachedStemBlock) {
+                    if (grow == null && p.settings.getBoolean("fertilize") && b instanceof StemBlock) {
+                        grow = at;
+                    }
+                    break;
+                }
+                if (b == Blocks.SUGAR_CANE || b == Blocks.BAMBOO) {
+                    BlockPos bottom = at;
+                    while (c.level.getBlockState(bottom.below()).is(b)) {
+                        bottom = bottom.below();
+                    }
+                    int height = at.getY() - bottom.getY() + 1;
+                    if (height >= (b == Blocks.BAMBOO ? 3 : 2) && harvest.computeIfAbsent(want, w -> allowed(c, w))) {
+                        BlockPos base = bottom;
+                        return new Task(base, JobLevels.ticks(HARVEST, c.level()), x -> cut(x, base));
+                    }
+                    break;
+                }
+                if (b == Blocks.BAMBOO_SAPLING) {
+                    break;
+                }
+                if (b instanceof SweetBerryBushBlock) {
+                    int age = s.getValue(SweetBerryBushBlock.AGE);
+                    if (age >= 2 && harvest.computeIfAbsent(want, w -> allowed(c, w))) {
+                        return new Task(at, JobLevels.ticks(HARVEST, c.level()), FarmActivity::berries);
+                    } else if (age < 2 && grow == null && p.settings.getBoolean("fertilize")) {
+                        grow = at;
+                    }
+                    break;
+                }
+                if (fallow || plant == null) {
+                    break;
+                }
+                boolean free = c.level.getBlockState(at.above()).isAir();
+                //tiges : une rangee sur deux reste libre (le fruit pousse a cote)
+                boolean sow = plant != Plant.STEM || (row & 1) == 0;
+                if (b instanceof FarmBlock && free) {
+                    if (!plant.tilled()) {
+                        //le Champ est passe a une plante de terre nue : la terre labouree redevient de la terre
+                        return new Task(at, JobLevels.ticks(TILL, c.level()), FarmActivity::untill);
+                    }
+                    if (sow && seeds.computeIfAbsent(want, w -> c.tile.count(c.level, x -> x.is(w)) > 0)) {
+                        return new Task(at.above(), JobLevels.ticks(SOW, c.level()), x -> plant(x, x.target, want));
+                    }
+                    wantsSeed |= sow;
+                    break;
+                }
+                if ((s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) && plant == Plant.CANE) && free) {
+                    if (plant.tilled()) {
+                        if (s.is(Blocks.DIRT) || s.is(Blocks.GRASS_BLOCK)) {
+                            if (wet(c.level, at)) {
+                                if (hoe) {
+                                    return new Task(at, JobLevels.ticks(TILL, c.level()), FarmActivity::till);
+                                }
+                            } else if (!p.settings.getBoolean("dry")) {
+                                //terre seche : un seau d'eau du stockage sur la grille de 9 (reglage « ne pas arroser » : rien)
+                                BlockPos spot = waterSpot(c.level, p, at);
+                                if (spot != null && c.tile.count(c.level, x -> x.is(Items.WATER_BUCKET)) > 0) {
+                                    return new Task(spot, JobLevels.ticks(TILL, c.level()), FarmActivity::irrigate);
+                                }
+                                dry = true;
+                            }
+                        }
+                    } else if (Block.byItem(want).defaultBlockState().canSurvive(c.level, at.above())) {
+                        if (seeds.computeIfAbsent(want, w -> c.tile.count(c.level, x -> x.is(w)) > 0)) {
+                            return new Task(at.above(), JobLevels.ticks(SOW, c.level()), x -> plant(x, x.target, want));
+                        }
+                        wantsSeed = true;
+                    }
                 }
                 break;
             }
@@ -207,14 +317,201 @@ public final class FarmActivity implements Activity {
         if (grow != null && c.tile.count(c.level, s -> s.is(Items.BONE_MEAL)) > 0) {
             return new Task(grow, JobLevels.ticks(SOW, c.level()), FarmActivity::fertilize);
         }
+        //1.1.0 (lot 12) : composteur du Champ ou de la Ferme : surplus composte, poudre d'os reprise
+        Task compost = compost(c, fields);
+        if (compost != null) {
+            return compost;
+        }
         if (wantsSeed) {
             c.status = "no_seed";
+        } else if (dry) {
+            c.status = "dry_field";
         } else if (!hoe) {
             c.status = "no_tool";
         } else {
             c.status = "nothing";
         }
         return null;
+    }
+
+    /**
+     * Case d'eau d'un Champ pour la terre seche {@code at} : le point de la grille de 9 (une case d'eau arrose 4 cases autour) le plus proche,
+     * dans le Champ, sur de la terre (ou deja de l'eau : null).
+     */
+    @Nullable
+    static BlockPos waterSpot(ServerLevel level, Parcel p, BlockPos at) {
+        int gx = p.x0 + 4 + Math.floorDiv(at.getX() - p.x0, 9) * 9, gz = p.z0 + 4 + Math.floorDiv(at.getZ() - p.z0, 9) * 9;
+        gx = Math.min(gx, p.x1 - 1);
+        gz = Math.min(gz, p.z1 - 1);
+        BlockPos g = new BlockPos(gx, at.getY(), gz);
+        BlockState s = level.getBlockState(g);
+        if (level.getFluidState(g).is(FluidTags.WATER) || !(s.is(Blocks.DIRT) || s.is(Blocks.GRASS_BLOCK) || s.getBlock() instanceof FarmBlock)
+            || !level.getBlockState(g.above()).isAir()) {
+            return null;
+        }
+        return g;
+    }
+
+    /** Verse un seau d'eau du stockage dans la case (le seau vide revient au stockage). */
+    static void irrigate(Ctx c) {
+        BlockState s = c.level.getBlockState(c.target);
+        if (!(s.is(Blocks.DIRT) || s.is(Blocks.GRASS_BLOCK) || s.getBlock() instanceof FarmBlock) || !c.level.getBlockState(c.target.above()).isAir()) {
+            return;
+        }
+        ItemStack bucket = c.tile.take(c.level, x -> x.is(Items.WATER_BUCKET), 1);
+        if (bucket.isEmpty()) {
+            return;
+        }
+        c.level.setBlock(c.target, Blocks.WATER.defaultBlockState(), 3);
+        c.level.playSound(null, c.target, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+        c.store(new ItemStack(Items.BUCKET));
+        c.tile.addXp(1);
+    }
+
+    static void untill(Ctx c) {
+        if (c.level.getBlockState(c.target).getBlock() instanceof FarmBlock && c.level.getBlockState(c.target.above()).isAir()) {
+            c.level.setBlock(c.target, Blocks.DIRT.defaultBlockState(), 3);
+        }
+    }
+
+    /** Fruit d'une tige (pasteque, citrouille) : cueilli entier, la tige reste. */
+    static void pick(Ctx c) {
+        BlockState s = c.level.getBlockState(c.target);
+        if (!(s.getBlock() instanceof StemGrownBlock)) {
+            return;
+        }
+        for (ItemStack d : Block.getDrops(s, c.level, c.target, null, c.h, c.tile.tool.getStackInSlot(0))) {
+            d.setCount(c.bonus(d.getCount()));
+            c.produce(d);
+        }
+        c.level.setBlock(c.target, Blocks.AIR.defaultBlockState(), 3);
+        c.level.levelEvent(2001, c.target, Block.getId(s));
+        c.tile.addXp(1);
+    }
+
+    /** Canne a sucre, bambou : coupe tout au-dessus du pied (le pied repousse). */
+    static void cut(Ctx c, BlockPos bottom) {
+        BlockState base = c.level.getBlockState(bottom);
+        if (!base.is(Blocks.SUGAR_CANE) && !base.is(Blocks.BAMBOO)) {
+            return;
+        }
+        BlockPos at = bottom.above();
+        int n = 0;
+        while (c.level.getBlockState(at).is(base.getBlock()) && n < 24) {
+            at = at.above();
+            n++;
+        }
+        for (int i = n; i >= 1; i--) {
+            BlockPos q = bottom.above(i);
+            BlockState s = c.level.getBlockState(q);
+            for (ItemStack d : Block.getDrops(s, c.level, q, null)) {
+                c.produce(d);
+            }
+            c.level.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+        }
+        if (n > 0) {
+            c.level.levelEvent(2001, bottom.above(), Block.getId(base));
+            c.tile.addXp(1);
+        }
+    }
+
+    /** Baies sucrees : cueillies comme un joueur (le buisson repart a l'age 1). */
+    static void berries(Ctx c) {
+        BlockState s = c.level.getBlockState(c.target);
+        if (!(s.getBlock() instanceof SweetBerryBushBlock) || s.getValue(SweetBerryBushBlock.AGE) < 2) {
+            return;
+        }
+        int age = s.getValue(SweetBerryBushBlock.AGE);
+        int n = 1 + c.level.random.nextInt(2) + (age == 3 ? 1 : 0);
+        c.produce(new ItemStack(Items.SWEET_BERRIES, c.bonus(n)));
+        c.level.setBlock(c.target, s.setValue(SweetBerryBushBlock.AGE, 1), 2);
+        c.level.playSound(null, c.target, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1, 0.8F + c.level.random.nextFloat() * 0.4F);
+        c.tile.addXp(1);
+    }
+
+    /** Surplus composte : au-dela de 64 objets compostables d'une sorte (jamais la poudre d'os), 8 par geste. */
+    static final int COMPOST_KEEP = 64, COMPOST_BATCH = 8;
+
+    /** Composteur d'un Champ (reglage « composter ») ou de la Ferme : poudre d'os prete a reprendre, ou surplus a mettre. */
+    @Nullable
+    private static Task compost(Ctx c, List<Parcel> fields) {
+        boolean any = false;
+        for (Parcel p : fields) {
+            any |= p.settings.getBoolean("compost");
+        }
+        if (!any) {
+            return null;
+        }
+        List<Parcel> where = new ArrayList<>();
+        where.add(c.building);
+        for (Parcel p : fields) {
+            if (p.settings.getBoolean("compost")) {
+                where.add(p);
+            }
+        }
+        Item surplus = surplus(c);
+        for (Parcel p : where) {
+            for (BlockPos q : BlockPos.betweenClosed(p.x0, Math.max(p.y0, p.base - 1), p.z0, p.x1, Math.min(p.y1, p.base + 2), p.z1)) {
+                BlockState s = c.level.getBlockState(q);
+                if (!s.is(Blocks.COMPOSTER) || c.tile.skipped(q, c.now())) {
+                    continue;
+                }
+                int lvl = s.getValue(ComposterBlock.LEVEL);
+                if (lvl == ComposterBlock.READY || lvl < ComposterBlock.MAX_LEVEL && surplus != null) {
+                    BlockPos at = q.immutable();
+                    return new Task(at, JobLevels.ticks(SOW, c.level()), FarmActivity::composter);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Une sorte compostable en trop au stockage (plus de 64), ou null. */
+    @Nullable
+    static Item surplus(Ctx c) {
+        Map<Item, Integer> n = new HashMap<>();
+        for (net.minecraftforge.items.IItemHandler h : c.tile.handlers(c.level)) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack s = h.getStackInSlot(i);
+                if (!s.isEmpty() && !s.is(Items.BONE_MEAL) && ComposterBlock.COMPOSTABLES.containsKey(s.getItem())) {
+                    n.merge(s.getItem(), s.getCount(), Integer::sum);
+                }
+            }
+        }
+        for (Map.Entry<Item, Integer> e : n.entrySet()) {
+            if (e.getValue() > COMPOST_KEEP) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
+    static void composter(Ctx c) {
+        BlockState s = c.level.getBlockState(c.target);
+        if (!s.is(Blocks.COMPOSTER)) {
+            return;
+        }
+        if (s.getValue(ComposterBlock.LEVEL) == ComposterBlock.READY) {
+            c.level.setBlock(c.target, s.setValue(ComposterBlock.LEVEL, 0), 3);
+            c.level.playSound(null, c.target, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1, 1);
+            c.produce(new ItemStack(Items.BONE_MEAL));
+            c.tile.addXp(1);
+            return;
+        }
+        Item surplus = surplus(c);
+        if (surplus == null) {
+            return;
+        }
+        ItemStack batch = c.tile.take(c.level, x -> x.is(surplus), COMPOST_BATCH);
+        for (int i = 0; i < batch.getCount(); i++) {
+            BlockState cur = c.level.getBlockState(c.target);
+            if (!cur.is(Blocks.COMPOSTER) || cur.getValue(ComposterBlock.LEVEL) >= ComposterBlock.MAX_LEVEL) {
+                c.store(batch.copyWithCount(batch.getCount() - i));
+                return;
+            }
+            ComposterBlock.insertItem(c.h, cur, c.level, batch.copyWithCount(1), c.target);
+        }
+        c.tile.skip.put(c.target, c.now() + 200);
     }
 
     /** La culture est-elle a recolter : cochee, et son stock sous son « garder N » (0 = sans limite). */
@@ -264,7 +561,7 @@ public final class FarmActivity implements Activity {
      * genes). Faux si rien n'a ete seme (la graine revient au stockage).
      */
     static boolean plant(Ctx c, BlockPos at, Item seed) {
-        if (!c.level.getBlockState(at).isAir() || !(c.level.getBlockState(at.below()).getBlock() instanceof FarmBlock)) {
+        if (!c.level.getBlockState(at).isAir()) {
             return false;
         }
         ItemStack s = c.tile.take(c.level, x -> x.is(seed), 1);
@@ -288,7 +585,7 @@ public final class FarmActivity implements Activity {
     /** Poudre d'os du stockage sur une culture qui pousse (Champ avec « engrais »). */
     static void fertilize(Ctx c) {
         BlockState s = c.level.getBlockState(c.target);
-        if (!(s.getBlock() instanceof CropBlock crop) || crop.isMaxAge(s)) {
+        if (!(s.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock bb) || !bb.isValidBonemealTarget(c.level, c.target, s, false)) {
             return;
         }
         ItemStack bm = c.tile.take(c.level, x -> x.is(Items.BONE_MEAL), 1);
@@ -308,127 +605,6 @@ public final class FarmActivity implements Activity {
             c.level.playSound(null, c.target, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1, 1);
             c.tile.wear(c.level, c.level.random);
         }
-    }
-
-    // ------------------------------------------------------------------ enclos
-
-    @Nullable
-    private static Task pen(Ctx c, List<Parcel> pens) {
-        int herd = Math.max(0, c.tile.keep("herd"));
-        for (Parcel p : pens) {
-            AABB box = p.box();
-            //ce qui traine dans l'enclos
-            List<ItemEntity> items = c.level.getEntitiesOfClass(ItemEntity.class, box, e -> e.isAlive() && !c.tile.skipped(e.blockPosition(), c.now()));
-            if (!items.isEmpty()) {
-                return new Task(items.get(0).blockPosition(), 10, x -> gather(x, box));
-            }
-            List<Animal> animals = c.level.getEntitiesOfClass(Animal.class, box, Animal::isAlive);
-            if (animals.isEmpty()) {
-                continue;
-            }
-            //tonte (cisailles du stockage)
-            for (Animal a : animals) {
-                if (a instanceof Sheep sh && sh.readyForShearing() && c.tile.count(c.level, s -> s.is(Items.SHEARS)) > 0) {
-                    return new Task(a.blockPosition(), JobLevels.ticks(ANIMAL, c.level()), x -> shear(x, sh));
-                }
-            }
-            if (!c.tile.on("herd")) {
-                continue;
-            }
-            List<Animal> adults = new ArrayList<>();
-            for (Animal a : animals) {
-                if (!a.isBaby()) {
-                    adults.add(a);
-                }
-            }
-            if (animals.size() > herd && !adults.isEmpty()) {
-                Animal victim = adults.get(0);
-                return new Task(victim.blockPosition(), JobLevels.ticks(ANIMAL, c.level()), x -> slaughter(x, victim, box));
-            }
-            if (animals.size() < herd) {
-                List<Animal> ready = new ArrayList<>();
-                for (Animal a : adults) {
-                    if (a.canFallInLove() && a.getAge() == 0 && c.tile.count(c.level, a::isFood) > 0) {
-                        ready.add(a);
-                    }
-                }
-                //deux d'une meme espece
-                for (int i = 0; i < ready.size(); i++) {
-                    for (int j = i + 1; j < ready.size(); j++) {
-                        if (ready.get(i).getType() == ready.get(j).getType()) {
-                            Animal a = ready.get(i), b = ready.get(j);
-                            return new Task(a.blockPosition(), JobLevels.ticks(ANIMAL, c.level()), x -> breed(x, a, b));
-                        }
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    static void gather(Ctx c, AABB box) {
-        for (ItemEntity e : c.level.getEntitiesOfClass(ItemEntity.class, box.intersect(new AABB(c.target).inflate(3)), ItemEntity::isAlive)) {
-            ItemStack s = e.getItem();
-            ItemStack rest = c.tile.store(c.level, s.copy());
-            if (rest.isEmpty()) {
-                e.discard();
-            } else {
-                e.setItem(rest);
-                c.tile.skip.put(e.blockPosition(), c.now() + 1200);
-            }
-        }
-    }
-
-    static void shear(Ctx c, Sheep sh) {
-        if (!sh.isAlive() || !sh.readyForShearing()) {
-            return;
-        }
-        ItemStack shears = c.tile.take(c.level, s -> s.is(Items.SHEARS), 1);
-        if (shears.isEmpty()) {
-            return;
-        }
-        AABB around = sh.getBoundingBox().inflate(2);
-        sh.shear(SoundSource.NEUTRAL);
-        if (shears.hurt(1, c.level.random, null)) {
-            shears = ItemStack.EMPTY;
-        }
-        c.store(shears);
-        for (ItemEntity e : c.level.getEntitiesOfClass(ItemEntity.class, around, ItemEntity::isAlive)) {
-            if (e.getItem().is(net.minecraft.tags.ItemTags.WOOL)) {
-                c.produce(e.getItem().copy());
-                e.discard();
-            }
-        }
-        c.tile.addXp(1);
-    }
-
-    static void slaughter(Ctx c, Animal a, AABB box) {
-        if (!a.isAlive() || !box.contains(a.position())) {
-            return;
-        }
-        AABB around = a.getBoundingBox().inflate(2);
-        a.hurt(c.level.damageSources().mobAttack(c.h), Float.MAX_VALUE);
-        for (ItemEntity e : c.level.getEntitiesOfClass(ItemEntity.class, around, ItemEntity::isAlive)) {
-            ItemStack s = e.getItem().copy();
-            s.setCount(c.bonus(s.getCount()));
-            c.produce(s);
-            e.discard();
-        }
-        c.tile.addXp(1);
-    }
-
-    static void breed(Ctx c, Animal a, Animal b) {
-        if (!a.isAlive() || !b.isAlive() || !a.canFallInLove() || !b.canFallInLove()) {
-            return;
-        }
-        ItemStack fa = c.tile.take(c.level, a::isFood, 1), fb = c.tile.take(c.level, b::isFood, 1);
-        if (fa.isEmpty() || fb.isEmpty()) {
-            c.store(fa);
-            c.store(fb);
-            return;
-        }
-        a.setInLove(null);
-        b.setInLove(null);
     }
 
     static boolean isCrop(BlockState s) {
