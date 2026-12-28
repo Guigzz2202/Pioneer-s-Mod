@@ -8,6 +8,7 @@ import fr.pioneers.society.habitant.HabitantRole;
 import fr.pioneers.society.village.client.VillageClient;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -73,6 +74,7 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
     public void render(@NotNull HabitantEntity e, float yaw, float partial, @NotNull PoseStack pose, @NotNull MultiBufferSource buffers,
           int light) {
         getModel().slim(e.look().female());
+        getModel().skirt(skirt(e));
         super.render(e, yaw, partial, pose, buffers, light);
         //1.1.0 (lot 9) : bulle d'etat au-dessus de la tete (activite arretee : « ! » rouge ; maitrise : etoile doree)
         //1.1.0 (lot 10) : arretee faute d'un objet : l'objet qui manque flotte a cote du « ! »
@@ -110,14 +112,28 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
 
     @Override
     protected void scale(@NotNull HabitantEntity e, @NotNull PoseStack pose, float partial) {
-        float f = 0.9375F;
+        //1.1.0 (lot 19) : taille et carrure de chacun (la boite de l'entite ne change pas)
+        float f = 0.9375F * e.look().height(), w = f * e.look().build();
         if (e.isBaby()) {
             f *= 0.5F;
+            w = f;
             shadowRadius = 0.25F;
         } else {
             shadowRadius = 0.5F;
         }
-        pose.scale(f, f, f);
+        pose.scale(w, f, w);
+    }
+
+    /** 1.1.0 (lot 19) : les femmes sans emploi (deux tenues sur quatre plus la robe a cape) et les marchandes portent la jupe longue. */
+    static boolean skirt(HabitantEntity e) {
+        HabitantRole role = e.isBaby() ? HabitantRole.UNEMPLOYED : e.role();
+        return e.look().female() && (role == HabitantRole.MERCHANT || role == HabitantRole.UNEMPLOYED && e.look().outfit() != 2);
+    }
+
+    /** Clignement : 4 ticks toutes les 3 a 5 s, decale par l'identifiant ; un dormeur a les yeux fermes. */
+    static boolean blink(HabitantEntity e, float age) {
+        int period = 64 + (e.getId() * 31 & 31);
+        return e.isSleeping() || (age + e.getId() * 13) % period < 4;
     }
 
     static int mix(int a, int b, float t) {
@@ -129,8 +145,10 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
 
     static int clothTint(HabitantEntity e, HabitantRole role) {
         Integer people = PEOPLE.get(VillageClient.people(e.getId()));
-        int base = ROLE_TINT.getOrDefault(role, 0x9C8868);
-        return people == null ? base : mix(base, people, 0.45F);
+        //1.1.0 (lot 19) : un sans-emploi porte SES couleurs, a peine celles de son peuple
+        boolean free = role == HabitantRole.UNEMPLOYED;
+        int base = free ? e.look().cloth() : ROLE_TINT.getOrDefault(role, 0x9C8868);
+        return people == null ? base : mix(base, people, free ? 0.2F : 0.45F);
     }
 
     /** Toutes les couches de l'Habitant, dans l'ordre. */
@@ -157,21 +175,35 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
             int cloth = clothTint(e, role);
             m.body();
             pass(m, pose, buffers, light, overlay, tex("skin_" + sex), HabitantLook.TONES[look.tone()]);
-            pass(m, pose, buffers, light, overlay, tex("eyes_" + sex + "_" + look.eyes()), 0xFFFFFF);
-            boolean skirt = look.female() && (role == HabitantRole.MERCHANT || role == HabitantRole.UNEMPLOYED);
-            pass(m, pose, buffers, light, overlay, tex("outfit_" + role.id() + (skirt ? "_f" : "") + "_detail"), 0xFFFFFF);
-            pass(m, pose, buffers, light, overlay, tex("outfit_" + role.id() + "_cloth"), cloth);
+            if (blink(e, age)) {
+                pass(m, pose, buffers, light, overlay, tex("lids"), HabitantLook.TONES[look.tone()]);
+            } else {
+                pass(m, pose, buffers, light, overlay, tex("eyes_" + sex + "_" + look.eyes()), 0xFFFFFF);
+            }
+            boolean free = role == HabitantRole.UNEMPLOYED;
+            String outfit = free ? "base_" + sex + look.outfit() : "outfit_" + role.id();
+            pass(m, pose, buffers, light, overlay, tex(outfit + "_detail"), 0xFFFFFF);
+            pass(m, pose, buffers, light, overlay, tex(outfit + "_cloth"), cloth);
             pass(m, pose, buffers, light, overlay, tex("hair_" + look.hair()), hair);
             if (look.beard() != null) {
                 pass(m, pose, buffers, light, overlay, tex("beard_" + look.beard()), hair);
             }
+            //1.1.0 (lot 19) : nez et oreilles, puis les vetements en volume (teinte du vetement, teinte de l'accessoire, cuir et tablier)
+            wearPass(m, pose, buffers, light, overlay, look.ears() && !hooded(look, free) ? FACE : NOSE, "skin_" + sex, HabitantLook.TONES[look.tone()]);
+            boolean skirt = skirt(e);
+            wearPass(m, pose, buffers, light, overlay, main(look, free, skirt), "wear_main", free ? cloth : SKIRT);
+            if (free) {
+                wearPass(m, pose, buffers, light, overlay, accent(look), "wear_accent", look.accent());
+            }
+            wearPass(m, pose, buffers, light, overlay, leather(look, role), "wear_plain", 0xFFFFFF);
             //volumes : non teints (paille, cuir, outils), teints du vetement (casquette, bob, feutre), teints des cheveux
             if (!e.isBaby()) {
                 gearPass(m, pose, buffers, light, overlay, plain(role), 0xFFFFFF);
-                gearPass(m, pose, buffers, light, overlay, dyed(role), cloth);
+                gearPass(m, pose, buffers, light, overlay, free && !look.female() && look.outfit() == 1 ? QUARRY_HAT : dyed(role), free ? look.accent() : cloth);
             }
             shown.clear();
-            if (look.bun()) {
+            //1.1.0 (lot 19) : le chignon tient sous le foulard de tete
+            if (look.bun() && !hooded(look, free)) {
                 shown.add("bun");
             }
             if (look.braid()) {
@@ -179,6 +211,12 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
             }
             if (look.longHair()) {
                 shown.add("long_hair");
+            }
+            if (look.ponytail()) {
+                shown.add("ponytail");
+            }
+            if (look.quiff() && !hat(role) && !(free && look.outfit() < 3 && look.outfit() > 0)) {
+                shown.add("quiff");
             }
             if (look.fullBeard()) {
                 shown.add("beard");
@@ -202,6 +240,49 @@ public class HabitantRenderer extends MobRenderer<HabitantEntity, HabitantModel<
         private static final Set<String> MINER_GEAR = Set.of("satchel", "hammer_handle", "hammer_head");
         //1.1.0 (lot 16) : Batisseur, tablier et marteau a la ceinture
         private static final Set<String> BUILDER_GEAR = Set.of("apron", "hammer_handle", "hammer_head");
+
+        //1.1.0 (lot 19) : vetements en volume, par tenue des sans-emploi (T:village/habitant_skins.py, jobless_*)
+        private static final int SKIRT = 0x6E5064;
+        private static final Set<String> FACE = Set.of("nose", "ears"), NOSE = Set.of("nose"), NONE = Set.of();
+        private static final Set<String> SKIRTS = Set.of("skirt_top", "skirt_low"), TUNIC = Set.of("tunic_skirt");
+        private static final List<Set<String>> ACCENT_M = List.of(Set.of("hood"), Set.of("scarf", "scarf_tail"), Set.of("beanie"), Set.of("scarf"));
+        private static final List<Set<String>> ACCENT_F = List.of(Set.of("kerchief", "knot"), Set.of("shawl"), Set.of("scarf", "scarf_tail"),
+              Set.of("cloak", "hood"));
+        private static final Set<String> CUFFS = Set.of("cuff_r", "cuff_l"), CUFFS_POUCH = Set.of("cuff_r", "cuff_l", "pouch"), POUCH = Set.of("pouch");
+
+        /** Le foulard de tete couvre les oreilles et les cheveux du dessus. */
+        private static boolean hooded(HabitantLook l, boolean free) {
+            return free && (l.female() ? l.outfit() == 0 : l.outfit() == 2);
+        }
+
+        private static Set<String> main(HabitantLook l, boolean free, boolean skirt) {
+            return skirt ? SKIRTS : free && (l.female() ? l.outfit() == 2 : l.outfit() == 0) ? TUNIC : NONE;
+        }
+
+        private static Set<String> accent(HabitantLook l) {
+            return (l.female() ? ACCENT_F : ACCENT_M).get(l.outfit());
+        }
+
+        private static Set<String> leather(HabitantLook l, HabitantRole role) {
+            return switch (role) {
+                case UNEMPLOYED -> l.female() ? l.outfit() == 0 ? SKIRTS : l.outfit() == 2 ? CUFFS_POUCH : NONE
+                                              : l.outfit() == 0 ? CUFFS_POUCH : l.outfit() == 2 ? CUFFS : POUCH;
+                case FARMER, BREEDER, QUARRYMAN, LUMBERJACK, GUARD, MINER, BUILDER -> CUFFS;
+                default -> NONE;
+            };
+        }
+
+        private static boolean hat(HabitantRole role) {
+            return role == HabitantRole.FARMER || role == HabitantRole.BREEDER || !dyed(role).isEmpty();
+        }
+
+        private static void wearPass(HabitantModel<HabitantEntity> m, PoseStack pose, MultiBufferSource buffers, int light, int overlay,
+              Set<String> parts, String tex, int rgb) {
+            if (!parts.isEmpty()) {
+                m.gear(parts);
+                pass(m, pose, buffers, light, overlay, tex(tex), rgb);
+            }
+        }
 
         private static Set<String> plain(HabitantRole role) {
             return switch (role) {

@@ -13,6 +13,7 @@ public final class RpBootstrap {
 
     public static void init(IEventBus modBus) {
         RpSounds.init();
+        fr.pioneers.society.habitant.HabitantVoices.init();
         RpItems.init();
         ProfileEvents.init();
         KnownPlayers.init(); //1.0.5-beta (lot 16) : selecteur de joueur deja vu

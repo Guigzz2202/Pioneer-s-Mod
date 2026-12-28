@@ -8,7 +8,9 @@ public enum HabitantState {
     //1.1.0 (lot 14) : en fin de liste (etat envoye par son rang)
     EATING, SITTING, CELEBRATING, LEAVING,
     //1.1.0 (lot 15)
-    FOLLOWING, WAITING, GATHERING;
+    FOLLOWING, WAITING, GATHERING,
+    //1.1.0 (lot 19) : ou il se tient sans rien avoir a faire (HabitantPlaces)
+    AT_WORK, AT_HOME, AT_HALL, AT_BELL, AT_CAMP, HEADING;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

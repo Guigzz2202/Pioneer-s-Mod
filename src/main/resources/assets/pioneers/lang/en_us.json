@@ -22987,5 +22987,19 @@
   "hall.pioneers.chunk.far": "Free, but it does not touch the village: first take a chunk in between.",
   "hall.pioneers.legend.far": "Too far",
   "hall.pioneers.chunk.used": "A parcel uses this chunk: it cannot be given up while the parcel is there.",
-  "hall.pioneers.legend.used": "Used by a parcel"
+  "hall.pioneers.legend.used": "Used by a parcel",
+  "habitant.pioneers.state.at_work": "At their post, waiting for a task",
+  "habitant.pioneers.state.at_home": "At home",
+  "habitant.pioneers.state.at_hall": "At the town hall",
+  "habitant.pioneers.state.at_bell": "On the village square",
+  "habitant.pioneers.state.at_camp": "Camping here",
+  "habitant.pioneers.state.heading": "On the way",
+  "subtitles.pioneers.habitant.talk": "Villager talks",
+  "subtitles.pioneers.habitant.greet": "Villager greets",
+  "subtitles.pioneers.habitant.yes": "Villager agrees",
+  "subtitles.pioneers.habitant.no": "Villager disagrees",
+  "subtitles.pioneers.habitant.laugh": "Villager laughs",
+  "subtitles.pioneers.habitant.hurt": "Villager hurts",
+  "subtitles.pioneers.habitant.death": "Villager dies",
+  "subtitles.pioneers.habitant.work": "Villager strains"
 }

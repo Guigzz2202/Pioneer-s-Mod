@@ -177,7 +177,7 @@ public final class ScreenGallery {
                     return;
                 } else {
                     server.execute(() -> open(server, mc, id));
-                    if ("village:cord".equals(id)) {
+                    if (world(id)) {
                         phase = 3;
                         wait = 160;
                         return;
@@ -188,12 +188,12 @@ public final class ScreenGallery {
             }
             case 3 -> {
                 fr.pioneers.logistics.robotics.client.RoboticsScreen.noTooltips = true;
-                if ("village:cord".equals(id) && mc.screen != null) {
+                if (world(id) && mc.screen != null) {
                     mc.setScreen(null);
                     wait = 20;
                     return;
                 }
-                if (plan(id) || "village:cord".equals(id)) {
+                if (plan(id) || world(id)) {
                     String name = id.replace(':', '_');
                     Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(),
                           mc.getWindow().getGuiScale());
@@ -448,5 +448,10 @@ public final class ScreenGallery {
         BlockPos pos = spot(p);
         BlockState state = level.getBlockState(pos);
         state.use(level, p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+    }
+
+    /** Vues du monde (pas d'ecran) : le Cordeau en main, les habitants. */
+    private static boolean world(String id) {
+        return "village:cord".equals(id) || "village:people".equals(id);
     }
 }

@@ -93,7 +93,7 @@ public final class HabitantOrders {
         }
         held.shrink(1);
         h.data().giftDay = today;
-        h.playSound(SoundEvents.VILLAGER_YES, 1F, 1F);
+        h.voice("yes", 1F);
         return key;
     }
 

@@ -47,7 +47,9 @@ public class HabitantEntity extends Villager {
     private final HabitantData data = new HabitantData();
     /** 1.1.0 (lot 4) : sur l'echelle d'un puits (gravite coupee par le but de travail) ; non sauve : au chargement il retombe. */
     public boolean climbing;
-    private long nextNeeds;
+    private long nextNeeds, nextGreet;
+    /** 1.1.0 (lot 19) : prochaine recherche d'une cloche ({@code HabitantPlaces.bell}). */
+    public long nextBell;
     @Nullable
     private HabitantLook look;
     /** Reglages du village de joueur (horaires), relus avec les besoins ; null hors d'un village de joueur. */
@@ -447,6 +449,61 @@ public class HabitantEntity extends Villager {
             }
         }
         return baby;
+    }
+
+    // ------------------------------------------------------------------ 1.1.0 (lot 19) : voix
+
+    /** Sa voix ({@link HabitantVoices} : six voix, tiree de l'UUID) dit une replique de cette sorte. */
+    public void voice(String kind, float volume) {
+        if (!isSilent()) {
+            level().playSound(null, getX(), getEyeY(), getZ(), HabitantVoices.get(look().voice(), kind), getSoundSource(), volume, getVoicePitch());
+        }
+    }
+
+    /** Salue un joueur proche, une fois par minute et demie au plus. */
+    public void greet() {
+        long now = level().getGameTime();
+        if (now >= nextGreet && !isSleeping() && level().getNearestPlayer(this, 5) != null) {
+            nextGreet = now + 1800;
+            voice("greet", 0.8F);
+        }
+    }
+
+    /** Hauteur propre a chacun ; plus aigue pour un enfant, plus grave pour un ancien. */
+    @Override
+    public float getVoicePitch() {
+        float own = 0.95F + Math.floorMod(getUUID().getMostSignificantBits() >>> 7, 11L) * 0.01F;
+        return (isBaby() ? own + 0.32F : entityData.get(ELDER) ? own - 0.07F : own) + (random.nextFloat() - 0.5F) * 0.04F;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    protected @Nullable net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return isSleeping() ? null : HabitantVoices.get(look().voice(), isTrading() ? "talk" : "ambient");
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(@NotNull DamageSource source) {
+        return HabitantVoices.get(look().voice(), "hurt");
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return HabitantVoices.get(look().voice(), "death");
+    }
+
+    @Override
+    public net.minecraft.sounds.@NotNull SoundEvent getNotifyTradeSound() {
+        return HabitantVoices.get(look().voice(), "yes");
+    }
+
+    @Override
+    protected net.minecraft.sounds.@NotNull SoundEvent getTradeUpdatedSound(boolean yes) {
+        return HabitantVoices.get(look().voice(), yes ? "yes" : "no");
     }
 
     // ------------------------------------------------------------------ sauvegarde

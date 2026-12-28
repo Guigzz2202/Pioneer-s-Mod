@@ -355,6 +355,8 @@ public final class Villagers {
             ht.putBoolean("manage", fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h));
             ht.putString("order", fr.pioneers.society.habitant.HabitantOrders.current(h));
             t.put("habitant", ht);
+            //1.1.0 (lot 19) : il repond de vive voix
+            h.voice(hostile ? "no" : reply != null ? "talk" : "greet", 0.8F);
         }
         RpNet.send(player, RpActions.VILLAGER_VIEW, t);
     }

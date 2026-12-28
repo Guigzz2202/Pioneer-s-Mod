@@ -22987,5 +22987,19 @@
   "hall.pioneers.chunk.far": "Libre, mais il ne touche pas le village : prenez d'abord un chunk entre les deux.",
   "hall.pioneers.legend.far": "Trop loin",
   "hall.pioneers.chunk.used": "Une parcelle occupe ce chunk : il ne se rend pas tant qu'elle est là.",
-  "hall.pioneers.legend.used": "Occupé par une parcelle"
+  "hall.pioneers.legend.used": "Occupé par une parcelle",
+  "habitant.pioneers.state.at_work": "À son poste, attend une tâche",
+  "habitant.pioneers.state.at_home": "Chez soi",
+  "habitant.pioneers.state.at_hall": "À l'hôtel de ville",
+  "habitant.pioneers.state.at_bell": "Sur la place du village",
+  "habitant.pioneers.state.at_camp": "Campe ici",
+  "habitant.pioneers.state.heading": "En chemin",
+  "subtitles.pioneers.habitant.talk": "Un habitant parle",
+  "subtitles.pioneers.habitant.greet": "Un habitant salue",
+  "subtitles.pioneers.habitant.yes": "Un habitant accepte",
+  "subtitles.pioneers.habitant.no": "Un habitant refuse",
+  "subtitles.pioneers.habitant.laugh": "Un habitant rit",
+  "subtitles.pioneers.habitant.hurt": "Un habitant a mal",
+  "subtitles.pioneers.habitant.death": "Un habitant meurt",
+  "subtitles.pioneers.habitant.work": "Un habitant à l'effort"
 }

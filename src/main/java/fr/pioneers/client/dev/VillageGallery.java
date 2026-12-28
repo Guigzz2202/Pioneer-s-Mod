@@ -2,6 +2,7 @@ package fr.pioneers.client.dev;
 
 import fr.pioneers.Pioneers;
 import fr.pioneers.society.habitant.HabitantEntity;
+import fr.pioneers.society.habitant.HabitantLook;
 import fr.pioneers.society.habitant.HabitantTypes;
 import fr.pioneers.society.village.hall.PlayerVillages;
 import fr.pioneers.society.village.job.JobBlocks;
@@ -458,6 +459,31 @@ final class VillageGallery {
                 }
             }
             //1.1.0 (lot 11) : l'ecran de l'hotel de ville (tableau de bord)
+            case "people" -> {
+                //1.1.0 (lot 19) : les huit tenues des sans-emploi, de face (vue du monde)
+                p.getInventory().clearContent();
+                BlockPos c = p.blockPosition().offset(-30, 0, 40);
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+                for (int i = 0; i < 10; i++) {
+                    HabitantEntity v = fr.pioneers.society.habitant.HabitantTypes.HABITANT.get().create(level);
+                    java.util.UUID id = java.util.UUID.randomUUID();
+                    while (i < 8 && (HabitantLook.of(id, false).female() != i >= 4 || HabitantLook.of(id, false).outfit() != i % 4)) {
+                        id = java.util.UUID.randomUUID();
+                    }
+                    v.setUUID(id);
+                    int row = i >= 8 ? 1 : 0;
+                    v.moveTo(c.getX() + 0.5 + (row == 1 ? i - 6 : i % 8) * 1.25 - 4.4, c.getY(), c.getZ() + row * 1.6, 180, 0);
+                    v.setYHeadRot(180);
+                    v.setYBodyRot(180);
+                    if (row == 1) {
+                        v.setAge(-24000);
+                    }
+                    v.setNoAi(true);
+                    level.addFreshEntity(v);
+                }
+                p.teleportTo(level, c.getX() + 0.5, c.getY(), c.getZ() - 4.2, 0F, 6F);
+            }
             case "chunks" -> {
                 //1.1.0 (lot 18) : la carte des chunks
                 fr.pioneers.society.village.client.HallScreen.openTab = "chunks";

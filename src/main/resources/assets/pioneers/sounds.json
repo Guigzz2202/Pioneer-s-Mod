@@ -757,5 +757,425 @@
     "sounds": [
       "pioneers:bronze/coke_crackle"
     ]
+  },
+  "habitant.f1.ambient": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/f1_ambient_1",
+      "pioneers:habitant/f1_ambient_2",
+      "pioneers:habitant/f1_ambient_3",
+      "pioneers:habitant/f1_ambient_4",
+      "pioneers:habitant/f1_ambient_5",
+      "pioneers:habitant/f1_ambient_6"
+    ]
+  },
+  "habitant.f1.death": {
+    "subtitle": "subtitles.pioneers.habitant.death",
+    "sounds": [
+      "pioneers:habitant/f1_death_1"
+    ]
+  },
+  "habitant.f1.greet": {
+    "subtitle": "subtitles.pioneers.habitant.greet",
+    "sounds": [
+      "pioneers:habitant/f1_greet_1",
+      "pioneers:habitant/f1_greet_2",
+      "pioneers:habitant/f1_greet_3"
+    ]
+  },
+  "habitant.f1.hurt": {
+    "subtitle": "subtitles.pioneers.habitant.hurt",
+    "sounds": [
+      "pioneers:habitant/f1_hurt_1",
+      "pioneers:habitant/f1_hurt_2",
+      "pioneers:habitant/f1_hurt_3"
+    ]
+  },
+  "habitant.f1.laugh": {
+    "subtitle": "subtitles.pioneers.habitant.laugh",
+    "sounds": [
+      "pioneers:habitant/f1_laugh_1"
+    ]
+  },
+  "habitant.f1.no": {
+    "subtitle": "subtitles.pioneers.habitant.no",
+    "sounds": [
+      "pioneers:habitant/f1_no_1",
+      "pioneers:habitant/f1_no_2"
+    ]
+  },
+  "habitant.f1.talk": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/f1_talk_1",
+      "pioneers:habitant/f1_talk_2",
+      "pioneers:habitant/f1_talk_3",
+      "pioneers:habitant/f1_talk_4"
+    ]
+  },
+  "habitant.f1.work": {
+    "subtitle": "subtitles.pioneers.habitant.work",
+    "sounds": [
+      "pioneers:habitant/f1_work_1",
+      "pioneers:habitant/f1_work_2",
+      "pioneers:habitant/f1_work_3"
+    ]
+  },
+  "habitant.f1.yes": {
+    "subtitle": "subtitles.pioneers.habitant.yes",
+    "sounds": [
+      "pioneers:habitant/f1_yes_1",
+      "pioneers:habitant/f1_yes_2"
+    ]
+  },
+  "habitant.f2.ambient": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/f2_ambient_1",
+      "pioneers:habitant/f2_ambient_2",
+      "pioneers:habitant/f2_ambient_3",
+      "pioneers:habitant/f2_ambient_4",
+      "pioneers:habitant/f2_ambient_5",
+      "pioneers:habitant/f2_ambient_6"
+    ]
+  },
+  "habitant.f2.death": {
+    "subtitle": "subtitles.pioneers.habitant.death",
+    "sounds": [
+      "pioneers:habitant/f2_death_1"
+    ]
+  },
+  "habitant.f2.greet": {
+    "subtitle": "subtitles.pioneers.habitant.greet",
+    "sounds": [
+      "pioneers:habitant/f2_greet_1",
+      "pioneers:habitant/f2_greet_2",
+      "pioneers:habitant/f2_greet_3"
+    ]
+  },
+  "habitant.f2.hurt": {
+    "subtitle": "subtitles.pioneers.habitant.hurt",
+    "sounds": [
+      "pioneers:habitant/f2_hurt_1",
+      "pioneers:habitant/f2_hurt_2",
+      "pioneers:habitant/f2_hurt_3"
+    ]
+  },
+  "habitant.f2.laugh": {
+    "subtitle": "subtitles.pioneers.habitant.laugh",
+    "sounds": [
+      "pioneers:habitant/f2_laugh_1"
+    ]
+  },
+  "habitant.f2.no": {
+    "subtitle": "subtitles.pioneers.habitant.no",
+    "sounds": [
+      "pioneers:habitant/f2_no_1",
+      "pioneers:habitant/f2_no_2"
+    ]
+  },
+  "habitant.f2.talk": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/f2_talk_1",
+      "pioneers:habitant/f2_talk_2",
+      "pioneers:habitant/f2_talk_3",
+      "pioneers:habitant/f2_talk_4"
+    ]
+  },
+  "habitant.f2.work": {
+    "subtitle": "subtitles.pioneers.habitant.work",
+    "sounds": [
+      "pioneers:habitant/f2_work_1",
+      "pioneers:habitant/f2_work_2",
+      "pioneers:habitant/f2_work_3"
+    ]
+  },
+  "habitant.f2.yes": {
+    "subtitle": "subtitles.pioneers.habitant.yes",
+    "sounds": [
+      "pioneers:habitant/f2_yes_1",
+      "pioneers:habitant/f2_yes_2"
+    ]
+  },
+  "habitant.f3.ambient": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/f3_ambient_1",
+      "pioneers:habitant/f3_ambient_2",
+      "pioneers:habitant/f3_ambient_3",
+      "pioneers:habitant/f3_ambient_4",
+      "pioneers:habitant/f3_ambient_5",
+      "pioneers:habitant/f3_ambient_6"
+    ]
+  },
+  "habitant.f3.death": {
+    "subtitle": "subtitles.pioneers.habitant.death",
+    "sounds": [
+      "pioneers:habitant/f3_death_1"
+    ]
+  },
+  "habitant.f3.greet": {
+    "subtitle": "subtitles.pioneers.habitant.greet",
+    "sounds": [
+      "pioneers:habitant/f3_greet_1",
+      "pioneers:habitant/f3_greet_2",
+      "pioneers:habitant/f3_greet_3"
+    ]
+  },
+  "habitant.f3.hurt": {
+    "subtitle": "subtitles.pioneers.habitant.hurt",
+    "sounds": [
+      "pioneers:habitant/f3_hurt_1",
+      "pioneers:habitant/f3_hurt_2",
+      "pioneers:habitant/f3_hurt_3"
+    ]
+  },
+  "habitant.f3.laugh": {
+    "subtitle": "subtitles.pioneers.habitant.laugh",
+    "sounds": [
+      "pioneers:habitant/f3_laugh_1"
+    ]
+  },
+  "habitant.f3.no": {
+    "subtitle": "subtitles.pioneers.habitant.no",
+    "sounds": [
+      "pioneers:habitant/f3_no_1",
+      "pioneers:habitant/f3_no_2"
+    ]
+  },
+  "habitant.f3.talk": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/f3_talk_1",
+      "pioneers:habitant/f3_talk_2",
+      "pioneers:habitant/f3_talk_3",
+      "pioneers:habitant/f3_talk_4"
+    ]
+  },
+  "habitant.f3.work": {
+    "subtitle": "subtitles.pioneers.habitant.work",
+    "sounds": [
+      "pioneers:habitant/f3_work_1",
+      "pioneers:habitant/f3_work_2",
+      "pioneers:habitant/f3_work_3"
+    ]
+  },
+  "habitant.f3.yes": {
+    "subtitle": "subtitles.pioneers.habitant.yes",
+    "sounds": [
+      "pioneers:habitant/f3_yes_1",
+      "pioneers:habitant/f3_yes_2"
+    ]
+  },
+  "habitant.m1.ambient": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/m1_ambient_1",
+      "pioneers:habitant/m1_ambient_2",
+      "pioneers:habitant/m1_ambient_3",
+      "pioneers:habitant/m1_ambient_4",
+      "pioneers:habitant/m1_ambient_5",
+      "pioneers:habitant/m1_ambient_6"
+    ]
+  },
+  "habitant.m1.death": {
+    "subtitle": "subtitles.pioneers.habitant.death",
+    "sounds": [
+      "pioneers:habitant/m1_death_1"
+    ]
+  },
+  "habitant.m1.greet": {
+    "subtitle": "subtitles.pioneers.habitant.greet",
+    "sounds": [
+      "pioneers:habitant/m1_greet_1",
+      "pioneers:habitant/m1_greet_2",
+      "pioneers:habitant/m1_greet_3"
+    ]
+  },
+  "habitant.m1.hurt": {
+    "subtitle": "subtitles.pioneers.habitant.hurt",
+    "sounds": [
+      "pioneers:habitant/m1_hurt_1",
+      "pioneers:habitant/m1_hurt_2",
+      "pioneers:habitant/m1_hurt_3"
+    ]
+  },
+  "habitant.m1.laugh": {
+    "subtitle": "subtitles.pioneers.habitant.laugh",
+    "sounds": [
+      "pioneers:habitant/m1_laugh_1"
+    ]
+  },
+  "habitant.m1.no": {
+    "subtitle": "subtitles.pioneers.habitant.no",
+    "sounds": [
+      "pioneers:habitant/m1_no_1",
+      "pioneers:habitant/m1_no_2"
+    ]
+  },
+  "habitant.m1.talk": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/m1_talk_1",
+      "pioneers:habitant/m1_talk_2",
+      "pioneers:habitant/m1_talk_3",
+      "pioneers:habitant/m1_talk_4"
+    ]
+  },
+  "habitant.m1.work": {
+    "subtitle": "subtitles.pioneers.habitant.work",
+    "sounds": [
+      "pioneers:habitant/m1_work_1",
+      "pioneers:habitant/m1_work_2",
+      "pioneers:habitant/m1_work_3"
+    ]
+  },
+  "habitant.m1.yes": {
+    "subtitle": "subtitles.pioneers.habitant.yes",
+    "sounds": [
+      "pioneers:habitant/m1_yes_1",
+      "pioneers:habitant/m1_yes_2"
+    ]
+  },
+  "habitant.m2.ambient": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/m2_ambient_1",
+      "pioneers:habitant/m2_ambient_2",
+      "pioneers:habitant/m2_ambient_3",
+      "pioneers:habitant/m2_ambient_4",
+      "pioneers:habitant/m2_ambient_5",
+      "pioneers:habitant/m2_ambient_6"
+    ]
+  },
+  "habitant.m2.death": {
+    "subtitle": "subtitles.pioneers.habitant.death",
+    "sounds": [
+      "pioneers:habitant/m2_death_1"
+    ]
+  },
+  "habitant.m2.greet": {
+    "subtitle": "subtitles.pioneers.habitant.greet",
+    "sounds": [
+      "pioneers:habitant/m2_greet_1",
+      "pioneers:habitant/m2_greet_2",
+      "pioneers:habitant/m2_greet_3"
+    ]
+  },
+  "habitant.m2.hurt": {
+    "subtitle": "subtitles.pioneers.habitant.hurt",
+    "sounds": [
+      "pioneers:habitant/m2_hurt_1",
+      "pioneers:habitant/m2_hurt_2",
+      "pioneers:habitant/m2_hurt_3"
+    ]
+  },
+  "habitant.m2.laugh": {
+    "subtitle": "subtitles.pioneers.habitant.laugh",
+    "sounds": [
+      "pioneers:habitant/m2_laugh_1"
+    ]
+  },
+  "habitant.m2.no": {
+    "subtitle": "subtitles.pioneers.habitant.no",
+    "sounds": [
+      "pioneers:habitant/m2_no_1",
+      "pioneers:habitant/m2_no_2"
+    ]
+  },
+  "habitant.m2.talk": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/m2_talk_1",
+      "pioneers:habitant/m2_talk_2",
+      "pioneers:habitant/m2_talk_3",
+      "pioneers:habitant/m2_talk_4"
+    ]
+  },
+  "habitant.m2.work": {
+    "subtitle": "subtitles.pioneers.habitant.work",
+    "sounds": [
+      "pioneers:habitant/m2_work_1",
+      "pioneers:habitant/m2_work_2",
+      "pioneers:habitant/m2_work_3"
+    ]
+  },
+  "habitant.m2.yes": {
+    "subtitle": "subtitles.pioneers.habitant.yes",
+    "sounds": [
+      "pioneers:habitant/m2_yes_1",
+      "pioneers:habitant/m2_yes_2"
+    ]
+  },
+  "habitant.m3.ambient": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/m3_ambient_1",
+      "pioneers:habitant/m3_ambient_2",
+      "pioneers:habitant/m3_ambient_3",
+      "pioneers:habitant/m3_ambient_4",
+      "pioneers:habitant/m3_ambient_5",
+      "pioneers:habitant/m3_ambient_6"
+    ]
+  },
+  "habitant.m3.death": {
+    "subtitle": "subtitles.pioneers.habitant.death",
+    "sounds": [
+      "pioneers:habitant/m3_death_1"
+    ]
+  },
+  "habitant.m3.greet": {
+    "subtitle": "subtitles.pioneers.habitant.greet",
+    "sounds": [
+      "pioneers:habitant/m3_greet_1",
+      "pioneers:habitant/m3_greet_2",
+      "pioneers:habitant/m3_greet_3"
+    ]
+  },
+  "habitant.m3.hurt": {
+    "subtitle": "subtitles.pioneers.habitant.hurt",
+    "sounds": [
+      "pioneers:habitant/m3_hurt_1",
+      "pioneers:habitant/m3_hurt_2",
+      "pioneers:habitant/m3_hurt_3"
+    ]
+  },
+  "habitant.m3.laugh": {
+    "subtitle": "subtitles.pioneers.habitant.laugh",
+    "sounds": [
+      "pioneers:habitant/m3_laugh_1"
+    ]
+  },
+  "habitant.m3.no": {
+    "subtitle": "subtitles.pioneers.habitant.no",
+    "sounds": [
+      "pioneers:habitant/m3_no_1",
+      "pioneers:habitant/m3_no_2"
+    ]
+  },
+  "habitant.m3.talk": {
+    "subtitle": "subtitles.pioneers.habitant.talk",
+    "sounds": [
+      "pioneers:habitant/m3_talk_1",
+      "pioneers:habitant/m3_talk_2",
+      "pioneers:habitant/m3_talk_3",
+      "pioneers:habitant/m3_talk_4"
+    ]
+  },
+  "habitant.m3.work": {
+    "subtitle": "subtitles.pioneers.habitant.work",
+    "sounds": [
+      "pioneers:habitant/m3_work_1",
+      "pioneers:habitant/m3_work_2",
+      "pioneers:habitant/m3_work_3"
+    ]
+  },
+  "habitant.m3.yes": {
+    "subtitle": "subtitles.pioneers.habitant.yes",
+    "sounds": [
+      "pioneers:habitant/m3_yes_1",
+      "pioneers:habitant/m3_yes_2"
+    ]
   }
 }

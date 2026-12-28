@@ -108,7 +108,7 @@ public final class VillageHostility {
                 //un temoin hostile qui voit le joueur appelle les golems
                 if (a <= s.hostility().golemCallAffinity() && w.hasLineOfSight(p) && call(level, w, p, s) > 0) {
                     notify(p, v, "call", Component.translatable("village.pioneers.hostile.call", w.getDisplayName()), level, s);
-                    level.playSound(null, w.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.8F);
+                    no(level, w, 1.0F, 0.8F);
                 }
             } else if (fear == 1) {
                 keepDistance(w, p, s);
@@ -118,7 +118,7 @@ public final class VillageHostility {
             Component msg = people ? Component.translatable("village.pioneers.hostile.flee_people", ReputationApi.peopleName(level.getServer(), v.people))
                   : Component.translatable("village.pioneers.hostile.flee", first.getDisplayName());
             if (notify(p, v, "flee", msg, level, s)) {
-                level.playSound(null, first.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
+                no(level, first, 0.8F, 1.0F);
             }
         }
         //drapeau blanc : les golems du village laissent le joueur
@@ -305,5 +305,14 @@ public final class VillageHostility {
 
     static void forget(UUID player) {
         SHOWN.remove(player);
+    }
+
+    /** « Non ! » : la voix de l'habitant (lot 19), ou celle du villageois d'un autre mod. */
+    private static void no(ServerLevel level, Villager v, float volume, float pitch) {
+        if (v instanceof fr.pioneers.society.habitant.HabitantEntity h) {
+            h.voice("no", volume);
+        } else {
+            level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, volume, pitch);
+        }
     }
 }

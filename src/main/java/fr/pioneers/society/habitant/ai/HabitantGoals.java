@@ -21,7 +21,6 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -59,6 +58,9 @@ public final class HabitantGoals {
     private HabitantGoals() {
     }
 
+    /** 1.1.0 (lot 19) : quelques pas sur place, sans se presser. */
+    static final double STEP = 0.42;
+
     public static void register(HabitantEntity h, GoalSelector g) {
         g.addGoal(0, new FloatGoal(h));
         //1.1.0 (lot 14) : l'habitant qui quitte le village s'en va, rien ne l'arrete
@@ -82,16 +84,18 @@ public final class HabitantGoals {
         //1.1.0 (lot 14) : le repas, assis a la Cuisine du village
         g.addGoal(6, new Meal(h));
         g.addGoal(7, new Leisure(h));
-        g.addGoal(8, new WaterAvoidingRandomStrollGoal(h, WALK) {
-            @Override
-            public boolean canUse() {
-                return phase(h) != HabitantSchedule.Phase.SLEEP && !h.isSleeping() && super.canUse();
-            }
-        });
+        //1.1.0 (lot 19) : plus de promenade au hasard : il se tient a son poste, chez lui ou a l'hotel de ville
+        g.addGoal(8, new Stay(h));
         g.addGoal(9, new LookAtPlayerGoal(h, Player.class, 8.0F) {
             @Override
             public boolean canUse() {
                 return !h.isSleeping() && super.canUse();
+            }
+
+            @Override
+            public void start() {
+                super.start();
+                h.greet();
             }
         });
         g.addGoal(10, new RandomLookAroundGoal(h) {
@@ -783,6 +787,9 @@ public final class HabitantGoals {
                 if (now >= swingAt) {
                     swingAt = now + 12;
                     h.swing(InteractionHand.MAIN_HAND);
+                    if (h.getRandom().nextInt(16) == 0) {
+                        h.voice("work", 0.5F);
+                    }
                 }
                 //1.1.0 (lot 14) : l'humeur regle la vitesse du geste (70 a 115 %)
                 if (now - arrived >= fr.pioneers.society.habitant.HabitantNeeds.ticks(task.ticks(), h.mood())) {
@@ -873,6 +880,133 @@ public final class HabitantGoals {
         }
     }
 
+    // ------------------------------------------------------------------ 1.1.0 (lot 19) : se tenir quelque part
+
+    /**
+     * 1.1.0 (lot 19, Guillaume : « moins errants : Maison, HDV, Travail ») : remplace la promenade au hasard. L'habitant sans rien a faire va au
+     * lieu du moment ({@link HabitantPlaces}) et y RESTE : une chaise libre s'il y en a une, sinon quelques pas toutes les 15 a 40 s (un enfant
+     * bouge davantage), jamais hors de la zone. Lieu injoignable : il attend ou il est et reessaie deux minutes plus tard.
+     */
+    static final class Stay extends Goal {
+        private final HabitantEntity h;
+        private long next, check, moveAt, repath, seatedUntil;
+        private int tries;
+        @Nullable
+        private HabitantPlaces.Place place;
+        @Nullable
+        private BlockPos chair;
+
+        Stay(HabitantEntity h) {
+            this.h = h;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            ServerLevel sl = server(h);
+            if (sl == null || sl.getGameTime() < next || h.isSleeping() || h.isPassenger() || h.data().leaving) {
+                return false;
+            }
+            next = later(h, sl.getGameTime(), 20);
+            return true;
+        }
+
+        @Override
+        public void start() {
+            long now = h.level().getGameTime();
+            check = now;
+            repath = now;
+            seatedUntil = 0;
+            tries = 0;
+            chair = null;
+            moveAt = now + 100 + h.getRandom().nextInt(300);
+        }
+
+        @Override
+        public void tick() {
+            ServerLevel sl = server(h);
+            if (sl == null) {
+                return;
+            }
+            long now = sl.getGameTime();
+            if (now >= check) {
+                check = later(h, now, 100);
+                HabitantPlaces.Place p = HabitantPlaces.of(sl, h, phase(h));
+                if (place == null || !p.pos().equals(place.pos())) {
+                    tries = 0;
+                    repath = now;
+                }
+                place = p;
+            }
+            if (place == null) {
+                return;
+            }
+            if (seatedUntil > 0) {
+                if (now < seatedUntil && h.isPassenger() && place.contains(h.blockPosition())) {
+                    return;
+                }
+                Seats.stand(h);
+                seatedUntil = 0;
+                moveAt = now + 40;
+            }
+            if (!place.contains(h.blockPosition())) {
+                chair = null;
+                if (now >= repath && h.getNavigation().isDone()) {
+                    boolean lost = ++tries > 8;
+                    repath = now + (lost ? 2400 : 60);
+                    tries = lost ? 0 : tries;
+                    h.data().state = lost ? HabitantState.IDLE : place.state() == HabitantState.AT_WORK ? HabitantState.GOING_TO_WORK
+                                                                                                       : HabitantState.HEADING;
+                    if (!lost) {
+                        walkTo(h, place.pos(), WALK);
+                    }
+                }
+                return;
+            }
+            tries = 0;
+            h.data().state = place.state();
+            if (chair != null && chair.closerToCenterThan(h.position(), 1.6)) {
+                if (Seats.sit(h, chair)) {
+                    seatedUntil = now + 600 + h.getRandom().nextInt(900);
+                }
+                chair = null;
+                return;
+            }
+            if (now < moveAt || !h.getNavigation().isDone()) {
+                return;
+            }
+            boolean calm = !h.isBaby();
+            moveAt = now + (calm ? 300 + h.getRandom().nextInt(500) : 60 + h.getRandom().nextInt(140));
+            if (phase(h) == HabitantSchedule.Phase.SLEEP) {
+                return;
+            }
+            if (calm && place.state() != HabitantState.AT_CAMP && h.getRandom().nextBoolean()) {
+                BlockPos at = h.blockPosition();
+                chair = Seats.free(sl, new BlockPos(Math.max(place.x0(), at.getX() - 8), at.getY() - 2, Math.max(place.z0(), at.getZ() - 8)),
+                      new BlockPos(Math.min(place.x1(), at.getX() + 8), at.getY() + 2, Math.min(place.z1(), at.getZ() + 8)), at);
+            }
+            BlockPos to = chair != null ? chair : HabitantPlaces.stand(sl, h, place);
+            if (to != null) {
+                walkTo(h, to, calm ? STEP : WALK);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !h.isSleeping() && !h.data().leaving && (seatedUntil > 0 || !h.isPassenger());
+        }
+
+        @Override
+        public void stop() {
+            if (seatedUntil > 0) {
+                Seats.stand(h);
+                seatedUntil = 0;
+            }
+            h.getNavigation().stop();
+            h.data().state = HabitantState.IDLE;
+        }
+    }
+
     // ------------------------------------------------------------------ temps libre
 
     static final class Leisure extends Goal {
@@ -882,6 +1016,9 @@ public final class HabitantGoals {
         private BlockPos spot, chair;
         /** 1.1.0 (lot 14) : jour de fete (rendez-vous a l'hotel de ville). */
         private boolean festival;
+        /** 1.1.0 (lot 19) : la zone ou il passe son temps libre. */
+        @Nullable
+        private HabitantPlaces.Place place;
 
         Leisure(HabitantEntity h) {
             this.h = h;
@@ -908,25 +1045,24 @@ public final class HabitantGoals {
                 var v = fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer()).of(h.data().village);
                 if (v != null && v.hall != null && v.hall.distSqr(h.blockPosition()) < 96 * 96) {
                     spot = v.hall;
+                    place = HabitantPlaces.Place.around(v.hall, 6, HabitantState.CELEBRATING);
                     festival = true;
                     return true;
                 }
             }
             if (sl.isRainingAt(h.blockPosition().above(2)) || sl.isRaining() && !sl.canSeeSky(h.blockPosition().above())) {
-                spot = HabitantPois.home(sl, h, false);
-                if (spot != null) {
+                place = HabitantPlaces.home(sl, h);
+                if (place != null) {
+                    spot = place.pos();
                     return true;
                 }
             }
-            if (!h.data().has(HabitantData.Trait.HOMEBODY)) {
-                Optional<GlobalPos> meet = h.getBrain().getMemory(MemoryModuleType.MEETING_POINT);
-                if (meet.isPresent() && meet.get().dimension() == sl.dimension() && meet.get().pos().distSqr(h.blockPosition()) < 64 * 64) {
-                    spot = meet.get().pos();
-                }
+            //1.1.0 (lot 19) : l'hotel de ville ou la cloche le soir, chez soi au repas et avant le coucher ; hors de tout village : son camp (Stay)
+            place = HabitantPlaces.of(sl, h, phase(h));
+            if (place.state() == HabitantState.AT_CAMP) {
+                return false;
             }
-            if (spot == null) {
-                spot = HabitantPois.home(sl, h, false);
-            }
+            spot = place.pos();
             return spot != null;
         }
 
@@ -940,14 +1076,19 @@ public final class HabitantGoals {
         }
 
         private void wander() {
-            //1.1.0 (lot 14) : une fois sur trois, une chaise libre pres du lieu (hors fete)
+            //1.1.0 (lot 14) : une chaise libre pres du lieu (hors fete) ; lot 19 : deux fois sur trois, et il ne bouge plus que toutes les 15 a 40 s
             chair = null;
-            if (!festival && h.getRandom().nextInt(3) == 0 && h.level() instanceof ServerLevel sl) {
+            if (!(h.level() instanceof ServerLevel sl) || spot == null || place == null) {
+                return;
+            }
+            if (!festival && h.getRandom().nextInt(3) > 0) {
                 chair = Seats.free(sl, spot.offset(-6, -2, -6), spot.offset(6, 2, 6), spot);
             }
-            BlockPos p = chair != null ? chair : spot.offset(h.getRandom().nextInt(9) - 4, 0, h.getRandom().nextInt(9) - 4);
-            walkTo(h, p, WALK);
-            moveAt = h.level().getGameTime() + 100 + h.getRandom().nextInt(100);
+            BlockPos p = chair != null ? chair : place.contains(h.blockPosition()) ? HabitantPlaces.stand(sl, h, place) : spot;
+            if (p != null) {
+                walkTo(h, p, WALK);
+            }
+            moveAt = h.level().getGameTime() + (h.isBaby() || festival ? 80 + h.getRandom().nextInt(120) : 300 + h.getRandom().nextInt(500));
         }
 
         @Override
@@ -968,7 +1109,7 @@ public final class HabitantGoals {
                 return;
             }
             if (chair != null && chair.closerToCenterThan(h.position(), 1.6) && Seats.sit(h, chair)) {
-                seatedUntil = now + 200 + h.getRandom().nextInt(200);
+                seatedUntil = now + 400 + h.getRandom().nextInt(500);
                 h.data().state = HabitantState.SITTING;
                 chair = null;
                 return;
@@ -1013,6 +1154,7 @@ public final class HabitantGoals {
             other.getLookControl().setLookAt(h, 30F, 30F);
             //ragots vanilla : transfert de reputation, et un golem si le village en a besoin
             h.gossip(sl, other, now);
+            h.voice(h.getRandom().nextInt(6) == 0 ? "laugh" : "talk", 0.8F);
             breed(sl, other);
         }
 

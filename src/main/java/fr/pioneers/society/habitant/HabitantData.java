@@ -67,6 +67,9 @@ public final class HabitantData {
     public net.minecraft.core.BlockPos stayPos;
     /** 1.1.0 (lot 15) : Garde de nuit (reglage de son Poste, relu avec les besoins) : il travaille la nuit et dort le jour. Non sauve. */
     public boolean nightWatch;
+    /** 1.1.0 (lot 19) : hors de tout village : la ou il s'est arrete ({@code HabitantPlaces.camp}). */
+    @Nullable
+    public net.minecraft.core.BlockPos camp;
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -93,6 +96,9 @@ public final class HabitantData {
         if (job != null && jobKind != null) {
             t.put("job", NbtUtils.writeBlockPos(job));
             t.putString("jobKind", jobKind);
+        }
+        if (camp != null) {
+            t.put("camp", NbtUtils.writeBlockPos(camp));
         }
         t.putInt("lowDays", lowDays);
         t.putLong("lowChecked", lowChecked);
@@ -146,6 +152,7 @@ public final class HabitantData {
         leaving = t.getBoolean("leaving");
         mournUntil = t.contains("mourn") ? t.getLong("mourn") : -1;
         festDay = t.contains("fest") ? t.getLong("fest") : -1;
+        camp = t.contains("camp") ? NbtUtils.readBlockPos(t.getCompound("camp")) : null;
         order = t.getString("order");
         orderUntil = t.getLong("orderUntil");
         orderPlayer = t.hasUUID("orderPlayer") ? t.getUUID("orderPlayer") : null;
