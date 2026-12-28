@@ -63,6 +63,9 @@ public final class HabitantGoals {
         g.addGoal(0, new FloatGoal(h));
         //1.1.0 (lot 14) : l'habitant qui quitte le village s'en va, rien ne l'arrete
         g.addGoal(1, new Leave(h));
+        //1.1.0 (lot 15) : ordre du joueur (le suivre, attendre) ; rassemblement a l'hotel de ville
+        g.addGoal(2, new Orders(h));
+        g.addGoal(3, new Gather(h));
         g.addGoal(1, new Flee(h));
         g.addGoal(1, new AvoidEntityGoal<>(h, Mob.class, 12.0F, WALK, RUN,
               e -> !guard(h) && hostile(e) && (h.data().has(HabitantData.Trait.FEARFUL) || e.distanceToSqr(h) < 64)));
@@ -102,6 +105,12 @@ public final class HabitantGoals {
     /** 1.1.0 (lot 7) : un Garde ne fuit pas. */
     static boolean guard(HabitantEntity h) {
         return "guard_post".equals(h.data().jobKind);
+    }
+
+    /** 1.1.0 (lot 15) : village de joueur de l'habitant, ou null. */
+    @Nullable
+    static fr.pioneers.society.village.hall.PlayerVillages.Village village(ServerLevel sl, HabitantEntity h) {
+        return h.data().village == null ? null : fr.pioneers.society.village.hall.PlayerVillages.get(sl.getServer()).of(h.data().village);
     }
 
     static boolean hostile(LivingEntity e) {
@@ -268,6 +277,14 @@ public final class HabitantGoals {
             Raid raid = sl.getRaidAt(h.blockPosition());
             if (raid != null && raid.isActive()) {
                 return true;
+            }
+            //1.1.0 (lot 15) : alerte de l'HDV ; la cloche rassemble (reglage de l'HDV) au lieu de mettre a l'abri
+            var v = village(sl, h);
+            if (v != null && v.alertUntil > sl.getGameTime()) {
+                return true;
+            }
+            if (v != null && v.settings.bellGather) {
+                return false;
             }
             Optional<Long> bell = h.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
             return bell.isPresent() && sl.getGameTime() - bell.get() < 600;
@@ -1142,6 +1159,161 @@ public final class HabitantGoals {
         @Override
         public boolean canContinueToUse() {
             return h.isAlive() && h.data().leaving;
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 15) : l'ORDRE du joueur (fiche de l'habitant) : le SUIVRE (a 3 blocs, il court s'il est a plus de 8) ou ATTENDRE a sa
+     * place ; une demi-journee au plus, ou jusqu'a « Reprends ta journee ». Pendant l'ordre, il ne travaille ni ne se promene.
+     */
+    static final class Orders extends Goal {
+        private final HabitantEntity h;
+        private long repath;
+
+        Orders(HabitantEntity h) {
+            this.h = h;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return !h.level().isClientSide && !h.data().leaving && !fr.pioneers.society.habitant.HabitantOrders.current(h).isEmpty();
+        }
+
+        @Override
+        public void start() {
+            Seats.stand(h);
+            if (h.isSleeping()) {
+                h.stopSleeping();
+            }
+            repath = 0;
+            h.data().state = fr.pioneers.society.habitant.HabitantOrders.FOLLOW.equals(h.data().order) ? HabitantState.FOLLOWING : HabitantState.WAITING;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            ServerLevel sl = server(h);
+            if (sl == null) {
+                return;
+            }
+            long now = sl.getGameTime();
+            if (fr.pioneers.society.habitant.HabitantOrders.FOLLOW.equals(h.data().order)) {
+                Player p = h.data().orderPlayer == null ? null : sl.getPlayerByUUID(h.data().orderPlayer);
+                if (p == null) {
+                    h.getNavigation().stop();
+                    return;
+                }
+                h.getLookControl().setLookAt(p, 30F, 30F);
+                double d = h.distanceToSqr(p);
+                if (d > 9 && now >= repath) {
+                    repath = now + 10;
+                    h.getNavigation().moveTo(p, d > 64 ? RUN : WALK);
+                } else if (d <= 9) {
+                    h.getNavigation().stop();
+                }
+                return;
+            }
+            BlockPos at = h.data().stayPos;
+            if (at != null && h.distanceToSqr(Vec3.atBottomCenterOf(at)) > 2.25 && now >= repath) {
+                repath = now + 40;
+                walkTo(h, at, WALK);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return h.isAlive() && !h.data().leaving && !fr.pioneers.society.habitant.HabitantOrders.current(h).isEmpty();
+        }
+
+        @Override
+        public void stop() {
+            h.getNavigation().stop();
+            h.data().state = HabitantState.IDLE;
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 15) : RASSEMBLEMENT a l'hotel de ville : le bouton « Rassembler » de l'HDV (une minute), ou la cloche du village quand l'HDV
+     * le permet (30 s). Les habitants s'y retrouvent et regardent l'hotel de ville ; les Gardes aussi.
+     */
+    static final class Gather extends Goal {
+        private final HabitantEntity h;
+        private long next, repath;
+        @Nullable
+        private BlockPos hall;
+
+        Gather(HabitantEntity h) {
+            this.h = h;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean called(ServerLevel sl) {
+            var v = village(sl, h);
+            if (v == null || v.hall == null || v.dim != sl.dimension()) {
+                return false;
+            }
+            hall = v.hall;
+            if (v.gatherUntil > sl.getGameTime()) {
+                return true;
+            }
+            Optional<Long> bell = h.getBrain().getMemory(MemoryModuleType.HEARD_BELL_TIME);
+            return v.settings.bellGather && bell.isPresent() && sl.getGameTime() - bell.get() < 600;
+        }
+
+        @Override
+        public boolean canUse() {
+            ServerLevel sl = server(h);
+            if (sl == null || h.isBaby() || h.data().leaving || sl.getGameTime() < next) {
+                return false;
+            }
+            next = sl.getGameTime() + 20;
+            return called(sl);
+        }
+
+        @Override
+        public void start() {
+            Seats.stand(h);
+            if (h.isSleeping()) {
+                h.stopSleeping();
+            }
+            repath = 0;
+            h.data().state = HabitantState.GATHERING;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            ServerLevel sl = server(h);
+            if (sl == null || hall == null) {
+                return;
+            }
+            long now = sl.getGameTime();
+            h.getLookControl().setLookAt(hall.getX() + 0.5, hall.getY() + 1.5, hall.getZ() + 0.5);
+            if (h.distanceToSqr(Vec3.atBottomCenterOf(hall)) > 36 && now >= repath) {
+                repath = now + 40;
+                walkTo(h, hall, WALK);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            ServerLevel sl = server(h);
+            return sl != null && h.isAlive() && called(sl);
+        }
+
+        @Override
+        public void stop() {
+            h.getNavigation().stop();
+            h.data().state = HabitantState.IDLE;
         }
     }
 }

@@ -50,6 +50,18 @@ public final class HabitantData {
     public long mournUntil = -1, festDay = -1;
     /** 1.1.0 (lot 14) : confort (besoin) releve dans sa Maison. */
     public int comfort = HabitantNeeds.NEUTRAL;
+    /**
+     * 1.1.0 (lot 15) : ORDRE du joueur : {@code follow} (le suivre), {@code stay} (attendre a {@code stayPos}) ou vide ; jusqu'a
+     * {@code orderUntil} (heure de jeu) ; {@code orderPlayer} : qui l'a donne. Jour du dernier cadeau recu (humeur +1).
+     */
+    public String order = "";
+    @Nullable
+    public UUID orderPlayer;
+    public long orderUntil, giftDay = -1;
+    @Nullable
+    public net.minecraft.core.BlockPos stayPos;
+    /** 1.1.0 (lot 15) : Garde de nuit (reglage de son Poste, relu avec les besoins) : il travaille la nuit et dort le jour. Non sauve. */
+    public boolean nightWatch;
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -84,6 +96,17 @@ public final class HabitantData {
         }
         t.putLong("mourn", mournUntil);
         t.putLong("fest", festDay);
+        if (!order.isEmpty()) {
+            t.putString("order", order);
+            t.putLong("orderUntil", orderUntil);
+            if (orderPlayer != null) {
+                t.putUUID("orderPlayer", orderPlayer);
+            }
+            if (stayPos != null) {
+                t.put("stay", NbtUtils.writeBlockPos(stayPos));
+            }
+        }
+        t.putLong("gift", giftDay);
         return t;
     }
 
@@ -114,6 +137,11 @@ public final class HabitantData {
         leaving = t.getBoolean("leaving");
         mournUntil = t.contains("mourn") ? t.getLong("mourn") : -1;
         festDay = t.contains("fest") ? t.getLong("fest") : -1;
+        order = t.getString("order");
+        orderUntil = t.getLong("orderUntil");
+        orderPlayer = t.hasUUID("orderPlayer") ? t.getUUID("orderPlayer") : null;
+        stayPos = t.contains("stay") ? NbtUtils.readBlockPos(t.getCompound("stay")) : null;
+        giftDay = t.contains("gift") ? t.getLong("gift") : -1;
     }
 
     public boolean has(Trait t) {

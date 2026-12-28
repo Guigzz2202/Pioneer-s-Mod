@@ -105,6 +105,9 @@ public final class HallService {
         t.putBoolean("manage", VillageAccess.manage(level.getServer(), player.getUUID(), v));
         t.putInt("chunks", v.chunks.size());
         t.put("settings", v.settings.save());
+        //1.1.0 (lot 15) : rassemblement, alerte en cours
+        t.putBoolean("gather", v.gatherUntil > level.getGameTime());
+        t.putBoolean("alert", v.alertUntil > level.getGameTime());
         ListTag hs = new ListTag();
         int mood = 0;
         for (Map.Entry<UUID, CompoundTag> e : v.habitants.entrySet()) {
@@ -235,6 +238,23 @@ public final class HallService {
                     wh.orders.add(new fr.pioneers.society.village.job.JobTile.Order(proto, n, player.getUUID()));
                     wh.setChanged();
                     say(player, "hall.pioneers.msg.ordered", n, proto.getHoverName());
+                }
+            }
+            case "gather" -> {
+                //1.1.0 (lot 15) : tout le monde a l'hotel de ville une minute
+                v.gatherUntil = level.getGameTime() + 1200;
+                v.alertUntil = 0;
+                say(player, "hall.pioneers.msg.gather");
+            }
+            case "alert" -> {
+                //1.1.0 (lot 15) : tout le monde a l'abri deux minutes (les Gardes restent dehors) ; encore : fin de l'alerte
+                if (v.alertUntil > level.getGameTime()) {
+                    v.alertUntil = 0;
+                    say(player, "hall.pioneers.msg.alert_end");
+                } else {
+                    v.alertUntil = level.getGameTime() + 2400;
+                    v.gatherUntil = 0;
+                    say(player, "hall.pioneers.msg.alert");
                 }
             }
             case "name" -> {

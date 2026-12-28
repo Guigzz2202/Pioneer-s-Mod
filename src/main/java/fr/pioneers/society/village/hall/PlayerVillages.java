@@ -35,6 +35,8 @@ public final class PlayerVillages extends SavedData {
     /** Un village de joueur. */
     public static final class Village {
         public final UUID founder;
+        /** 1.1.0 (lot 15) : rassemblement a l'hotel de ville, alerte (tout le monde a l'abri) : jusqu'a cette heure de jeu (non sauve). */
+        public long gatherUntil, alertUntil;
         public String founderName;
         public String name = "";
         public final ResourceKey<Level> dim;

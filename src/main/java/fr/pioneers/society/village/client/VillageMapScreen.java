@@ -43,7 +43,7 @@ public class VillageMapScreen extends VillageScreen {
     }
 
     private record Hb(Component name, String role, int x, int z, int b, ItemStack need, String state, String js, boolean baby, int mood,
-                      @Nullable BlockPos job) {
+                      @Nullable BlockPos job, @Nullable java.util.UUID id) {
     }
 
     private record Pb(int sev, Component text, String what, int id, @Nullable BlockPos pos) {
@@ -175,7 +175,7 @@ public class VillageMapScreen extends VillageScreen {
             CompoundTag c = (CompoundTag) tag;
             people.add(new Hb(json(c.getString("n")), c.getString("r"), c.getInt("x"), c.getInt("z"), c.getByte("b"), stack(c.getString("need")),
                   c.getString("s"), c.getString("js"), c.getBoolean("baby"), c.getInt("mood"),
-                  c.contains("job") ? NbtUtils.readBlockPos(c.getCompound("job")) : null));
+                  c.contains("job") ? NbtUtils.readBlockPos(c.getCompound("job")) : null, c.hasUUID("id") ? c.getUUID("id") : null));
         }
         people.sort((a, b) -> a.name().getString().compareToIgnoreCase(b.name().getString()));
         problems.clear();
@@ -433,8 +433,10 @@ public class VillageMapScreen extends VillageScreen {
                 g.fill((int) hx - r, (int) hy - r, (int) hx + r + 1, (int) hy + r + 1, c);
                 if (overMap && Math.abs(mx - hx) <= 4 && Math.abs(my - hy) <= 4) {
                     tip = peopleTip(hb);
+                    //1.1.0 (lot 15) : clic : sa fiche (ordres, nom) ; Maj + clic : son bloc metier
                     BlockPos job = hb.job();
-                    action = job == null ? null : () -> openJob(job);
+                    java.util.UUID id = hb.id();
+                    action = hasShiftDown() && job != null ? () -> openJob(job) : id == null ? null : () -> openHabitant(id);
                 }
             }
         }
@@ -520,9 +522,8 @@ public class VillageMapScreen extends VillageScreen {
         if (!hb.need().isEmpty()) {
             l.add(Component.translatable("village.pioneers.map.need", hb.need().getHoverName()).withStyle(ChatFormatting.GOLD));
         }
-        if (hb.job() != null) {
-            l.add(Component.translatable("village.pioneers.map.click_habitant").withStyle(ChatFormatting.DARK_GRAY));
-        }
+        l.add(Component.translatable(hb.job() != null ? "village.pioneers.map.click_habitant_job" : "village.pioneers.map.click_habitant_card")
+              .withStyle(ChatFormatting.DARK_GRAY));
         return l;
     }
 
@@ -776,6 +777,13 @@ public class VillageMapScreen extends VillageScreen {
         t.put("pos", NbtUtils.writeBlockPos(pos));
         returnTo(this);
         RpNet.toServer(RpActions.JOB_OPEN, t);
+    }
+
+    /** 1.1.0 (lot 15) : fiche de l'habitant, envoyee par le serveur (charge, droit de gerer le village). */
+    private void openHabitant(java.util.UUID id) {
+        CompoundTag t = new CompoundTag();
+        t.putUUID("id", id);
+        RpNet.toServer(RpActions.VILLAGER_REMOTE, t);
     }
 
     private boolean overMap(double x, double y) {

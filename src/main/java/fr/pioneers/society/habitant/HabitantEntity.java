@@ -141,10 +141,10 @@ public class HabitantEntity extends Villager {
         return HabitantRole.of(getVillagerData().getProfession());
     }
 
-    /** Humeur 0..10 : moyenne des besoins, +1 un jour de fete, -2 en deuil (lot 14). */
+    /** Humeur 0..10 : moyenne des besoins, +1 un jour de fete ou de cadeau (lots 14, 15), -2 en deuil (lot 14). */
     public int mood() {
         long today = HabitantSchedule.day(level().getDayTime());
-        return HabitantNeeds.mood(data.needs, data.festDay == today, today <= data.mournUntil);
+        return HabitantNeeds.mood(data.needs, data.festDay == today || data.giftDay == today, today <= data.mournUntil);
     }
 
     // ------------------------------------------------------------------ cerveau : memoires et capteurs, aucune activite
@@ -208,6 +208,10 @@ public class HabitantEntity extends Villager {
             return HabitantSchedule.phase(level().getDayTime(), early);
         }
         HabitantSchedule.Phase p = HabitantSchedule.phase(level().getDayTime(), early, st.wake, st.workStart, st.workEnd, st.sleep);
+        //1.1.0 (lot 15) : Garde de nuit : il travaille aux heures du sommeil et dort aux heures du travail
+        if (data.nightWatch) {
+            return p == HabitantSchedule.Phase.SLEEP ? HabitantSchedule.Phase.WORK : p == HabitantSchedule.Phase.WORK ? HabitantSchedule.Phase.SLEEP : p;
+        }
         //1.1.0 (lot 14) : jour de repos (reglage de l'HDV) : un jour sur sept, le travail devient du temps libre
         if (p == HabitantSchedule.Phase.WORK && st.restDay && HabitantSchedule.restDay(HabitantSchedule.day(level().getDayTime()))) {
             return HabitantSchedule.Phase.LEISURE;
@@ -310,6 +314,9 @@ public class HabitantEntity extends Villager {
         data.comfort = data.village == null ? HabitantNeeds.NEUTRAL
                                             : HabitantComfort.of(level, fr.pioneers.society.habitant.ai.HabitantPois.home(level, this, false));
         data.needs[HabitantNeeds.Need.COMFORT.ordinal()] = data.comfort;
+        //1.1.0 (lot 15) : Garde de nuit (reglage de son Poste)
+        data.nightWatch = data.job != null && "guard_post".equals(data.jobKind) && level.isLoaded(data.job)
+                          && level.getBlockEntity(data.job) instanceof fr.pioneers.society.village.job.JobTile gt && gt.settings.getBoolean("night");
         data.needs[HabitantNeeds.Need.WORK.ordinal()] = HabitantNeeds.work(hasJob,
               getVillagerData().getProfession() == VillagerProfession.NITWIT);
         syncRole();

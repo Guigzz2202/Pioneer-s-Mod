@@ -42,13 +42,26 @@ public final class GuardActivity implements Activity {
             LivingEntity foe = f;
             return new Task(foe.blockPosition(), STRIKE, x -> strike(x, foe));
         }
-        //ronde : un point de la parcelle du poste
+        //1.1.0 (lot 15) : reglage du Poste : au poste, ronde du village (une parcelle du village au hasard), ronde du poste (par defaut)
+        String mode = c.tile.settings.getString("guard");
+        if (POST.equals(mode)) {
+            return new Task(post, PAUSE, GuardActivity::patrol);
+        }
         Parcel p = c.building;
+        if (VILLAGE.equals(mode) && c.h.data().village != null) {
+            List<Parcel> all = fr.pioneers.society.village.parcel.ParcelData.get(c.level).of(c.h.data().village);
+            if (!all.isEmpty()) {
+                p = all.get(c.level.random.nextInt(all.size()));
+            }
+        }
         int x = p.x0 + c.level.random.nextInt(Math.max(1, p.width()));
         int z = p.z0 + c.level.random.nextInt(Math.max(1, p.depth()));
         BlockPos at = new BlockPos(x, p.base, z);
         return new Task(at, PAUSE, GuardActivity::patrol);
     }
+
+    /** 1.1.0 (lot 15) : modes de garde (reglage {@code guard} du Poste ; vide = ronde du poste) ; {@code night} : garde de nuit. */
+    public static final String PATROL = "patrol", VILLAGE = "village", POST = "post";
 
     static void strike(Ctx c, LivingEntity foe) {
         if (!foe.isAlive() || foe.distanceToSqr(c.h) > 9) {

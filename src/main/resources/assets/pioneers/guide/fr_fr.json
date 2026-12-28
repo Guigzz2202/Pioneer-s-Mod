@@ -18740,6 +18740,15 @@
     },
     {
      "section": "Le village du joueur",
+     "title": "Vous et vos habitants",
+     "items": [
+      "pioneers:town_hall",
+      "pioneers:guard_post"
+     ],
+     "text": "§lMaj + clic droit§r avec un objet : vous le §ldonnez§r (un plat, il le mange ; l'outil de son métier, il le prend ; le reste va au coffre de son métier) : humeur +1 ce jour-là.\n• Sa §lfiche§r (clic droit, ou un clic sur lui dans le plan) : §lSuis-moi§r, §lAttends ici§r, §lReprends§r (une demi-journée au plus), §lRenommer§r. « Parler » : il dit ce qui le gêne.\n• Hôtel de ville : §lRassembler§r (tous à l'hôtel de ville une minute), §lAlerte§r (tous à l'abri, sauf les Gardes) ; la cloche du village rassemble si l'HDV le permet.\n• §lPoste de garde§r : ronde autour du poste, dans tout le village ou au poste ; garde de nuit. Onglet Niveau d'un bloc métier : §lCopier§r / §lColler§r ses réglages. Un comparateur lit le remplissage de son stockage."
+    },
+    {
+     "section": "Le village du joueur",
      "title": "Recrues, voyageurs, naissances",
      "items": [
       "pioneers:town_hall"

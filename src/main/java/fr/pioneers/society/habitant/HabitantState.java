@@ -6,7 +6,9 @@ import java.util.Locale;
 public enum HabitantState {
     IDLE, GOING_TO_WORK, WORKING, LOOKING_FOR_WORK, LEISURE, GOING_HOME, SLEEPING, FLEEING, HIDING, TRADING,
     //1.1.0 (lot 14) : en fin de liste (etat envoye par son rang)
-    EATING, SITTING, CELEBRATING, LEAVING;
+    EATING, SITTING, CELEBRATING, LEAVING,
+    //1.1.0 (lot 15)
+    FOLLOWING, WAITING, GATHERING;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

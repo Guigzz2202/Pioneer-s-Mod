@@ -53,6 +53,8 @@ public final class RpActions {
     public static final int JOB_OPEN = 367, PARCEL_VIEW = 368, PARCEL_EDIT = 369, PARCEL_OPEN = 370, HIGHLIGHT = 371;
     /** 1.1.0 (lot 11) : plan du village et tableau de bord (vue S2C, demande C2S). */
     public static final int VILLAGE_MAP = 372, VILLAGE_MAP_REQUEST = 373;
+    /** 1.1.0 (lot 15) : ordre a un habitant, son nom, sa fiche ouverte a distance depuis le plan (C2S). */
+    public static final int VILLAGER_ORDER = 374, VILLAGER_RENAME = 375, VILLAGER_REMOTE = 376;
 
     // ------------------------------------------------------------------ reputation
     public static final int REPUTATION_VIEW = 400, REPUTATION_TIER = 401;

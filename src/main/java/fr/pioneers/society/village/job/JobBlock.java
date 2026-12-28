@@ -102,6 +102,21 @@ public class JobBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** 1.1.0 (lot 15) : un comparateur lit le remplissage du stockage du bloc (0 sans ouvrier ni stockage), comme un coffre. */
+    @Override
+    public boolean hasAnalogOutputSignal(@NotNull BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel sl) || !(level.getBlockEntity(pos) instanceof JobTile t) || t.workers.isEmpty()) {
+            return 0;
+        }
+        java.util.List<net.minecraftforge.items.IItemHandler> hs = t.handlersView(sl);
+        return hs.isEmpty() ? 0 : Math.max(1, Math.round(JobStatus.fill(hs) * 15F / 100F));
+    }
+
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new JobTile(pos, state);

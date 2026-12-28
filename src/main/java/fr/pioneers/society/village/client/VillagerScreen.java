@@ -55,6 +55,11 @@ public class VillagerScreen extends Screen {
     static final int HAB_W = 128, HAB_GAP = 4;
     @javax.annotation.Nullable
     private CompoundTag habitant;
+    /** 1.1.0 (lot 15) : ordres et nom d'un habitant d'un village que le joueur gere (rangee sous le dialogue). */
+    static final int ORDER_H = 14;
+    private static final String[] ORDERS = {"follow", "stay", "", "rename"};
+    @javax.annotation.Nullable
+    private net.minecraft.client.gui.components.EditBox nameBox;
 
     public VillagerScreen(CompoundTag t) {
         super(Component.translatable("village.pioneers.screen"));
@@ -101,6 +106,40 @@ public class VillagerScreen extends Screen {
     protected void init() {
         left = (width - (hostile ? HOSTILE_W : W + (habitant != null ? HAB_GAP + HAB_W : 0))) / 2;
         top = (height - (hostile ? HOSTILE_H : H)) / 2;
+        //1.1.0 (lot 15) : champ du nom (cache tant qu'on ne renomme pas)
+        clearWidgets();
+        nameBox = null;
+        if (manages()) {
+            nameBox = new net.minecraft.client.gui.components.EditBox(font, left + 8, top + DLG_Y + DLG_H - ORDER_H, W - 16, ORDER_H,
+                  Component.translatable("habitant.pioneers.rename"));
+            nameBox.setMaxLength(24);
+            nameBox.setVisible(false);
+            addRenderableWidget(nameBox);
+        }
+    }
+
+    private boolean manages() {
+        return habitant != null && habitant.getBoolean("manage") && !hostile;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (nameBox != null && nameBox.isVisible()) {
+            if (key == 257 || key == 335) {
+                CompoundTag t = new CompoundTag();
+                t.putInt("entity", entity);
+                t.putString("name", nameBox.getValue());
+                RpNet.toServer(RpActions.VILLAGER_RENAME, t);
+                nameBox.setVisible(false);
+                return true;
+            }
+            if (key == 256) {
+                nameBox.setVisible(false);
+                return true;
+            }
+            return nameBox.keyPressed(key, scan, mods) || super.keyPressed(key, scan, mods);
+        }
+        return super.keyPressed(key, scan, mods);
     }
 
     @Override
@@ -160,8 +199,26 @@ public class VillagerScreen extends Screen {
         if (habitant != null) {
             habitantPanel(g, left + W + HAB_GAP, top);
         }
-        //panneau de dialogue
-        dialogue(g, left + DLG_X, top + DLG_Y, W - 2 * DLG_X, DLG_H, visit.lines, Component.translatable("village.pioneers.dialogue.empty"));
+        //panneau de dialogue ; 1.1.0 (lot 15) : rangee des ordres en dessous pour un habitant d'un village que le joueur gere
+        boolean orders = manages();
+        dialogue(g, left + DLG_X, top + DLG_Y, W - 2 * DLG_X, DLG_H - (orders ? ORDER_H + 3 : 0), visit.lines,
+              Component.translatable("village.pioneers.dialogue.empty"));
+        if (orders && (nameBox == null || !nameBox.isVisible())) {
+            int ow = (W - 16 - 9) / 4, oy = top + DLG_Y + DLG_H - ORDER_H;
+            String cur = habitant.getString("order");
+            for (int i = 0; i < ORDERS.length; i++) {
+                int ox = left + 8 + i * (ow + 3);
+                boolean on = i < 3 && ORDERS[i].equals(cur) && (i < 2 || cur.isEmpty());
+                boolean hover = inside(mx, my, ox, oy, ow, ORDER_H);
+                g.fill(ox, oy, ox + ow, oy + ORDER_H, on ? 0xFF2E9E78 : hover ? 0xFF33424A : 0xFF222A30);
+                g.renderOutline(ox, oy, ow, ORDER_H, on ? 0xFF7FE6C0 : 0xFF3C4A57);
+                String okey = i == 3 ? "habitant.pioneers.rename" : "habitant.pioneers.order." + (ORDERS[i].isEmpty() ? "none" : ORDERS[i]);
+                GuiDraw.center(g, font, Component.translatable(okey), ox + ow / 2F, oy + 3.5F, 0.7F, on ? 0xFFFFFFFF : TEXT, ow - 4);
+                if (hover) {
+                    TooltipLayer.text(font, Component.translatable(okey + ".tip"), mx, my);
+                }
+            }
+        }
         //actions : Echanger et Parler dans la meme fiche
         int bwid = (W - 16 - 8) / 3;
         button(g, mx, my, left + 8, top + BTN_Y, bwid, Component.translatable("village.pioneers.action.trade"), canTrade);
@@ -389,6 +446,29 @@ public class VillagerScreen extends Screen {
         }
         int bwid = (W - 16 - 8) / 3;
         int action = -1;
+        //1.1.0 (lot 15) : ordres et nom
+        if (manages() && (nameBox == null || !nameBox.isVisible())) {
+            int ow = (W - 16 - 9) / 4, oy = top + DLG_Y + DLG_H - ORDER_H;
+            for (int i = 0; i < ORDERS.length; i++) {
+                if (inside(mx, my, left + 8 + i * (ow + 3), oy, ow, ORDER_H)) {
+                    RpClient.play(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.0F);
+                    if (i == 3) {
+                        if (nameBox != null) {
+                            nameBox.setValue(name.getString());
+                            nameBox.setVisible(true);
+                            setFocused(nameBox);
+                            nameBox.setFocused(true);
+                        }
+                    } else {
+                        CompoundTag t = new CompoundTag();
+                        t.putInt("entity", entity);
+                        t.putString("order", ORDERS[i]);
+                        RpNet.toServer(RpActions.VILLAGER_ORDER, t);
+                    }
+                    return true;
+                }
+            }
+        }
         if (habitant != null && habitant.getBoolean("recruit")
             && inside(mx, my, left + W + HAB_GAP + 8, top + H - 22, HAB_W - 16, 14)) {
             action = RpActions.VILLAGER_RECRUIT;

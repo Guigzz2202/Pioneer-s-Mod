@@ -18740,6 +18740,15 @@
     },
     {
      "section": "The player village",
+     "title": "You and your villagers",
+     "items": [
+      "pioneers:town_hall",
+      "pioneers:guard_post"
+     ],
+     "text": "§lShift + right click§r with an item: you §lgive§r it (a dish, they eat it; their job's tool, they take it; the rest goes to their job's chest): mood +1 that day.\n• Their §lcard§r (right click, or a click on them on the map): §lFollow me§r, §lWait here§r, §lBack to work§r (half a day at most), §lRename§r. “Talk”: they say what bothers them.\n• Town hall: §lGather§r (everyone at the town hall for a minute), §lAlarm§r (everyone takes shelter, except Guards); the village bell gathers if the town hall allows it.\n• §lGuard Post§r: patrol around the post, across the village or at the post; night watch. A job block's Level tab: §lCopy§r / §lPaste§r its settings. A comparator reads how full its storage is."
+    },
+    {
+     "section": "The player village",
      "title": "Recruits, travelers, births",
      "items": [
       "pioneers:town_hall"

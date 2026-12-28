@@ -129,7 +129,7 @@ public class JobScreen extends VillageScreen {
             case "workers" -> workers(g, x, y0, w, mx, my);
             case "stock" -> stock(g, x, y0, w, bottom, mx, my);
             case "journal" -> journal(g, x, y0, w, bottom);
-            default -> level(g, x, y0, w);
+            default -> level(g, x, y0, w, mx, my);
         }
         endClip(g);
     }
@@ -186,6 +186,29 @@ public class JobScreen extends VillageScreen {
     private void production(GuiGraphics g, int x, int y, int w, int bottom, int mx, int my) {
         if (view.contains("pen")) {
             pen(g, x, y, w, mx, my);
+            return;
+        }
+        if (view.contains("guard")) {
+            //1.1.0 (lot 15) : Poste de garde : ou il fait sa ronde, garde de nuit
+            y = section(g, x, y, w, Component.translatable("job.pioneers.guard.title"));
+            String[] modes = {"patrol", "village", "post"};
+            int cw = (w - 8) / 3;
+            for (int i = 0; i < modes.length; i++) {
+                String mode = modes[i];
+                chip(g, mx, my, x + i * (cw + 4), y, cw, 14, Component.translatable("job.pioneers.guard." + mode), mode.equals(view.getString("guard")),
+                      0x2E9E78, () -> {
+                          CompoundTag t = new CompoundTag();
+                          t.putString("key", "guard");
+                          t.putString("value", mode);
+                          send("setting", t);
+                      });
+                tooltip(mx, my, x + i * (cw + 4), y, cw, 14, Component.translatable("job.pioneers.guard." + mode + ".tip"));
+            }
+            y += 20;
+            toggle(g, mx, my, x, y + 2, w, Component.translatable("job.pioneers.guard.night"), view.getBoolean("night"), () -> setting("night"));
+            tooltip(mx, my, x, y, w, 12, Component.translatable("job.pioneers.guard.night.tip"));
+            y += 16;
+            wrapped(g, Component.translatable("job.pioneers.guard.hint"), x, y, 0.6F, D_DIM, w, 5);
             return;
         }
         if (view.contains("crafts")) {
@@ -693,7 +716,7 @@ public class JobScreen extends VillageScreen {
         }
     }
 
-    private void level(GuiGraphics g, int x, int y, int w) {
+    private void level(GuiGraphics g, int x, int y, int w, int mx, int my) {
         int lvl = view.getInt("level"), xp = view.getInt("xp"), from = view.getInt("xpFrom"), to = view.getInt("xpTo");
         y = section(g, x, y, w, Component.translatable("job.pioneers.ui.level_long", lvl, JobLevels.MAX));
         double frac = to < 0 ? 1 : (xp - from) / (double) Math.max(1, to - from);
@@ -712,6 +735,11 @@ public class JobScreen extends VillageScreen {
                 y += wrapped(g, Component.translatable("job.pioneers.ui.next." + n), x, y, 0.64F, n == lvl + 1 ? D_TEXT : D_DIM, w, 3) + 3;
             }
         }
-        wrapped(g, Component.translatable("job.pioneers.ui.xp_hint"), x, y + 4, 0.58F, D_FAINT, w, 3);
+        y += wrapped(g, Component.translatable("job.pioneers.ui.xp_hint"), x, y + 4, 0.58F, D_FAINT, w, 3) + 8;
+        //1.1.0 (lot 15) : copier les reglages de ce bloc, les coller sur un autre bloc du meme metier
+        y = section(g, x, y, w, Component.translatable("job.pioneers.ui.clipboard"));
+        button(g, mx, my, x, y, 96, 13, Component.translatable("job.pioneers.ui.copy"), true, () -> send("copy"));
+        button(g, mx, my, x + 102, y, 96, 13, Component.translatable("job.pioneers.ui.paste"), true, () -> send("paste"));
+        tooltip(mx, my, x, y, 198, 13, Component.translatable("job.pioneers.ui.clipboard_tip"));
     }
 }

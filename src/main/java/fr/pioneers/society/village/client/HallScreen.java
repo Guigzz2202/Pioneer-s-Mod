@@ -117,7 +117,14 @@ public class HallScreen extends Screen {
 
     private void village(GuiGraphics g, int x, int y, int w, int mx, int my) {
         GuiDraw.text(g, font, Component.translatable("hall.pioneers.founder", view.getString("founderName")), x, y, 0.7F, DIM, w / 2F);
-        GuiDraw.right(g, font, Component.translatable("hall.pioneers.chunks", view.getInt("chunks")), x + w, y, 0.7F, DIM);
+        if (manage()) {
+            //1.1.0 (lot 15) : rassembler a l'hotel de ville ; alerte (tout le monde a l'abri)
+            hallButton(g, mx, my, x + w - 124, y - 2, 60, Component.translatable("hall.pioneers.gather"), view.getBoolean("gather"), GOOD);
+            hallButton(g, mx, my, x + w - 60, y - 2, 60, Component.translatable(view.getBoolean("alert") ? "hall.pioneers.alert_end" : "hall.pioneers.alert"),
+                  view.getBoolean("alert"), BAD);
+        } else {
+            GuiDraw.right(g, font, Component.translatable("hall.pioneers.chunks", view.getInt("chunks")), x + w, y, 0.7F, DIM);
+        }
         y += 11;
         CompoundTag map = mapView();
         if (map == null) {
@@ -192,6 +199,14 @@ public class HallScreen extends Screen {
             GuiDraw.text(g, font, Component.translatable("hall.pioneers.log.line", e.getLong("day") + 1,
                   Component.translatable(e.getString("key"), e.getString("arg"))), x, y + 10 + line * 10, 0.7F, DIM, w);
         }
+    }
+
+    /** 1.1.0 (lot 15) : petit bouton de l'onglet Village (allume quand son action est en cours). */
+    private void hallButton(GuiGraphics g, int mx, int my, int x, int y, int w, Component label, boolean on, int color) {
+        boolean hover = inside(mx, my, x, y, w, 11);
+        g.fill(x, y, x + w, y + 11, on ? 0xFF000000 | (color & 0x00FFFFFF) : hover ? 0xFF33424A : 0xFF222A30);
+        g.renderOutline(x, y, w, 11, on ? 0xFFFFFFFF : 0xFF3C4A57);
+        GuiDraw.center(g, font, label, x + w / 2F, y + 2.5F, 0.65F, on ? 0xFF10161A : TEXT, w - 4);
     }
 
     /** 1.1.0 (lot 11) : case du tableau de bord (titre, nombre, sous-titre ; liseré de la couleur de l'etat). */
@@ -404,6 +419,16 @@ public class HallScreen extends Screen {
             return super.mouseClicked(mx, my, b);
         }
         int x = left + 10, y = top + 44, w = W - 20;
+        if ("village".equals(TABS[tab])) {
+            //1.1.0 (lot 15) : rassembler, alerte
+            String op = inside(mx, my, x + w - 124, y - 2, 60, 11) ? "gather" : inside(mx, my, x + w - 60, y - 2, 60, 11) ? "alert" : null;
+            if (op != null) {
+                CompoundTag t = new CompoundTag();
+                t.putString("op", op);
+                send(t);
+                return true;
+            }
+        }
         if ("warehouse".equals(TABS[tab]) && view.contains("warehouse") && warehouseClick(mx, my)) {
             return true;
         }

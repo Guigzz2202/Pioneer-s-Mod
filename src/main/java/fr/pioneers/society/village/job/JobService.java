@@ -170,6 +170,12 @@ public final class JobService {
         if (k != null && k != JobKind.VILLAGE_WAREHOUSE) {
             v.putBoolean("fetch", !t.settings.getBoolean("no_fetch"));
         }
+        if (k == JobKind.GUARD_POST) {
+            //1.1.0 (lot 15) : mode de garde, garde de nuit
+            String mode = t.settings.getString("guard");
+            v.putString("guard", mode.isEmpty() ? GuardActivity.PATROL : mode);
+            v.putBoolean("night", t.settings.getBoolean("night"));
+        }
         if (k == JobKind.VILLAGE_WAREHOUSE) {
             //1.1.0 (lot 5) : demandes du village et commandes en cours
             PlayerVillages.Village vil = PlayerVillages.get(level.getServer()).at(level, t.getBlockPos());
@@ -560,9 +566,15 @@ public final class JobService {
             case "setting" -> {
                 //1.1.0 (lot 13) : reglages du bloc : repondre aux demandes (artisan), aller chercher ce qui manque
                 String key = t.getString("key");
-                if ("no_answer".equals(key) && k != null && k.bench != null || "no_fetch".equals(key) && k != JobKind.VILLAGE_WAREHOUSE) {
+                if ("no_answer".equals(key) && k != null && k.bench != null || "no_fetch".equals(key) && k != JobKind.VILLAGE_WAREHOUSE
+                    || "night".equals(key) && k == JobKind.GUARD_POST) {
                     tile.settings.putBoolean(key, !tile.settings.getBoolean(key));
                     Supply.invalidate();
+                } else if ("guard".equals(key) && k == JobKind.GUARD_POST) {
+                    String mode = t.getString("value");
+                    if (GuardActivity.PATROL.equals(mode) || GuardActivity.VILLAGE.equals(mode) || GuardActivity.POST.equals(mode)) {
+                        tile.settings.putString("guard", mode);
+                    }
                 }
             }
             case "ore" -> {
@@ -583,6 +595,21 @@ public final class JobService {
                     tile.orders.remove(i);
                 }
             }
+            case "copy" -> {
+                //1.1.0 (lot 15) : reglages du bloc dans le presse-papiers du joueur
+                CLIPBOARD.put(player.getUUID(), settingsOf(tile));
+                player.displayClientMessage(Component.translatable("job.pioneers.msg.copied", tile.getBlockState().getBlock().getName()), true);
+            }
+            case "paste" -> {
+                CompoundTag c = CLIPBOARD.get(player.getUUID());
+                if (c == null || k == null || !k.id().equals(c.getString("kind"))) {
+                    player.displayClientMessage(Component.translatable("job.pioneers.msg.paste_none"), true);
+                    return;
+                }
+                paste(tile, c);
+                Supply.invalidate();
+                player.displayClientMessage(Component.translatable("job.pioneers.msg.pasted"), true);
+            }
             case "tool_take" -> {
                 ItemStack tool = tile.tool.getStackInSlot(0);
                 if (!tool.isEmpty()) {
@@ -598,6 +625,45 @@ public final class JobService {
         }
         tile.setChanged();
         push(level, player, tile);
+    }
+
+    /** 1.1.0 (lot 15) : presse-papiers des reglages d'un bloc metier, par joueur (non sauve). */
+    static final Map<UUID, CompoundTag> CLIPBOARD = new java.util.HashMap<>();
+
+    /** Reglages d'un bloc metier : metier, produits coches et « garder N », reglages, fond de la Mine (pas les commandes « faire N »). */
+    public static CompoundTag settingsOf(JobTile t) {
+        CompoundTag c = new CompoundTag();
+        c.putString("kind", t.kind() == null ? "" : t.kind().id());
+        CompoundTag p = new CompoundTag();
+        t.products.forEach(p::putIntArray);
+        c.put("products", p);
+        c.put("settings", t.settings.copy());
+        c.putInt("depth", t.depth);
+        return c;
+    }
+
+    public static void paste(JobTile t, CompoundTag c) {
+        t.products.clear();
+        CompoundTag p = c.getCompound("products");
+        for (String key : p.getAllKeys()) {
+            int[] v = p.getIntArray(key);
+            if (v.length == 2) {
+                t.products.put(key, v.clone());
+            }
+        }
+        for (String key : t.settings.getAllKeys().toArray(new String[0])) {
+            t.settings.remove(key);
+        }
+        CompoundTag s = c.getCompound("settings");
+        for (String key : s.getAllKeys()) {
+            net.minecraft.nbt.Tag v = s.get(key);
+            if (v != null) {
+                t.settings.put(key, v.copy());
+            }
+        }
+        if (t.kind() == JobKind.MINE) {
+            t.depth = c.getInt("depth");
+        }
     }
 
     /** Hauteurs d'une parcelle ({@code up} / {@code down} absolus, ou deltas {@code dUp} / {@code dDown}), dans les bornes de son type. */

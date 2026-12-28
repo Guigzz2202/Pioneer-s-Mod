@@ -269,12 +269,27 @@ public final class Villagers {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         ServerLevel level = player.serverLevel();
+        //1.1.0 (lot 15) : Maj + clic droit, objet en main : il est donne a l'habitant d'un village que le joueur gere
+        if (player.isShiftKeyDown() && !event.getItemStack().isEmpty() && v instanceof fr.pioneers.society.habitant.HabitantEntity h
+            && fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h)) {
+            String msg = fr.pioneers.society.habitant.HabitantOrders.give(level, player, h, event.getItemStack());
+            if (msg != null) {
+                player.displayClientMessage(Component.translatable(msg, h.getName()), true);
+            }
+            return;
+        }
         identify(level, v);
         open(level, player, v, null);
     }
 
     static void open(ServerLevel level, ServerPlayer player, Villager v, @Nullable String message) {
         open(level, player, v, message, null);
+    }
+
+    /** 1.1.0 (lot 15) : (r)ouvre la fiche d'un villageois pour ce joueur (apres un ordre, un nom ; depuis le plan du village). */
+    public static void refresh(ServerLevel level, ServerPlayer player, Villager v) {
+        identify(level, v);
+        open(level, player, v, null);
     }
 
     /**
@@ -329,6 +344,9 @@ public final class Villagers {
             CompoundTag ht = fr.pioneers.society.habitant.HabitantView.tag(level, h);
             //1.1.0 (lot 8) : recrutement vers le village du joueur
             ht.putBoolean("recruit", fr.pioneers.society.village.hall.VillageLife.eligible(level, player, h, Dialogue.trust(a)));
+            //1.1.0 (lot 15) : ordres, nom : le joueur gere-t-il son village ? ordre en cours
+            ht.putBoolean("manage", fr.pioneers.society.habitant.HabitantOrders.manages(level, player, h));
+            ht.putString("order", fr.pioneers.society.habitant.HabitantOrders.current(h));
             t.put("habitant", ht);
         }
         RpNet.send(player, RpActions.VILLAGER_VIEW, t);
@@ -350,6 +368,42 @@ public final class Villagers {
               VillageCatalog::dictons), v.getRandom());
         lore.remember(line);
         return line;
+    }
+
+    /**
+     * 1.1.0 (lot 15) : replique d'un habitant de village de joueur : son travail arrete (avec ce qui manque), son besoin le plus bas (sous 50),
+     * son deuil, ou son contentement ; null s'il n'a rien a dire de lui. Cle de langue {@code habitant.pioneers.say.<sujet>.<n>} et arguments.
+     */
+    @Nullable
+    public static Object[] habitantLine(ServerLevel level, fr.pioneers.society.habitant.HabitantEntity h) {
+        var d = h.data();
+        int n = h.getRandom().nextInt(3);
+        if (HabitantLines.mourning(level, h)) {
+            return new Object[]{"habitant.pioneers.say.mourning." + n};
+        }
+        if (!d.jobStatus.isEmpty() && !"nothing".equals(d.jobStatus) && !"enough".equals(d.jobStatus) && !"fetching".equals(d.jobStatus)) {
+            return new Object[]{"habitant.pioneers.say.job." + n, Component.translatable("job.pioneers.status." + d.jobStatus)};
+        }
+        int low = -1;
+        for (int i = 0; i < d.needs.length; i++) {
+            if (d.needs[i] < 50 && (low < 0 || d.needs[i] < d.needs[low])) {
+                low = i;
+            }
+        }
+        if (low >= 0) {
+            return new Object[]{"habitant.pioneers.say." + fr.pioneers.society.habitant.HabitantNeeds.Need.values()[low].id() + "." + n};
+        }
+        return h.mood() >= 8 ? new Object[]{"habitant.pioneers.say.happy." + n} : null;
+    }
+
+    /** 1.1.0 (lot 15) : petites regles des repliques d'un habitant. */
+    static final class HabitantLines {
+        private HabitantLines() {
+        }
+
+        static boolean mourning(ServerLevel level, fr.pioneers.society.habitant.HabitantEntity h) {
+            return fr.pioneers.society.habitant.HabitantSchedule.day(level.getDayTime()) <= h.data().mournUntil;
+        }
     }
 
     private static boolean hasNotebook(ServerPlayer p) {
@@ -403,6 +457,14 @@ public final class Villagers {
                 b.extraSecret = true;
                 line = s.line();
                 args = s.args();
+            }
+        }
+        //1.1.0 (lot 15) : un habitant du village du joueur dit d'abord ce qui le gene (besoin bas, travail arrete) ou qu'il est content
+        if (line == null && v instanceof fr.pioneers.society.habitant.HabitantEntity h && h.data().village != null && v.getRandom().nextInt(3) > 0) {
+            Object[] say = habitantLine(level, h);
+            if (say != null) {
+                line = (String) say[0];
+                args = java.util.Arrays.copyOfRange(say, 1, say.length);
             }
         }
         if (line == null) {

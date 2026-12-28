@@ -46,5 +46,7 @@ public final class JobBlocks {
         JobService.init();
         fr.pioneers.society.village.parcel.ParcelService.init();
         fr.pioneers.society.village.map.VillageMapService.init();
+        //1.1.0 (lot 15) : ordres, nom et fiche a distance d'un habitant
+        fr.pioneers.society.habitant.HabitantOrders.init();
     }
 }
