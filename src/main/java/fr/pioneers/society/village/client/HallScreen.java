@@ -15,8 +15,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * 1.1.0 (lot 2) : ecran de l'HOTEL DE VILLE : onglets Village (nom, fondateur, population, humeur, journal), Habitants (role, etat, humeur),
- * Parcelles (type, taille, etat en rouge avec sa raison), Reglages (interrupteurs et horaires) et Chunks (carte 11 x 11 : clic = ajouter ou
- * retirer un chunk de la nation au village). Tout reglage part au serveur ({@code HALL_EDIT}) qui renvoie la vue a jour. Lot 11 : l'onglet
+ * Parcelles (type, taille, etat en rouge avec sa raison), Reglages (interrupteurs et horaires) et Chunks (carte centree sur le village : clic = prendre ou
+ * rendre un chunk, raison d'un refus au survol). Tout reglage part au serveur ({@code HALL_EDIT}) qui renvoie la vue a jour. Lot 11 : l'onglet
  * Village devient le TABLEAU DE BORD (cases Habitants, Lits, Humeur, Repas ; ce qui bloque ; production du jour ; journal), bouton « Plan
  * du village » en tete, et les Reglages gagnent les Annonces (sortes de messages envoyes aux gestionnaires).
  */
@@ -34,9 +34,17 @@ public class HallScreen extends Screen {
     private int tab, left, top, scroll;
     private long nextMap;
 
+    /** Onglet a ouvrir au prochain ecran (galerie des captures), ou null. */
+    @org.jetbrains.annotations.Nullable
+    public static String openTab;
+
     public HallScreen(CompoundTag t) {
         super(Component.translatable("hall.pioneers.screen"));
         view = t;
+        if (openTab != null) {
+            tab = Math.max(0, java.util.Arrays.asList(TABS).indexOf(openTab));
+            openTab = null;
+        }
     }
 
     public void read(CompoundTag t) {
@@ -107,7 +115,7 @@ public class HallScreen extends Screen {
         switch (TABS[tab]) {
             case "village" -> village(g, x, y, w, mx, my);
             case "habitants" -> habitants(g, x, y, w);
-            case "parcels" -> parcels(g, x, y, w);
+            case "parcels" -> parcels(g, x, y, w, mx, my);
             case "settings" -> settings(g, x, y, w, mx, my);
             case "warehouse" -> warehouse(g, x, y, w, mx, my);
             default -> chunks(g, x, y, mx, my);
@@ -241,7 +249,7 @@ public class HallScreen extends Screen {
         }
     }
 
-    private void parcels(GuiGraphics g, int x, int y, int w) {
+    private void parcels(GuiGraphics g, int x, int y, int w, int mx, int my) {
         ListTag ps = view.getList("parcels", Tag.TAG_COMPOUND);
         if (ps.isEmpty()) {
             GuiDraw.text(g, font, Component.translatable("hall.pioneers.no_parcels"), x, y, 0.8F, DIM, w);
@@ -252,6 +260,9 @@ public class HallScreen extends Screen {
         for (int i = 0; i < rows && i + scroll < ps.size(); i++) {
             CompoundTag p = ps.getCompound(i + scroll);
             int yy = y + i * 10;
+            if (parcelAt(mx, my) == i + scroll) {
+                g.fill(x - 2, yy - 2, x + w + 2, yy + 8, 0xFF252F36);
+            }
             Component type = p.contains("job") ? Component.translatable("block.pioneers." + p.getString("job"))
                                                : Component.translatable("parcel.pioneers.type." + p.getString("type"));
             GuiDraw.text(g, font, type, x, yy, 0.75F, TEXT, w * 0.4F);
@@ -369,25 +380,60 @@ public class HallScreen extends Screen {
         return false;
     }
 
-    private static final int CELL = 13;
+    private static final int CELL = 11;
 
+    /** 1.1.0 (lot 18) : couleurs de la carte des chunks : bloque, a prendre, village, autre village, Hotel de ville, trop loin, village occupe. */
+    private static final int[] CHUNK_COLORS = {0xFF5A3434, 0xFF3F78B0, 0xFF4E9A5E, 0xFF8A6238, 0xFFF0D060, 0xFF20262C, 0xFF3A7A4A};
+    private static final String[] CHUNK_KEYS = {"blocked", "free", "village", "other", "hall", "far", "used"};
+
+    /** Carte a gauche, a droite : combien, ce que fait un clic sur le chunk survole (ou pourquoi il est refuse), et la legende. */
     private void chunks(GuiGraphics g, int x, int y, int mx, int my) {
         byte[] grid = view.getByteArray("grid");
-        int n = (int) Math.round(Math.sqrt(grid.length));
-        int gx = x + (W - 20 - n * CELL) / 2;
+        int n = (int) Math.round(Math.sqrt(grid.length)), over = -1;
         for (int i = 0; i < grid.length; i++) {
-            int cx = gx + (i % n) * CELL, cy = y + (i / n) * CELL;
-            int c = switch (grid[i]) {
-                case 1 -> 0xFF3A5A7A;
-                case 2 -> 0xFF4E9A5E;
-                case 3 -> 0xFF7A5A3A;
-                case 4 -> 0xFF8FE0A0;
-                default -> 0xFF20262C;
-            };
-            g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, inside(mx, my, cx, cy, CELL - 1, CELL - 1) && manage() ? c | 0x00303030 : c);
+            int cx = x + (i % n) * CELL, cy = y + (i / n) * CELL;
+            int s = Math.max(0, Math.min(CHUNK_COLORS.length - 1, grid[i]));
+            boolean h = inside(mx, my, cx, cy, CELL, CELL);
+            g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, CHUNK_COLORS[s]);
+            if (s == 1) {
+                GuiDraw.center(g, font, Component.literal("+"), cx + (CELL - 1) / 2F, cy + 1.5F, 0.8F, 0xFFCFE6FF, CELL);
+            }
+            if (h) {
+                over = i;
+                g.renderOutline(cx - 1, cy - 1, CELL + 1, CELL + 1, 0xFFFFFFFF);
+            }
         }
-        int ly = y + n * CELL + 4;
-        GuiDraw.text(g, font, Component.translatable("hall.pioneers.chunks_legend"), x, ly, 0.7F, DIM, W - 20);
+        int px = view.getInt("px") - view.getInt("cx") + n / 2, pz = view.getInt("pz") - view.getInt("cz") + n / 2;
+        if (px >= 0 && pz >= 0 && px < n && pz < n) {
+            g.fill(x + px * CELL + 3, y + pz * CELL + 3, x + px * CELL + 7, y + pz * CELL + 7, 0xFFFFFFFF);
+        }
+        int rx = x + n * CELL + 8, rw = left + W - 10 - rx;
+        GuiDraw.text(g, font, Component.translatable("hall.pioneers.chunks_count", view.getInt("chunks"), view.getInt("maxChunks")), rx, y, 0.8F, ACCENT, rw);
+        int ry = y + 12;
+        if (over >= 0) {
+            int s = Math.max(0, Math.min(CHUNK_KEYS.length - 1, grid[over]));
+            GuiDraw.text(g, font, Component.translatable("hall.pioneers.chunk_at", (view.getInt("cx") + over % n - n / 2) * 16 + 8,
+                  (view.getInt("cz") + over / n - n / 2) * 16 + 8), rx, ry, 0.62F, DIM, rw);
+            String why = view.getCompound("why").getString(String.valueOf(over));
+            Component c = why.isEmpty() ? Component.translatable("hall.pioneers.chunk." + CHUNK_KEYS[s]) : Component.translatable("parcel.pioneers.fault." + why);
+            GuiDraw.wrapped(g, font, c, rx, ry + 9, 0.68F, s == 1 ? 0xFF9CC8F0 : s == 0 || s == 3 ? BAD : TEXT, rw, 7, 8);
+        } else {
+            GuiDraw.wrapped(g, font, Component.translatable("hall.pioneers.chunks_help"), rx, ry, 0.64F, DIM, rw, 9, 8);
+        }
+        int ly = y + n * CELL - 7 * 9;
+        for (int i = 0; i < CHUNK_KEYS.length; i++) {
+            int[] order = {4, 6, 2, 1, 5, 0, 3};
+            int k = order[i];
+            g.fill(rx, ly + i * 9, rx + 6, ly + i * 9 + 6, CHUNK_COLORS[k]);
+            GuiDraw.text(g, font, Component.translatable("hall.pioneers.legend." + CHUNK_KEYS[k]), rx + 9, ly + i * 9, 0.6F, DIM, rw - 9);
+        }
+    }
+
+    /** Rang de la parcelle sous le pointeur dans l'onglet Parcelles, ou -1. */
+    private int parcelAt(double mx, double my) {
+        int row = (int) Math.floor((my - (top + 44)) / 10);
+        int i = row + scroll;
+        return mx >= left + 10 && mx < left + W - 10 && row >= 0 && row < 15 && i < view.getList("parcels", Tag.TAG_COMPOUND).size() ? i : -1;
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -414,6 +460,14 @@ public class HallScreen extends Screen {
                 scroll = 0;
                 return true;
             }
+        }
+        //1.1.0 (lot 18) : clic sur une parcelle de la liste = son ecran
+        if ("parcels".equals(TABS[tab]) && parcelAt(mx, my) >= 0) {
+            CompoundTag t = new CompoundTag();
+            t.putInt("id", view.getList("parcels", Tag.TAG_COMPOUND).getCompound(parcelAt(mx, my)).getInt("id"));
+            VillageScreen.returnTo(this);
+            RpNet.toServer(RpActions.PARCEL_OPEN, t);
+            return true;
         }
         if (!manage()) {
             return super.mouseClicked(mx, my, b);
@@ -468,13 +522,12 @@ public class HallScreen extends Screen {
         } else if ("chunks".equals(TABS[tab])) {
             byte[] grid = view.getByteArray("grid");
             int n = (int) Math.round(Math.sqrt(grid.length));
-            int gx = x + (W - 20 - n * CELL) / 2;
-            int i = (int) Math.floor((mx - gx) / CELL), j = (int) Math.floor((my - y) / CELL);
+            int i = (int) Math.floor((mx - x) / CELL), j = (int) Math.floor((my - y) / CELL);
             if (i >= 0 && j >= 0 && i < n && j < n) {
                 CompoundTag t = new CompoundTag();
                 t.putString("op", "chunk");
-                t.putInt("dx", i - n / 2);
-                t.putInt("dz", j - n / 2);
+                t.putInt("cx", view.getInt("cx") + i - n / 2);
+                t.putInt("cz", view.getInt("cz") + j - n / 2);
                 send(t);
                 return true;
             }

@@ -39,7 +39,8 @@ public final class VillageRules {
         }
         LongOpenHashSet rest = new LongOpenHashSet(chunks);
         rest.remove(chunk);
-        return connected(rest, hallChunk);
+        //1.1.0 (lot 18) : sans Hotel de ville pose (village suspendu), le reste doit seulement rester d'un seul tenant
+        return connected(rest, rest.contains(hallChunk) ? hallChunk : rest.iterator().nextLong());
     }
 
     /** Tous les chunks sont-ils relies (voisinage a quatre) au chunk de depart ? */

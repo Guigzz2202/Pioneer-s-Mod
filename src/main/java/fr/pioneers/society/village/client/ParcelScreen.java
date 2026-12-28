@@ -437,6 +437,17 @@ public class ParcelScreen extends VillageScreen {
                 }
                 wrapped(g, Component.translatable("parcel.pioneers.ui.building_hint"), x, y, 0.6F, D_DIM, w, 6);
             }
+            case HALL -> {
+                y = section(g, x, y, w, Component.translatable("block.pioneers.town_hall"));
+                primary(g, mx, my, x, y, 130, 14, Component.translatable("parcel.pioneers.ui.open_hall"), true, () -> {
+                    CompoundTag t = new CompoundTag();
+                    t.putString("op", "open");
+                    t.putUUID("founder", view.getUUID("village"));
+                    RpNet.toServer(RpActions.HALL_EDIT, t);
+                });
+                y += 20;
+                wrapped(g, Component.translatable("parcel.pioneers.ui.hall_hint"), x, y, 0.6F, D_DIM, w, 8);
+            }
             case GROVE -> grove(g, s, x, y, w, bottom, mx, my);
             case FISHERY -> {
                 y = section(g, x, y, w, Component.translatable("parcel.pioneers.ui.fishery"));

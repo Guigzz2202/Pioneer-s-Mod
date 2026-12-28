@@ -1,10 +1,15 @@
 package fr.pioneers.society.village.hall;
 
+import fr.pioneers.society.village.parcel.Parcel;
+import fr.pioneers.society.village.parcel.ParcelData;
+import fr.pioneers.society.village.parcel.ParcelLogic;
+import fr.pioneers.society.village.parcel.ParcelRules;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -58,11 +63,17 @@ public class TownHallBlock extends HorizontalDirectionalBlock implements EntityB
     public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel sl && placer instanceof ServerPlayer p) {
-            if (!HallService.place(sl, pos, p)) {
+            //1.1.0 (lot 18) : sa parcelle a lui ; refus dans celle d'un bloc metier
+            Parcel in = ParcelData.get(sl).at(pos);
+            if (in != null && !in.blocks.isEmpty()) {
+                p.displayClientMessage(Component.translatable("parcel.pioneers.msg.has_block", ParcelLogic.name(in.blocks.values().iterator().next())), false);
+                level.destroyBlock(pos, true);
+            } else if (!HallService.place(sl, pos, p)) {
                 level.destroyBlock(pos, true);
             } else if (level.getBlockEntity(pos) instanceof Tile t) {
                 t.founder = p.getUUID();
                 t.setChanged();
+                ParcelLogic.placed(sl, pos, ParcelRules.HALL, p);
             }
         }
     }
@@ -71,6 +82,7 @@ public class TownHallBlock extends HorizontalDirectionalBlock implements EntityB
     public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof Tile t && t.founder != null) {
             HallService.removed(sl, pos, t.founder);
+            ParcelData.unregister(sl, pos);
         }
         super.onRemove(state, level, pos, next, moved);
     }

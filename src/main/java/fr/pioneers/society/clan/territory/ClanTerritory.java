@@ -257,12 +257,17 @@ public final class ClanTerritory {
         }
         BlockPos center = new BlockPos((TerritoryRules.cx(chunk) << 4) + 8, 64, (TerritoryRules.cz(chunk) << 4) + 8);
         for (VillageData.Village v : VillageData.get(level).within(center, blocks + 12)) {
-            if (distance(chunk, v.center) < blocks) {
+            if (distance(chunk, v.center) < blocks && !ownBell(level, v.center)) {
                 return true;
             }
         }
         return level.getPoiManager().getInSquare(t -> t.is(PoiTypes.MEETING), center, blocks + 12, PoiManager.Occupancy.ANY)
-              .anyMatch(r -> distance(chunk, r.getPos()) < blocks);
+              .anyMatch(r -> distance(chunk, r.getPos()) < blocks && !ownBell(level, r.getPos()));
+    }
+
+    /** 1.1.0 (lot 18) : la cloche d'un village DE JOUEUR ne protege rien (elle empechait le village d'agrandir son propre territoire). */
+    private static boolean ownBell(ServerLevel level, BlockPos bell) {
+        return fr.pioneers.society.village.hall.PlayerVillages.get(level.getServer()).at(level, bell) != null;
     }
 
     /** Une ruine intacte (ou en chantier de restauration) touche-t-elle le chunk ? Une ruine restauree ou entamee se reclame. */

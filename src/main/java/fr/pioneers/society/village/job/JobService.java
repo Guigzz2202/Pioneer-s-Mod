@@ -104,6 +104,13 @@ public final class JobService {
         CompoundTag v = new CompoundTag();
         JobKind k = t.kind();
         t.records.roll(level);
+        //1.1.0 (lot 18) : l'ecran dit l'etat de MAINTENANT : un coffre pose ou une parcelle tracee depuis le dernier essai de l'ouvrier
+        t.rereadStorage();
+        if ("no_storage".equals(t.status) && t.hasStorage(level) || "invalid_parcel".equals(t.status) && t.building(level) != null
+            && ParcelLogic.fault(level, t.building(level)) == null) {
+            t.status = "";
+            t.setChanged();
+        }
         v.put("pos", NbtUtils.writeBlockPos(t.getBlockPos()));
         v.putString("kind", k == null ? "" : k.id());
         int lvl = t.level();
@@ -132,6 +139,10 @@ public final class JobService {
             }
             if (!c.icon().isEmpty()) {
                 x.putString("icon", BuiltInRegistries.ITEM.getKey(c.icon().getItem()).toString());
+            }
+            String fix = JobStatus.fix(level, t, c);
+            if (fix != null) {
+                x.putString("fix", fix);
             }
             cs.add(x);
         }
@@ -621,6 +632,21 @@ public final class JobService {
                     SiteService.op(player, level, tile, t.getString("op"));
                 }
             }
+            case "trace" -> {
+                //1.1.0 (lot 18) : bouton « Tracer la parcelle » (bloc pose hors de toute parcelle)
+                if (k != null && ParcelData.get(level).at(pos) == null) {
+                    ParcelLogic.placed(level, pos, k.id(), player);
+                }
+            }
+            case "grow" -> {
+                //1.1.0 (lot 18) : bouton « Agrandir jusqu'au coffre »
+                BlockPos stray = tile.strayStorage(level);
+                Parcel b = tile.building(level);
+                PlayerVillages.Village own = b == null ? null : ParcelData.village(level, b);
+                if (stray != null && own != null) {
+                    fr.pioneers.society.village.parcel.ParcelService.growTo(player, level, own, b, stray);
+                }
+            }
             case "tool_take" -> {
                 ItemStack tool = tile.tool.getStackInSlot(0);
                 if (!tool.isEmpty()) {
@@ -690,6 +716,8 @@ public final class JobService {
         down = Math.max(0, Math.min(type.maxDown, down));
         if (up + down + 1 <= ParcelRules.MAX_HEIGHT) {
             p.heights(up, down);
+            p.sized = true;
+            p.auto = false;
             ParcelData.get(level).reindex(p);
             ParcelData.get(level).setDirty();
         }

@@ -2,6 +2,7 @@ package fr.pioneers.society.village.parcel;
 
 import fr.pioneers.Pioneers;
 import fr.pioneers.society.village.hall.PlayerVillages;
+import fr.pioneers.society.village.job.JobTile;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,7 +18,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.ChunkPos;
@@ -100,6 +103,19 @@ public final class ParcelData extends SavedData {
         return out;
     }
 
+    /** 1.1.0 (lot 18) : parcelle ou ce bloc est inscrit, ou null. */
+    @Nullable
+    public Parcel owner(BlockPos pos) {
+        IntArrayList ids = index.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+        for (int i = 0; ids != null && i < ids.size(); i++) {
+            Parcel p = parcels.get(ids.getInt(i));
+            if (p != null && p.blocks.containsKey(pos)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
     public List<Parcel> of(UUID village) {
         List<Parcel> out = new ArrayList<>();
         for (Parcel p : parcels.values()) {
@@ -171,7 +187,7 @@ public final class ParcelData extends SavedData {
     public static void register(ServerLevel level, BlockPos pos, String id) {
         ParcelData d = get(level);
         Parcel p = d.at(pos);
-        if (p != null) {
+        if (p != null && !id.equals(p.blocks.get(pos))) {
             p.blocks.put(pos.immutable(), id);
             ParcelLogic.typeChanged(level, d, p);
             d.setDirty();
@@ -180,8 +196,16 @@ public final class ParcelData extends SavedData {
 
     public static void unregister(ServerLevel level, BlockPos pos) {
         ParcelData d = get(level);
-        Parcel p = d.at(pos);
+        Parcel p = d.owner(pos);
         if (p != null && p.blocks.remove(pos) != null) {
+            if (p.auto && p.blocks.isEmpty() && p.name.isEmpty()) {
+                //1.1.0 (lot 18) : tracee avec le bloc, elle part avec lui (des lits dedans : elle reste une Maison)
+                p.beds = countBeds(level, p);
+                if (p.beds == 0) {
+                    d.remove(p);
+                    return;
+                }
+            }
             ParcelLogic.typeChanged(level, d, p);
             d.setDirty();
         }
@@ -192,12 +216,35 @@ public final class ParcelData extends SavedData {
         if (event.getLevel() instanceof ServerLevel sl && event.getPlacedBlock().getBlock() instanceof BedBlock) {
             bedChanged(sl, event.getPos());
         }
+        if (event.getLevel() instanceof ServerLevel sl && event.getPlacedBlock().is(JobTile.CONTAINER)) {
+            JobTile t = storageChanged(sl, event.getPos());
+            //1.1.0 (lot 18) : le coffre pose dit a quel stockage il sert
+            if (t != null && event.getEntity() instanceof ServerPlayer p) {
+                p.displayClientMessage(Component.translatable("parcel.pioneers.msg.storage", t.getBlockState().getBlock().getName()), true);
+            }
+        }
+    }
+
+    /** Un conteneur pose ou casse : le bloc metier de sa parcelle (ou du batiment de sa parcelle de travail) relit son stockage. */
+    @Nullable
+    private static JobTile storageChanged(ServerLevel level, BlockPos pos) {
+        ParcelData d = get(level);
+        Parcel p = d.at(pos);
+        Parcel b = p == null || p.jobBlock() != null ? p : d.get(p.attached);
+        if (b != null && b.jobBlock() != null && level.isLoaded(b.jobBlock()) && level.getBlockEntity(b.jobBlock()) instanceof JobTile t) {
+            t.rereadStorage();
+            return t;
+        }
+        return null;
     }
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof ServerLevel sl && event.getState().getBlock() instanceof BedBlock) {
             bedChanged(sl, event.getPos());
+        }
+        if (event.getLevel() instanceof ServerLevel sl && event.getState().is(JobTile.CONTAINER)) {
+            storageChanged(sl, event.getPos());
         }
     }
 

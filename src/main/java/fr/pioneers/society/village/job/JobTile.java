@@ -26,8 +26,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
@@ -75,6 +77,7 @@ public class JobTile extends BlockEntity {
     //memoire de travail (non sauvee) : stockage relu, curseurs de parcours, cibles injoignables
     private final List<BlockPos> storage = new ArrayList<>();
     private long storageAt = Long.MIN_VALUE;
+    private boolean storageUnloaded;
     public int cursor, cursor2;
     /** 1.1.0 (lot 5) : commandes du village (Entrepot) : objet, nombre, joueur a qui l'envoyer, deja demandee au reseau. */
     public final List<Order> orders = new ArrayList<>();
@@ -169,7 +172,12 @@ public class JobTile extends BlockEntity {
 
     @Nullable
     public Parcel building(ServerLevel level) {
-        Parcel p = ParcelData.get(level).at(worldPosition);
+        ParcelData d = ParcelData.get(level);
+        Parcel p = d.at(worldPosition);
+        //1.1.0 (lot 18) : bloc pose avant le trace de sa parcelle (monde d'avant, plan bati) : il s'y inscrit
+        if (p != null && p.blocks.isEmpty() && kind() != null) {
+            ParcelData.register(level, worldPosition, kind().id());
+        }
         return p != null && worldPosition.equals(p.jobBlock()) ? p : null;
     }
 
@@ -212,24 +220,76 @@ public class JobTile extends BlockEntity {
 
     // ------------------------------------------------------------------ stockage
 
+    /** 1.1.0 (lot 18) : un conteneur a change dans la parcelle : le stockage est relu tout de suite (sinon toutes les 5 s). */
+    public void rereadStorage() {
+        storageAt = Long.MIN_VALUE;
+    }
+
+    /** Conteneurs charges de cette parcelle ; un coffre double n'y compte qu'une fois (chaque moitie donne tout son contenu). */
+    private void containers(ServerLevel level, Parcel b) {
+        for (int cx = b.x0 >> 4; cx <= b.x1 >> 4; cx++) {
+            for (int cz = b.z0 >> 4; cz <= b.z1 >> 4; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    storageUnloaded = true;
+                    continue;
+                }
+                LevelChunk ch = level.getChunk(cx, cz);
+                for (BlockPos p : ch.getBlockEntities().keySet()) {
+                    if (!b.contains(p)) {
+                        continue;
+                    }
+                    BlockState s = level.getBlockState(p);
+                    if (s.is(CONTAINER) && !storage.contains(p) && !(s.getBlock() instanceof ChestBlock && s.getValue(ChestBlock.TYPE) != ChestType.SINGLE
+                          && storage.contains(p.relative(ChestBlock.getConnectedDirection(s))))) {
+                        storage.add(p.immutable());
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * 1.1.0 (lot 18) : le conteneur le plus proche pose juste HORS des parcelles de ce metier (8 blocs autour, et au-dessus ou en dessous) :
+     * la cause habituelle de « Stockage : aucun ». Null : il n'y en a pas.
+     */
+    @Nullable
+    public BlockPos strayStorage(ServerLevel level) {
+        Parcel b = building(level);
+        if (b == null) {
+            return null;
+        }
+        ParcelData d = ParcelData.get(level);
+        BlockPos best = null;
+        for (int cx = b.x0 - 8 >> 4; cx <= b.x1 + 8 >> 4; cx++) {
+            for (int cz = b.z0 - 8 >> 4; cz <= b.z1 + 8 >> 4; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                for (BlockPos p : level.getChunk(cx, cz).getBlockEntities().keySet()) {
+                    if (p.getX() >= b.x0 - 8 && p.getX() <= b.x1 + 8 && p.getZ() >= b.z0 - 8 && p.getZ() <= b.z1 + 8 && p.getY() >= b.y0 - 16
+                        && p.getY() <= b.y1 + 16 && level.getBlockState(p).is(CONTAINER) && d.at(p) == null
+                        && (best == null || p.distSqr(worldPosition) < best.distSqr(worldPosition))) {
+                        best = p.immutable();
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
     List<IItemHandler> handlers(ServerLevel level) {
         long now = level.getGameTime();
         if (now >= storageAt + 100 || now < storageAt) {
             storageAt = now;
             storage.clear();
+            storageUnloaded = false;
             Parcel b = building(level);
             if (b != null) {
-                for (int cx = b.x0 >> 4; cx <= b.x1 >> 4; cx++) {
-                    for (int cz = b.z0 >> 4; cz <= b.z1 >> 4; cz++) {
-                        if (!level.hasChunk(cx, cz)) {
-                            continue;
-                        }
-                        LevelChunk ch = level.getChunk(cx, cz);
-                        for (BlockPos p : ch.getBlockEntities().keySet()) {
-                            if (b.contains(p) && level.getBlockState(p).is(CONTAINER)) {
-                                storage.add(p.immutable());
-                            }
-                        }
+                containers(level, b);
+                //1.1.0 (lot 18) : un coffre pose dans une parcelle de travail rattachee (au bord du Champ...) sert aussi
+                for (Parcel w : works(level, b)) {
+                    if (w != b) {
+                        containers(level, w);
                     }
                 }
                 storage.sort((a, c) -> Double.compare(a.distSqr(worldPosition), c.distSqr(worldPosition)));
@@ -248,6 +308,11 @@ public class JobTile extends BlockEntity {
     /** 1.1.0 (lot 12) : cases du stockage, en lecture (ecrans des parcelles). */
     public List<IItemHandler> handlersView(ServerLevel level) {
         return handlers(level);
+    }
+
+    /** Une partie des parcelles n'est pas chargee : l'absence de coffre n'est pas certaine. */
+    public boolean storageUnloaded() {
+        return storageUnloaded;
     }
 
     public boolean hasStorage(ServerLevel level) {

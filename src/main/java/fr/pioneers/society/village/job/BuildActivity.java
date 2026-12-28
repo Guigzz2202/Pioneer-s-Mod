@@ -417,14 +417,13 @@ public final class BuildActivity implements Activity {
         if (x0 == Integer.MAX_VALUE) {
             return null;
         }
-        int base = y0 + 1;
-        Parcel q = new Parcel(-1, v.founder, x0, base - ParcelType.HOUSE.down, z0, x1, base + ParcelType.HOUSE.up, z1, base);
-        String fault = ParcelLogic.createFault(level, v, q);
+        //1.1.0 (lot 18) : une Maison batie au bord agrandit le village (droits de son fondateur)
+        ParcelLogic.Drawn drawn = ParcelLogic.draw(level, v, new BlockPos(x0, y0, z0), new BlockPos(x1, y0, z1), v.founder);
+        String fault = drawn.fault();
         if (fault != null) {
             return Component.translatable("parcel.pioneers.fault." + fault);
         }
-        Parcel p = ParcelData.get(level).add(v.founder, q.x0, q.y0, q.z0, q.x1, q.y1, q.z1, base);
-        p.beds = ParcelData.countBeds(level, p);
+        Parcel p = drawn.parcel();
         tile.records.add(level, "site_parcel", Component.translatable("parcel.pioneers.type." + p.type().id()));
         return null;
     }

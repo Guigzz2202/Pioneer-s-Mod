@@ -644,7 +644,8 @@ public final class HabitantGoals {
             if (b == null || fr.pioneers.society.village.parcel.ParcelLogic.fault(sl, b) != null) {
                 status = "invalid_parcel";
             } else if (!tile.hasStorage(sl)) {
-                status = "no_storage";
+                //1.1.0 (lot 18) : une parcelle a moitie chargee ne dit pas « aucun coffre »
+                status = tile.storageUnloaded() ? "nothing" : "no_storage";
             } else {
                 ctx = new fr.pioneers.society.village.job.Activity.Ctx(sl, h, tile, tile.kind(), b, tile.works(sl, b));
                 //1.1.0 (lot 13) : ce qu'il porte va d'abord au stockage de son bloc ; bloque, il va chercher ce qui manque (Entrepot, sinon

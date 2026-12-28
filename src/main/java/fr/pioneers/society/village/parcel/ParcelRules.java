@@ -16,6 +16,9 @@ public final class ParcelRules {
     /** 1.1.0 (lot 12) : le bloc Enclos fait de sa parcelle un Enclos (parcelle de travail a elle seule, sans batiment). */
     public static final String PEN_JOB = "animal_pen";
 
+    /** 1.1.0 (lot 18) : l'Hotel de ville : sa parcelle est a lui seul. */
+    public static final String HALL = "town_hall";
+
     private ParcelRules() {
     }
 
@@ -30,6 +33,9 @@ public final class ParcelRules {
         String b = blocks.iterator().next();
         if (PEN_JOB.equals(b)) {
             return ParcelType.PEN;
+        }
+        if (HALL.equals(b)) {
+            return ParcelType.HALL;
         }
         return b.startsWith("zone:") ? ParcelType.zone(b.substring(5)) : ParcelType.BUILDING;
     }
@@ -48,8 +54,12 @@ public final class ParcelRules {
 
     /** Deux parcelles peuvent-elles se chevaucher ? Seulement un Puits entierement dans une Mine. */
     public static boolean nestOk(Parcel inner, Parcel outer) {
-        return MINE.equals(outer.jobId()) && inner.type() == ParcelType.SHAFT && outer.contains(new net.minecraft.core.BlockPos(inner.x0, inner.y1, inner.z0))
-               && outer.contains(new net.minecraft.core.BlockPos(inner.x1, inner.y1, inner.z1));
+        return inner.type() == ParcelType.SHAFT && inMine(inner, outer);
+    }
+
+    /** 1.1.0 (lot 18) : cette parcelle est-elle dessinee tout entiere dans celle d'une Mine (la hauteur de la Mine n'y change rien) ? */
+    public static boolean inMine(Parcel inner, Parcel outer) {
+        return MINE.equals(outer.jobId()) && inner.x0 >= outer.x0 && inner.x1 <= outer.x1 && inner.z0 >= outer.z0 && inner.z1 <= outer.z1;
     }
 
     /** Raison d'invalidite d'une parcelle (null si elle est valide), hors chevauchement et chunks (regles du monde). */

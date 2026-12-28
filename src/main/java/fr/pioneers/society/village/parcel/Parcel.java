@@ -31,6 +31,10 @@ public final class Parcel {
     public String name = "";
     /** 1.1.0 (lot 10) : rattachement choisi a la main dans l'ecran de la parcelle (le rattachement automatique le respecte). */
     public boolean pinned;
+    /** 1.1.0 (lot 18) : tracee d'elle-meme a la pose du bloc et jamais retouchee : elle part avec lui. */
+    public boolean auto;
+    /** 1.1.0 (lot 18) : hauteurs reglees a la main : un changement de type les garde (bornees), au lieu de remettre celles du type. */
+    public boolean sized;
     /** 1.1.0 (lot 10) : reglages propres au type (Champ : culture, motif ; Enclos : espece...), lus par l'activite. */
     public final CompoundTag settings = new CompoundTag();
 
@@ -103,6 +107,11 @@ public final class Parcel {
         return null;
     }
 
+    /** 1.1.0 (lot 18) : boite [x0, y0, z0, x1, y1, z1] pour le client. */
+    public int[] corners() {
+        return new int[]{x0, y0, z0, x1, y1, z1};
+    }
+
     public boolean overlaps(Parcel o) {
         return x0 <= o.x1 && x1 >= o.x0 && y0 <= o.y1 && y1 >= o.y0 && z0 <= o.z1 && z1 >= o.z0;
     }
@@ -131,6 +140,12 @@ public final class Parcel {
         if (pinned) {
             t.putBoolean("pinned", true);
         }
+        if (sized) {
+            t.putBoolean("sized", true);
+        }
+        if (auto) {
+            t.putBoolean("auto", true);
+        }
         if (!settings.isEmpty()) {
             t.put("settings", settings.copy());
         }
@@ -155,6 +170,8 @@ public final class Parcel {
         p.attached = pen ? -1 : t.contains("attached") ? t.getInt("attached") : -1;
         p.name = t.getString("name");
         p.pinned = t.getBoolean("pinned");
+        p.sized = t.getBoolean("sized");
+        p.auto = t.getBoolean("auto");
         p.settings.merge(t.getCompound("settings"));
         return p;
     }

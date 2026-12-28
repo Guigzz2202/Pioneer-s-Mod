@@ -458,6 +458,29 @@ final class VillageGallery {
                 }
             }
             //1.1.0 (lot 11) : l'ecran de l'hotel de ville (tableau de bord)
+            case "chunks" -> {
+                //1.1.0 (lot 18) : la carte des chunks
+                fr.pioneers.society.village.client.HallScreen.openTab = "chunks";
+                fr.pioneers.society.village.hall.HallService.open(level, p, p.getUUID());
+            }
+            case "stray" -> {
+                //1.1.0 (lot 18) : le coffre de la Ferme est juste hors de sa parcelle
+                if (farm != null) {
+                    level.removeBlock(farm.offset(5, 0, 5), false);
+                    level.setBlock(farm.offset(-3, 0, 2), Blocks.CHEST.defaultBlockState(), 3);
+                    JobService.open(p, level, farm);
+                }
+            }
+            case "cord" -> {
+                //1.1.0 (lot 18) : le Cordeau en main, un trace en cours au bord du village (vue du monde)
+                ItemStack cord = new ItemStack(fr.pioneers.society.village.hall.HallBlocks.SURVEYOR_CORD.get());
+                BlockPos a = p.blockPosition().offset(-5, -1, -14);
+                cord.getOrCreateTag().put("corner", net.minecraft.nbt.NbtUtils.writeBlockPos(a));
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cord);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.teleportTo(level, a.getX() - 4.5, a.getY() + 9, a.getZ() - 7.5, -52F, 24F);
+            }
             case "hall" -> fr.pioneers.society.village.hall.HallService.open(level, p, p.getUUID());
             //1.1.0 (lot 17) : un village sauvage : la fiche de son Representant, sa vue (onglet Recrutement)
             case "rep" -> fr.pioneers.society.village.Villagers.refresh(level, p, wild(p));

@@ -40,10 +40,7 @@ public class ZoneBlock extends Block {
     public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel sl) {
-            ParcelData.register(sl, pos, "zone:" + zone);
-            if (placer instanceof ServerPlayer p && ParcelData.get(sl).at(pos) == null) {
-                p.displayClientMessage(Component.translatable("job.pioneers.msg.no_parcel"), true);
-            }
+            JobBlock.place(sl, pos, "zone:" + zone, placer, stack);
         }
     }
 
@@ -55,7 +52,8 @@ public class ZoneBlock extends Block {
         if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) {
             fr.pioneers.society.village.parcel.Parcel p = ParcelData.get(sl).at(pos);
             if (p == null) {
-                sp.displayClientMessage(Component.translatable("job.pioneers.msg.no_parcel"), true);
+                //1.1.0 (lot 18) : un piquet sans parcelle (monde d'avant) la trace au clic
+                fr.pioneers.society.village.parcel.ParcelLogic.placed(sl, pos, "zone:" + zone, sp);
             } else {
                 fr.pioneers.society.village.parcel.ParcelService.open(sp, sl, p);
             }

@@ -177,13 +177,23 @@ public final class ScreenGallery {
                     return;
                 } else {
                     server.execute(() -> open(server, mc, id));
+                    if ("village:cord".equals(id)) {
+                        phase = 3;
+                        wait = 160;
+                        return;
+                    }
                 }
                 phase = 3;
                 wait = 25;
             }
             case 3 -> {
                 fr.pioneers.logistics.robotics.client.RoboticsScreen.noTooltips = true;
-                if (plan(id)) {
+                if ("village:cord".equals(id) && mc.screen != null) {
+                    mc.setScreen(null);
+                    wait = 20;
+                    return;
+                }
+                if (plan(id) || "village:cord".equals(id)) {
                     String name = id.replace(':', '_');
                     Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(),
                           mc.getWindow().getGuiScale());

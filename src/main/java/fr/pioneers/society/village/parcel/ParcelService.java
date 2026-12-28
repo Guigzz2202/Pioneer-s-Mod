@@ -89,6 +89,7 @@ public final class ParcelService {
         ParcelType type = q.type();
         v.putIntArray("box", new int[]{q.x0, q.y0, q.z0, q.x1, q.y1, q.z1, q.base});
         v.put("settings", q.settings.copy());
+        v.putUUID("village", q.village);
         v.putBoolean("pinned", q.pinned);
         ParcelData d = ParcelData.get(level);
         Parcel b = d.get(q.attached);
@@ -232,6 +233,7 @@ public final class ParcelService {
                                                                 new ItemStack(FarmActivity.produceOf(level, FarmActivity.seedOf(q, 0))).getHoverName());
             case HOUSE -> Component.translatable("parcel.pioneers.state.house", q.beds);
             case UNTYPED -> Component.translatable("parcel.pioneers.state.untyped");
+            case HALL -> Component.translatable("parcel.pioneers.state.hall");
             case BUILDING -> {
                 JobKind k = JobKind.byId(q.jobId());
                 yield Component.translatable("parcel.pioneers.state.building", k == null ? Component.literal("?")
@@ -477,6 +479,22 @@ public final class ParcelService {
             q.attached = b.id;
             q.pinned = true;
         }
+    }
+
+    /** 1.1.0 (lot 18) : agrandit la parcelle jusqu'a ce bloc (sol et hauteur) et dit le resultat. */
+    public static boolean growTo(ServerPlayer player, ServerLevel level, PlayerVillages.Village v, Parcel q, BlockPos to) {
+        ParcelLogic.Drawn r = ParcelLogic.reshape(level, v, q, Math.min(q.x0, to.getX()), Math.min(q.z0, to.getZ()), Math.max(q.x1, to.getX()),
+              Math.max(q.z1, to.getZ()), q.base, player.getUUID(), java.util.List.of());
+        if (r.parcel() != null) {
+            if (to.getY() < q.y0 || to.getY() > q.y1) {
+                q.y0 = Math.min(q.y0, to.getY());
+                q.y1 = Math.max(q.y1, to.getY());
+                q.sized = true;
+            }
+            ParcelLogic.settle(level, ParcelData.get(level), q);
+        }
+        SurveyorCordItem.report(level, player, v, r);
+        return r.parcel() != null;
     }
 
     /** Contour de la parcelle montre 30 s au joueur (meme sans Cordeau en main). */

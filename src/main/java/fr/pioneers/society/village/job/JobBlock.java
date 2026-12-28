@@ -3,6 +3,7 @@ package fr.pioneers.society.village.job;
 import fr.pioneers.society.village.hall.PlayerVillages;
 import fr.pioneers.society.village.hall.VillageAccess;
 import fr.pioneers.society.village.parcel.ParcelData;
+import fr.pioneers.society.village.parcel.ParcelLogic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,9 +65,20 @@ public class JobBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel sl) {
-            ParcelData.register(sl, pos, kind.id());
-            if (placer instanceof ServerPlayer p && ParcelData.get(sl).at(pos) == null) {
-                p.displayClientMessage(Component.translatable("job.pioneers.msg.no_parcel"), true);
+            //1.1.0 (lot 18) : sa parcelle se trace toute seule ; refus dans une parcelle qui a deja son bloc
+            place(sl, pos, kind.id(), placer, stack);
+        }
+    }
+
+    /** Pose d'un bloc de parcelle (metier, piquet) par un joueur : {@link ParcelLogic#placed} ; un refus rend l'objet. */
+    static void place(ServerLevel level, BlockPos pos, String id, @Nullable LivingEntity placer, ItemStack stack) {
+        if (!(placer instanceof ServerPlayer p)) {
+            ParcelData.register(level, pos, id);
+        } else if (!ParcelLogic.placed(level, pos, id, p)) {
+            ItemStack back = stack.copyWithCount(1);
+            level.removeBlock(pos, false);
+            if (!p.isCreative() && !p.getInventory().add(back)) {
+                p.drop(back, false);
             }
         }
     }

@@ -178,6 +178,17 @@ public class JobScreen extends VillageScreen {
                 item(g, icon, x + w - 11, y, 0.6F);
             }
             y = y1;
+            //1.1.0 (lot 18) : bouton qui regle la ligne (tracer la parcelle, l'agrandir jusqu'au coffre)
+            if (c.contains("fix")) {
+                String op = c.getString("fix");
+                primary(g, mx, my, x + 10, y - 1, Math.min(w - 12, 120), 12, Component.translatable("job.pioneers.fix." + op), true, () -> {
+                    CompoundTag t = new CompoundTag();
+                    t.put("pos", view.getCompound("pos"));
+                    t.putString("op", op);
+                    RpNet.toServer(RpActions.JOB_EDIT, t);
+                });
+                y += 15;
+            }
         }
     }
 

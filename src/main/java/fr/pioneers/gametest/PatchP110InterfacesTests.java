@@ -41,7 +41,7 @@ public final class PatchP110InterfacesTests {
     private PatchP110InterfacesTests() {
     }
 
-    private static FakePlayer founder(PatchP110MetiersTests.Hamlet m) {
+    static FakePlayer founder(PatchP110MetiersTests.Hamlet m) {
         return FakePlayerFactory.get(m.level, new GameProfile(m.village.founder, "gt_maire"));
     }
 

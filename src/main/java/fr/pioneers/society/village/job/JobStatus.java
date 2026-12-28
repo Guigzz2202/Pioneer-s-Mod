@@ -3,6 +3,7 @@ package fr.pioneers.society.village.job;
 import fr.pioneers.society.village.hall.HallBlocks;
 import fr.pioneers.society.village.hall.PlayerVillages;
 import fr.pioneers.society.village.parcel.Parcel;
+import fr.pioneers.society.village.parcel.ParcelData;
 import fr.pioneers.society.village.parcel.ParcelLogic;
 import fr.pioneers.society.village.parcel.ParcelType;
 import java.util.ArrayList;
@@ -70,7 +71,7 @@ public final class JobStatus {
         }
         List<IItemHandler> hs = t.handlers(level);
         if (hs.isEmpty()) {
-            out.add(new Check("storage", BAD, Component.translatable("job.pioneers.check.storage_none"), Component.translatable("job.pioneers.hint.storage"),
+            out.add(new Check("storage", BAD, Component.translatable("job.pioneers.check.storage_none"), storageHint(level, t),
                   new ItemStack(Items.CHEST)));
         } else {
             int pct = fill(hs);
@@ -133,6 +134,26 @@ public final class JobStatus {
                   wh ? null : Component.translatable("job.pioneers.hint.warehouse"), ItemStack.EMPTY));
         }
         return out;
+    }
+
+    /** 1.1.0 (lot 18) : un coffre juste hors de la parcelle est nomme avec sa position ; sinon : en poser un dedans. */
+    private static Component storageHint(ServerLevel level, JobTile t) {
+        net.minecraft.core.BlockPos stray = t.strayStorage(level);
+        return stray == null ? Component.translatable("job.pioneers.hint.storage")
+                             : Component.translatable("job.pioneers.hint.storage_near", stray.getX(), stray.getY(), stray.getZ());
+    }
+
+    /** 1.1.0 (lot 18) : geste propose par une ligne : tracer la parcelle, l'agrandir jusqu'au coffre ; null : aucun. */
+    @javax.annotation.Nullable
+    static String fix(ServerLevel level, JobTile t, Check c) {
+        if (c.state() != BAD) {
+            return null;
+        }
+        return switch (c.id()) {
+            case "parcel" -> ParcelData.get(level).at(t.getBlockPos()) == null ? "trace" : null;
+            case "storage" -> t.strayStorage(level) == null ? null : "grow";
+            default -> null;
+        };
     }
 
     /** Pourcentage de cases occupees du stockage. */

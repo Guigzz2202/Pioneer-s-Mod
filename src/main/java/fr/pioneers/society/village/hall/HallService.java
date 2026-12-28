@@ -23,8 +23,8 @@ import net.minecraft.world.level.ChunkPos;
  */
 public final class HallService {
 
-    /** Rayon de la carte des chunks de l'ecran (11 x 11 chunks). */
-    public static final int GRID = 5;
+    /** Rayon de la carte des chunks de l'ecran (15 x 15 chunks, centree sur le village). */
+    public static final int GRID = 7;
 
     private HallService() {
     }
@@ -57,7 +57,9 @@ public final class HallService {
                 say(player, "hall.pioneers.msg.one_hall");
                 return false;
             }
-            if (here == null || mine.dim != level.dimension()) {
+            //1.1.0 (lot 18) : juste a cote du village, il s'agrandit pour lui faire place
+            if (mine.dim != level.dimension()
+                || here == null && VillageClaims.cover(level, mine, pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), player.getUUID()) != null) {
                 say(player, "hall.pioneers.msg.inside_village");
                 return false;
             }
@@ -70,13 +72,20 @@ public final class HallService {
             say(player, "hall.pioneers.msg.no_right");
             return false;
         }
-        if (!VillageAccess.nationChunk(level.getServer(), level, player.getUUID(), chunk)) {
-            say(player, "hall.pioneers.msg.not_nation");
+        //1.1.0 (lot 18) : un chunk libre est reclame pour le clan en meme temps ; un refus dit pourquoi
+        String claim = VillageClaims.clanReason(level, player.getUUID(), chunk, player.getUUID(), 0);
+        if (claim != null) {
+            say(player, "parcel.pioneers.msg.refused", Component.translatable("parcel.pioneers.fault." + claim));
             return false;
         }
+        boolean claimIt = !VillageAccess.nationChunk(level.getServer(), level, player.getUUID(), chunk);
         PlayerVillages.Village v = data.create(player.getUUID(), player.getGameProfile().getName(), level.dimension(), pos);
+        if (claimIt) {
+            VillageClaims.take(level, v, it.unimi.dsi.fastutil.longs.LongList.of(chunk));
+        }
+        VillageClaims.start(level, v, player.getUUID());
         v.log(HabitantSchedule.day(level.getDayTime()), "hall.pioneers.log.founded", player.getGameProfile().getName());
-        say(player, "hall.pioneers.msg.founded", v.displayName());
+        say(player, "hall.pioneers.msg.founded", v.displayName(), v.chunks.size());
         return true;
     }
 
@@ -93,6 +102,7 @@ public final class HallService {
     public static void open(ServerLevel level, ServerPlayer player, UUID founder) {
         PlayerVillages.Village v = PlayerVillages.get(level.getServer()).of(founder);
         if (v != null) {
+            ParcelLogic.ensureHall(level, v);
             RpNet.send(player, RpActions.HALL_VIEW, view(level, player, v));
         }
     }
@@ -136,29 +146,7 @@ public final class HallService {
             ps.add(c);
         }
         t.put("parcels", ps);
-        //carte des chunks : 0 hors nation, 1 nation libre, 2 ce village, 3 autre village, 4 chunk de l'HDV
-        BlockPos c = v.hall != null ? v.hall : player.blockPosition();
-        int cx = c.getX() >> 4, cz = c.getZ() >> 4;
-        int n = GRID * 2 + 1;
-        byte[] grid = new byte[n * n];
-        PlayerVillages data = PlayerVillages.get(level.getServer());
-        for (int dz = -GRID; dz <= GRID; dz++) {
-            for (int dx = -GRID; dx <= GRID; dx++) {
-                long ch = ChunkPos.asLong(cx + dx, cz + dz);
-                PlayerVillages.Village o = data.atChunk(level.dimension(), ch);
-                byte s;
-                if (o == v) {
-                    s = (byte) (v.hall != null && ch == ChunkPos.asLong(v.hall.getX() >> 4, v.hall.getZ() >> 4) ? 4 : 2);
-                } else if (o != null) {
-                    s = 3;
-                } else {
-                    s = (byte) (VillageAccess.nationChunk(level.getServer(), level, v.founder, ch) ? 1 : 0);
-                }
-                grid[(dz + GRID) * n + dx + GRID] = s;
-            }
-        }
-        t.putByteArray("grid", grid);
-        t.putLong("center", ChunkPos.asLong(cx, cz));
+        chunkMap(level, player, v, t);
         t.put("journal", v.journal.copy());
         //1.1.0 (lot 5) : Entrepot : stock du reseau (par une interface de sortie du village), demandes, commandes
         fr.pioneers.society.village.job.JobTile wh = fr.pioneers.society.village.job.VillageWarehouse.of(level, v.founder);
@@ -192,13 +180,67 @@ public final class HallService {
         return t;
     }
 
-    /** Reglages venus de l'ecran : {@code op} = setting (key, delta), chunk (dx, dz), name (name). */
+    /**
+     * 1.1.0 (lot 18) : carte des chunks, centree sur le village. {@code grid} : 0 = impossible (raison dans {@code why} : rang -> cle), 1 = a
+     * prendre d'un clic, 2 = ce village, 3 = autre village, 4 = l'Hotel de ville, 5 = trop loin (libre, ne touche pas le village), 6 = ce village,
+     * tenu par une parcelle ou l'Hotel de ville (ne se retire pas). {@code center} : chunk du milieu.
+     */
+    static void chunkMap(ServerLevel level, ServerPlayer player, PlayerVillages.Village v, CompoundTag t) {
+        int cx = player.chunkPosition().x, cz = player.chunkPosition().z;
+        if (!v.chunks.isEmpty()) {
+            int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+            for (long c : v.chunks) {
+                x0 = Math.min(x0, ChunkPos.getX(c));
+                z0 = Math.min(z0, ChunkPos.getZ(c));
+                x1 = Math.max(x1, ChunkPos.getX(c));
+                z1 = Math.max(z1, ChunkPos.getZ(c));
+            }
+            cx = Math.floorDiv(x0 + x1, 2);
+            cz = Math.floorDiv(z0 + z1, 2);
+        }
+        int n = GRID * 2 + 1;
+        byte[] grid = new byte[n * n];
+        CompoundTag why = new CompoundTag();
+        PlayerVillages data = PlayerVillages.get(level.getServer());
+        long hall = v.hall == null ? Long.MIN_VALUE : ChunkPos.asLong(v.hall.getX() >> 4, v.hall.getZ() >> 4);
+        for (int i = 0; i < grid.length; i++) {
+            long ch = ChunkPos.asLong(cx + i % n - GRID, cz + i / n - GRID);
+            PlayerVillages.Village o = data.atChunk(v.dim, ch);
+            if (o == v) {
+                grid[i] = (byte) (ch == hall ? 4 : VillageClaims.used(level, v, ch) ? 6 : 2);
+            } else if (o != null) {
+                grid[i] = 3;
+                why.putString(String.valueOf(i), "claim_village");
+            } else if (!VillageRules.canAdd(v.chunks, ch)) {
+                grid[i] = 5;
+            } else {
+                String r = VillageClaims.reason(level, v, ch, player.getUUID(), 0);
+                grid[i] = (byte) (r == null ? 1 : 0);
+                if (r != null) {
+                    why.putString(String.valueOf(i), r);
+                }
+            }
+        }
+        t.putByteArray("grid", grid);
+        t.put("why", why);
+        t.putInt("cx", cx);
+        t.putInt("cz", cz);
+        t.putInt("px", player.chunkPosition().x);
+        t.putInt("pz", player.chunkPosition().z);
+        t.putInt("maxChunks", VillageRules.MAX_CHUNKS);
+    }
+
+    /** Reglages venus de l'ecran : {@code op} = setting (key, delta), chunk (cx, cz), name (name). */
     static void edit(ServerPlayer player, CompoundTag t) {
         if (!(player.level() instanceof ServerLevel level) || !t.hasUUID("founder")) {
             return;
         }
         PlayerVillages data = PlayerVillages.get(level.getServer());
         PlayerVillages.Village v = data.of(t.getUUID("founder"));
+        if (v != null && "open".equals(t.getString("op")) && VillageAccess.build(level.getServer(), player.getUUID(), v)) {
+            open(level, player, v.founder);
+            return;
+        }
         if (v == null || v.dim != level.dimension() || !VillageAccess.manage(level.getServer(), player.getUUID(), v)) {
             return;
         }
@@ -209,24 +251,26 @@ public final class HallService {
                 }
             }
             case "chunk" -> {
-                BlockPos c = v.hall != null ? v.hall : player.blockPosition();
-                int dx = Math.max(-GRID, Math.min(GRID, t.getInt("dx"))), dz = Math.max(-GRID, Math.min(GRID, t.getInt("dz")));
-                long ch = ChunkPos.asLong((c.getX() >> 4) + dx, (c.getZ() >> 4) + dz);
+                long ch = ChunkPos.asLong(t.getInt("cx"), t.getInt("cz"));
                 long hallChunk = v.hall == null ? Long.MIN_VALUE : ChunkPos.asLong(v.hall.getX() >> 4, v.hall.getZ() >> 4);
                 if (v.chunks.contains(ch)) {
-                    if (VillageRules.canRemove(v.chunks, ch, hallChunk)) {
+                    if (VillageClaims.used(level, v, ch)) {
+                        say(player, "hall.pioneers.msg.chunk_parcel");
+                    } else if (VillageRules.canRemove(v.chunks, ch, hallChunk)) {
                         data.removeChunk(v, ch);
                     } else {
                         say(player, "hall.pioneers.msg.chunk_keep");
                     }
-                } else if (data.atChunk(level.dimension(), ch) != null) {
-                    say(player, "hall.pioneers.msg.chunk_taken");
-                } else if (!VillageAccess.nationChunk(level.getServer(), level, v.founder, ch)) {
-                    say(player, "hall.pioneers.msg.not_nation");
-                } else if (!VillageRules.canAdd(v.chunks, ch)) {
-                    say(player, "hall.pioneers.msg.chunk_adjacent");
                 } else {
-                    data.addChunk(v, ch);
+                    String r = VillageClaims.reason(level, v, ch, player.getUUID(), 0);
+                    if (r == null && !VillageRules.canAdd(v.chunks, ch)) {
+                        r = v.chunks.size() >= VillageRules.MAX_CHUNKS ? "claim_max" : "claim_far";
+                    }
+                    if (r != null) {
+                        say(player, "parcel.pioneers.msg.refused", Component.translatable("parcel.pioneers.fault." + r));
+                    } else {
+                        VillageClaims.take(level, v, it.unimi.dsi.fastutil.longs.LongList.of(ch));
+                    }
                 }
             }
             case "order" -> {

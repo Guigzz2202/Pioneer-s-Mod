@@ -7,6 +7,59 @@
   {
    "id": "pioneers:peddler_crate",
    "required": false
+  },
+  {
+   "id": "pioneers:oak_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:spruce_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:birch_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:jungle_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:acacia_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:dark_oak_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:mangrove_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:cherry_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:bamboo_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:crimson_cabinet",
+   "required": false
+  },
+  {
+   "id": "pioneers:warped_cabinet",
+   "required": false
+  },
+  "#minecraft:shulker_boxes",
+  {
+   "id": "#forge:chests/wooden",
+   "required": false
+  },
+  {
+   "id": "#forge:barrels/wooden",
+   "required": false
   }
  ]
 }

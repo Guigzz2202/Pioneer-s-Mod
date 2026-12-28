@@ -16,6 +16,8 @@ public enum ParcelType {
     QUARRY(20, 30, 32, 64, 0xB0B0B8),
     FISHERY(4, 16, 8, 32, 0x50A0D0),
     SHAFT(0, 0, 0, 0, 0x806040),
+    /** 1.1.0 (lot 18) : la parcelle de l'Hotel de ville. */
+    HALL(16, 4, 32, 8, 0xF0D060),
     INVALID(16, 4, 32, 8, 0xE04040);
 
     public final int up, down, maxUp, maxDown, color;
@@ -52,6 +54,15 @@ public enum ParcelType {
             }
         }
         return UNTYPED;
+    }
+
+    /** Demi-cote de la parcelle tracee d'elle-meme autour du bloc qui lui donne ce type (cote = 2 x + 1). */
+    public int autoRadius() {
+        return switch (this) {
+            case PEN, FISHERY, QUARRY -> 5;
+            case GROVE -> 7;
+            default -> 4;
+        };
     }
 
     public boolean work() {
