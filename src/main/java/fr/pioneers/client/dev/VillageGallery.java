@@ -403,8 +403,12 @@ final class VillageGallery {
         }
         HabitantEntity rep = WILD.get(0);
         var wv = fr.pioneers.society.village.WildVillages.of(level, rep);
-        Pioneers.LOGGER.info("GALERIE village sauvage {} : Representant {}", wv == null ? null : wv.center,
-              wv == null ? null : fr.pioneers.society.village.WildVillages.representative(level, wv));
+        //le vrai Representant (un habitant plus age de la scene voisine peut l'etre)
+        HabitantEntity speaker = wv == null ? null : fr.pioneers.society.village.WildVillages.representative(level, wv);
+        if (speaker != null) {
+            rep = speaker;
+        }
+        Pioneers.LOGGER.info("GALERIE village sauvage {} : Representant {}", wv == null ? null : wv.center, rep);
         p.teleportTo(level, rep.getX(), rep.getY(), rep.getZ() - 2.5, 0F, 10F);
         return rep;
     }
