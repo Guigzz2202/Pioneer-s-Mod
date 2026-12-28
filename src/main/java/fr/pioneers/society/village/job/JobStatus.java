@@ -92,7 +92,18 @@ public final class JobStatus {
                 }
             }
         }
-        if (k.selfWork()) {
+        if (k == JobKind.CONSTRUCTION_SITE) {
+            //1.1.0 (lot 16) : le plan du Chantier
+            BuildSite site = SiteData.get(level).site(t.getBlockPos());
+            if (site == null) {
+                out.add(new Check("plan", BAD, Component.translatable("job.pioneers.check.plan_none"), Component.translatable("job.pioneers.hint.plan"),
+                      new ItemStack(Items.PAPER)));
+            } else if (site.phase == BuildSite.DONE) {
+                out.add(new Check("plan", OK, Component.translatable("job.pioneers.check.plan_done", site.name), null, ItemStack.EMPTY));
+            } else {
+                out.add(new Check("plan", OK, Component.translatable("job.pioneers.check.plan", site.name, site.pct() + " %"), null, ItemStack.EMPTY));
+            }
+        } else if (k.selfWork()) {
             //1.1.0 (lot 12) : l'Enclos : ses betes
             int beasts = 0;
             for (List<net.minecraft.world.entity.animal.Animal> g : PenActivity.herds(level, b).values()) {
@@ -184,9 +195,20 @@ public final class JobStatus {
             return WARN;
         }
         return switch (t.status) {
-            case "", "enough", "fetching" -> OK;
-            case "nothing", "waiting_stock" -> WARN;
+            case "", "enough", "fetching", "site_done" -> OK;
+            case "nothing", "waiting_stock", "no_plan", "site_wait" -> WARN;
             default -> BAD;
+        };
+    }
+
+    /**
+     * L'arret demande-t-il le joueur (bulle « ! » avec l'objet qui manque) ? Pas « assez de stock », « rien a faire », « attend le stock » ni
+     * un chantier fini (lot 16).
+     */
+    public static boolean blocking(String status) {
+        return switch (status) {
+            case "enough", "nothing", "waiting_stock", "site_done", "site_wait" -> false;
+            default -> true;
         };
     }
 
@@ -217,6 +239,12 @@ public final class JobStatus {
             case "no_seed" -> {
                 Item seed = FarmActivity.missingSeed(level, t);
                 yield seed == null ? new ItemStack(Items.WHEAT_SEEDS) : new ItemStack(seed);
+            }
+            //1.1.0 (lot 16) : Chantier sans plan (un plan s'y donne a l'ecran du bloc), materiau qui manque a la passe des poses
+            case "no_plan" -> new ItemStack(Items.PAPER);
+            case "site_materials" -> {
+                BuildSite site = SiteData.get(level).site(t.getBlockPos());
+                yield site == null || site.missing == null ? ItemStack.EMPTY : new ItemStack(site.missing);
             }
             case "no_input" -> {
                 for (Map.Entry<Item, Integer> e : VillageWarehouse.deficits(level, t).entrySet()) {

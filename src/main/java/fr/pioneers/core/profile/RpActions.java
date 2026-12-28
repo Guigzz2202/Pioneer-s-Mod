@@ -55,6 +55,8 @@ public final class RpActions {
     public static final int VILLAGE_MAP = 372, VILLAGE_MAP_REQUEST = 373;
     /** 1.1.0 (lot 15) : ordre a un habitant, son nom, sa fiche ouverte a distance depuis le plan (C2S). */
     public static final int VILLAGER_ORDER = 374, VILLAGER_RENAME = 375, VILLAGER_REMOTE = 376;
+    /** 1.1.0 (lot 16) : plan d'un Chantier demande pour le modifier (C2S ; reponse par le canal des travaux, PacketWorks.Data). */
+    public static final int SITE_PLAN = 377;
 
     // ------------------------------------------------------------------ reputation
     public static final int REPUTATION_VIEW = 400, REPUTATION_TIER = 401;

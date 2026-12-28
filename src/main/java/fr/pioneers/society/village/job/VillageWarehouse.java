@@ -124,6 +124,13 @@ public final class VillageWarehouse {
                     n.merge(Items.BUCKET, 4, Math::max);
                 }
             }
+            case CONSTRUCTION_SITE -> {
+                //1.1.0 (lot 16) : les premiers materiaux du devis (ordre des poses), une pile au plus chacun
+                BuildSite site = SiteData.get(level).site(t.getBlockPos());
+                if (site != null) {
+                    site.needs().forEach((it, c) -> n.merge(it, c, Math::max));
+                }
+            }
             default -> {
                 //1.1.0 (lot 6) : artisan : les entrees de chaque produit coche, pour 2 fabrications ; lot 13 : et des commandes « faire N »
                 if (k.bench != null) {

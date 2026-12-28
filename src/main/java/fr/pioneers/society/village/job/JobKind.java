@@ -58,7 +58,10 @@ public enum JobKind {
     //« produits » sont les reglages de l'elevage (cocher / decocher) et le troupeau voulu par espece (« herd:<espece> », PenActivity)
     ANIMAL_PEN(HabitantRole.BREEDER, Set.of(ParcelType.PEN), s -> false, List.of(new Product("gather", s -> false), new Product("shear", s -> false),
           new Product("milk", s -> false), new Product("honey", s -> false), new Product("cull", s -> false), new Product("spare_named", s -> false),
-          new Product("escape", s -> false)));
+          new Product("escape", s -> false))),
+    //1.1.0 (lot 16) : le Chantier et son Batisseur : il mene le plan de travaux confie au bloc (BuildSite) ; outil de demolition : une
+    //pioche, une pelle ou une hache ; aucune parcelle de travail (le plan est sa zone)
+    CONSTRUCTION_SITE(HabitantRole.BUILDER, Set.of(), s -> s.is(ItemTags.PICKAXES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.AXES), List.of());
 
     /** Outils des etablis (case Outil d'un artisan) : classe a part (un enum ne lit pas ses champs statiques dans ses constructeurs). */
     static final class BenchTools {
@@ -151,7 +154,7 @@ public enum JobKind {
             case LUMBER_CAMP -> Items.STONE_AXE;
             case FARM -> Items.STONE_HOE;
             case FISHING_HUT -> Items.FISHING_ROD;
-            case QUARRY_HUT, MINE -> Items.STONE_PICKAXE;
+            case QUARRY_HUT, MINE, CONSTRUCTION_SITE -> Items.STONE_PICKAXE;
             case GUARD_POST -> Items.IRON_SWORD;
             default -> null;
         };

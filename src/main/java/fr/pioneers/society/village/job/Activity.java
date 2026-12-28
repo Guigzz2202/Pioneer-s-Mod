@@ -22,11 +22,16 @@ public interface Activity {
 
     /**
      * Une tache : marcher jusqu'a {@code target}, geste de {@code ticks}, puis {@code effect}. {@code climb} (lot 4) : la cible est dans
-     * un puits, l'habitant y descend (et en remonte) par l'echelle ({@code Ctx.via} : haut de la colonne de l'echelle).
+     * un puits, l'habitant y descend (et en remonte) par l'echelle ({@code Ctx.via} : haut de la colonne de l'echelle). {@code far} (lot 16) :
+     * le geste se fait de plus loin (Batisseur : 4,5 blocs au sol, jusqu'a 9 au-dessus, 4 en dessous : un toit se pose depuis le sol).
      */
-    record Task(BlockPos target, int ticks, Consumer<Ctx> effect, boolean climb) {
+    record Task(BlockPos target, int ticks, Consumer<Ctx> effect, boolean climb, boolean far) {
         public Task(BlockPos target, int ticks, Consumer<Ctx> effect) {
-            this(target, ticks, effect, false);
+            this(target, ticks, effect, false, false);
+        }
+
+        public Task(BlockPos target, int ticks, Consumer<Ctx> effect, boolean climb) {
+            this(target, ticks, effect, climb, false);
         }
     }
 
@@ -105,6 +110,7 @@ public interface Activity {
                  TOOLSHOP, COMPONENTS_WORKSHOP, ELECTRIC_WORKSHOP -> CraftActivity.INSTANCE;
             case GUARD_POST -> GuardActivity.INSTANCE;
             case ANIMAL_PEN -> PenActivity.INSTANCE;
+            case CONSTRUCTION_SITE -> BuildActivity.INSTANCE;
         };
     }
 }

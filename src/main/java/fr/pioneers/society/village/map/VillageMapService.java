@@ -144,6 +144,16 @@ public final class VillageMapService {
                 c.putInt("mw", tile.maxWorkers());
                 int st = JobStatus.phraseState(tile);
                 c.putByte("st", (byte) st);
+                if (k == JobKind.CONSTRUCTION_SITE) {
+                    //1.1.0 (lot 16) : emprise du chantier en cours et son avancement (contour orange sur le plan)
+                    fr.pioneers.society.village.job.BuildSite site = fr.pioneers.society.village.job.SiteData.get(level).site(jb);
+                    net.minecraft.world.phys.AABB box = site == null ? null : site.plan.bounds();
+                    if (box != null) {
+                        c.putIntArray("site", new int[]{(int) Math.floor(box.minX), (int) Math.floor(box.minZ), (int) Math.floor(box.maxX),
+                              (int) Math.floor(box.maxZ), site.phase == fr.pioneers.society.village.job.BuildSite.SURVEYING ? 0 : site.pct()});
+                        c.putString("siteName", site.name);
+                    }
+                }
                 if (full) {
                     Component ph = JobStatus.phrase(tile);
                     c.putString("ph", Component.Serializer.toJson(ph));

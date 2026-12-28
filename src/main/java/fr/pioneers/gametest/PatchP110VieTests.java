@@ -113,8 +113,9 @@ public final class PatchP110VieTests {
     public static void p110_repas_assis(GameTestHelper h) {
         Gt.begin(h);
         PatchP110MetiersTests.Hamlet m = new PatchP110MetiersTests.Hamlet(h, Gt.BORDER_SIZE);
-        //midi (heure du repas) : une Cuisine avec une chaise et du pain
-        h.getLevel().setDayTime(6000L);
+        //midi (heure du repas) du jour 20 : une Cuisine avec une chaise et du pain. Jour 20 et non 0 : une naissance au jour 0 - 10 serait
+        //negative, et une naissance negative fait retirer les traits au tick suivant (Matinal : repas une heure plus tot, test au hasard)
+        h.getLevel().setDayTime(24000L * 20 + 6000L);
         m.job(JobKind.VILLAGE_KITCHEN, 1, 1, 6, 6, ItemStack.EMPTY);
         m.chestTile().setItem(0, new ItemStack(Items.BREAD, 4));
         h.setBlock(new BlockPos(3, 2, 3), BuiltInRegistries.BLOCK.get(new ResourceLocation("pioneers", "oak_chair")));
@@ -127,7 +128,8 @@ public final class PatchP110VieTests {
         boolean[] sat = {false};
         h.onEachTick(() -> sat[0] |= m.worker.isPassenger());
         h.succeedWhen(() -> {
-            Gt.check(m.worker.data().ateDay == today, "repas pris (" + m.worker.data().state + ", " + m.worker.phase() + ")");
+            Gt.check(m.worker.data().ateDay == today, "repas pris (" + m.worker.data().state + ", " + m.worker.phase() + ", matinal "
+                                                      + m.worker.data().has(fr.pioneers.society.habitant.HabitantData.Trait.EARLY_BIRD) + ")");
             Gt.equal(3, m.count(s -> s.is(Items.BREAD)), "un pain mange");
             Gt.check(sat[0], "assis sur la chaise");
             m.clean();

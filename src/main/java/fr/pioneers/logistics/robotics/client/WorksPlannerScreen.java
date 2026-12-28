@@ -140,14 +140,49 @@ public class WorksPlannerScreen extends FreeCamScreen {
     public void tick() {
         super.tick();
         if (waitingFor != 0 && ++waitTicks % 20 == 0) {
-            PiNetwork.sendToServer(new PacketWorks.Request(waitingFor));
+            if (site != null) {
+                requestSite();
+            } else {
+                PiNetwork.sendToServer(new PacketWorks.Request(waitingFor));
+            }
         }
     }
 
     private int waitTicks;
 
+    /**
+     * 1.1.0 (lot 16) : planificateur ouvert depuis un Chantier du village : le plan part au Batisseur du bloc (pas aux unites), dans les
+     * limites du chantier ({@code BuildSite.fault}) ; un nouveau plan ouvre d'abord la Bibliotheque.
+     */
+    @Nullable
+    private BlockPos site;
+    private String siteName = "";
+    private boolean libraryShown;
+
+    public static WorksPlannerScreen site(@Nullable Screen back, BlockPos pos, boolean edit, String name) {
+        return new WorksPlannerScreen(back, null, pos, edit, name);
+    }
+
     public WorksPlannerScreen(@Nullable Screen back, @Nullable RoboticOrder existing) {
-        super(Component.translatable(existing == null ? "robotics.pioneers.works.title_new" : "robotics.pioneers.works.title_edit"), back);
+        this(back, existing, null, false, "");
+    }
+
+    private WorksPlannerScreen(@Nullable Screen back, @Nullable RoboticOrder existing, @Nullable BlockPos sitePos, boolean editSite, String name) {
+        super(Component.translatable(sitePos != null ? editSite ? "village.pioneers.site.planner_edit" : "village.pioneers.site.planner_new"
+                                                     : existing == null ? "robotics.pioneers.works.title_new" : "robotics.pioneers.works.title_edit"), back);
+        site = sitePos;
+        siteName = name == null ? "" : name;
+        if (sitePos != null) {
+            draft = new RoboticOrder();
+            isNew = true;
+            libraryShown = editSite;
+            focus = Vec3.atCenterOf(sitePos);
+            if (editSite) {
+                waitingFor = PacketWorks.SITE;
+                requestSite();
+            }
+            return;
+        }
         if (existing != null) {
             draft = existing.copy();
             waitingFor = existing.id;
@@ -177,6 +212,31 @@ public class WorksPlannerScreen extends FreeCamScreen {
         planName.setVisible(false);
         addRenderableWidget(planName);
         syncPlanName();
+        if (site != null && !libraryShown) {
+            //nouveau plan de Chantier : on choisit d'abord un plan de la Bibliotheque (Echap : plan vide, outils du planificateur)
+            libraryShown = true;
+            minecraft.tell(this::openLibrary);
+        }
+    }
+
+    private void requestSite() {
+        CompoundTag t = new CompoundTag();
+        t.put("pos", net.minecraft.nbt.NbtUtils.writeBlockPos(site));
+        fr.pioneers.core.profile.RpNet.toServer(fr.pioneers.core.profile.RpActions.SITE_PLAN, t);
+    }
+
+    /** Nom du plan confie au Chantier : celui de la copie collee (plan de la Bibliotheque), sinon celui d'avant, sinon un nom par defaut. */
+    private String siteName() {
+        if (clipboard != null && !clipboard.name().isBlank()) {
+            return clipboard.name();
+        }
+        return siteName.isBlank() ? Component.translatable("village.pioneers.site.default_name").getString() : siteName;
+    }
+
+    /** 1.1.0 (lot 16) : raison pour laquelle le plan ne convient pas au Chantier, ou null. */
+    @Nullable
+    private String siteFault() {
+        return site == null || plan.isEmpty() ? null : fr.pioneers.society.village.job.BuildSite.fault(plan, site);
     }
 
     public WorksPlannerScreen focusOn(Vec3 point) {
@@ -186,7 +246,7 @@ public class WorksPlannerScreen extends FreeCamScreen {
 
     /** Le plan d'un ordre existant est arrive. */
     public void receive(int order, CompoundTag tag) {
-        if (order != waitingFor || minecraft.level == null) {
+        if (order != waitingFor || waitingFor == 0 || minecraft.level == null) {
             return;
         }
         waitingFor = 0;
@@ -1206,6 +1266,21 @@ public class WorksPlannerScreen extends FreeCamScreen {
         if (!canSave()) {
             return;
         }
+        if (site != null) {
+            CompoundTag order = new CompoundTag();
+            order.putLong("site", site.asLong());
+            order.putString("name", siteName());
+            if (!PacketWorks.submit(order, plan.save())) {
+                if (minecraft != null && minecraft.player != null) {
+                    minecraft.player.displayClientMessage(Component.translatableWithFallback("robotics.pioneers.works.too_big",
+                          "This construction plan is too large to be sent to the server"), true);
+                }
+                return;
+            }
+            //l'ecran du Chantier se remet a jour seul : le serveur renvoie sa vue une fois le plan recu
+            close();
+            return;
+        }
         //0.20.46 (audit) : plan compresse et decoupe en morceaux (au-dela de 32 Ko, un seul paquet expulsait le joueur d'un serveur)
         if (!PacketWorks.submit(draft.save(false), plan.save())) {
             if (minecraft != null && minecraft.player != null) {
@@ -1218,7 +1293,7 @@ public class WorksPlannerScreen extends FreeCamScreen {
     }
 
     private boolean canSave() {
-        return waitingFor == 0 && plan.isValid();
+        return waitingFor == 0 && plan.isValid() && siteFault() == null;
     }
 
     // ------------------------------------------------------------------
@@ -1620,6 +1695,16 @@ public class WorksPlannerScreen extends FreeCamScreen {
             }
             y += ((shown + perRow - 1) / perRow) * 20 + 2;
         }
+        if (site != null) {
+            //1.1.0 (lot 16) : le Batisseur du Chantier, pas les unites
+            y = section(graphics, x, y + 4, w, Component.translatable("village.pioneers.site.planner_section"));
+            y += wrapped(graphics, Component.translatable("village.pioneers.site.planner_info"), x, y, 0.58F, D_DIM, w, 6) + 2;
+            String fault = siteFault();
+            if (fault != null) {
+                y += wrapped(graphics, Component.translatable("village.pioneers.site.fault." + fault), x, y, 0.6F, 0xFFFF8A7A, w, 3) + 2;
+            }
+            return y;
+        }
         //Unites
         y = section(graphics, x, y + 4, w, Component.translatable("robotics.pioneers.planner.section.assign"));
         return AssignControls.draw(this, graphics, mouseX, mouseY, x, y, w, draft);
@@ -1727,6 +1812,15 @@ public class WorksPlannerScreen extends FreeCamScreen {
         int cancelW = 48;
         button(graphics, mouseX, mouseY, bx, y, cancelW, 15, Component.translatable("gui.cancel"), true, this::cancel);
         int saveX = bx + cancelW + 3;
+        if (site != null) {
+            //1.1.0 (lot 16) : le plan part au Batisseur du Chantier
+            primary(graphics, mouseX, mouseY, saveX, y, x + w - saveX, 15, Component.translatable("village.pioneers.site.launch"), canSave(), this::save);
+            String fault = siteFault();
+            tooltip(mouseX, mouseY, saveX, y, x + w - saveX, 15, Component.translatable(canSave() ? "village.pioneers.site.launch.tooltip"
+                                                                                                  : fault != null ? "village.pioneers.site.fault." + fault
+                                                                                                                  : "robotics.pioneers.works.launch.invalid"));
+            return;
+        }
         primary(graphics, mouseX, mouseY, saveX, y, x + w - saveX, 15, Component.translatable("robotics.pioneers.works.launch"), canSave(), this::save);
         tooltip(mouseX, mouseY, saveX, y, x + w - saveX, 15, Component.translatable(canSave() ? "robotics.pioneers.works.launch.tooltip"
                                                                                               : "robotics.pioneers.works.launch.invalid"));

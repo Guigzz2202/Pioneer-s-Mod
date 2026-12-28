@@ -61,6 +61,8 @@ public final class PacketWorks {
     }
 
     private static final Map<UUID, Transfer> TRANSFERS = new HashMap<>();
+    /** 1.1.0 (lot 16) : « ordre » du plan d'un Chantier du village renvoye par {@link Data} (les ordres de la robotique sont positifs). */
+    public static final int SITE = -1;
     private static int nextTransfer;
 
     private PacketWorks() {
@@ -174,6 +176,11 @@ public final class PacketWorks {
         ServerLevel level = player.serverLevel();
         WorksPlan works = WorksPlan.load(plan, WorksPlan.blocks(level));
         if (!works.isValid() || works.ops.size() > WorksPlan.maxOps(player)) {
+            return;
+        }
+        //1.1.0 (lot 16) : plan confie au Batisseur d'un Chantier du village (planificateur en mode chantier), pas aux unites
+        if (order.contains("site")) {
+            fr.pioneers.society.village.job.SiteService.submit(player, BlockPos.of(order.getLong("site")), works, order.getString("name"));
             return;
         }
         BlockPos min = works.min(), max = works.max();

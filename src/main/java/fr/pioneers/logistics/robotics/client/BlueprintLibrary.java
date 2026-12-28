@@ -51,7 +51,47 @@ public final class BlueprintLibrary {
         return entries;
     }
 
+    /** 1.1.0 (lot 16) : plans du village fournis avec le mod ({@code assets/pioneers/plans}, T:village/village_plans.py). */
+    public static final String[] VILLAGE_PLANS = {"village_hut", "village_house", "village_workshop", "village_tower"};
+    /** Marque des plans du village deja ranges : un plan supprime par le joueur ne revient pas. */
+    private static final String VILLAGE_MARK = ".village_plans_1";
+
+    /**
+     * 1.1.0 (lot 16) : range une fois dans la Bibliotheque les plans du village fournis avec le mod (Cabane, Maison, Atelier, Tour de guet),
+     * sous leur nom dans la langue du joueur : le Chantier a de quoi batir des la premiere partie ; ils se renomment, se modifient ou se
+     * suppriment comme les autres.
+     */
+    private static void installVillagePlans() {
+        Path dir = folder();
+        if (Files.exists(dir.resolve(VILLAGE_MARK))) {
+            return;
+        }
+        try {
+            Files.createDirectories(dir);
+            for (String id : VILLAGE_PLANS) {
+                Path file = dir.resolve(id + ".nbt");
+                if (Files.exists(file)) {
+                    continue;
+                }
+                var res = Minecraft.getInstance().getResourceManager().getResource(Pioneers.rl("plans/" + id + ".nbt"));
+                if (res.isEmpty()) {
+                    continue;
+                }
+                CompoundTag tag;
+                try (java.io.InputStream in = res.get().open()) {
+                    tag = NbtIo.readCompressed(in);
+                }
+                tag.putString("name", net.minecraft.network.chat.Component.translatable("plan.pioneers." + id).getString());
+                NbtIo.writeCompressed(tag, file.toFile());
+            }
+            Files.writeString(dir.resolve(VILLAGE_MARK), "1");
+        } catch (IOException | RuntimeException e) {
+            Pioneers.LOGGER.warn("Plans : plans du village non ranges", e);
+        }
+    }
+
     public static void refresh() {
+        installVillagePlans();
         List<Entry> list = new ArrayList<>();
         LOADED.clear();
         Path dir = folder();

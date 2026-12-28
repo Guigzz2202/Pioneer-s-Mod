@@ -203,7 +203,7 @@ public final class CourierActivity implements Activity {
     /** 1.1.0 (lot 13) : un bloc metier bloque (il attend quelque chose : graine, entree, outil...) passe avant les autres. */
     static boolean urgent(JobTile t) {
         return switch (t.status) {
-            case "", "enough", "nothing", "waiting_stock", "fetching", "storage_full" -> false;
+            case "", "enough", "nothing", "waiting_stock", "fetching", "storage_full", "no_plan", "site_done", "site_wait" -> false;
             default -> !t.workers.isEmpty();
         };
     }

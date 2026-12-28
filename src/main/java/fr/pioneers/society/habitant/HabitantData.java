@@ -15,8 +15,13 @@ import net.minecraft.nbt.Tag;
  */
 public final class HabitantData {
 
-    /** Jour de jeu de naissance (age : enfant, adulte, ancien) ; -1 = pas encore initialise. */
-    public long bornDay = -1;
+    /**
+     * Jour de jeu de naissance (age : enfant, adulte, ancien) ; {@link #UNBORN} = pas encore initialise. 1.1.0 (lot 16) : une naissance peut
+     * etre negative (un converti a 0 a 80 jours de vie dans un monde jeune) : avant, -1 servait de marque et tout jour negatif refaisait la
+     * premiere vie A CHAQUE TICK (traits retires, naissance recalculee), pendant les 80 premiers jours d'un monde.
+     */
+    public static final long UNBORN = Long.MIN_VALUE;
+    public long bornDay = UNBORN;
     public final List<Trait> traits = new ArrayList<>();
     @Nullable
     public UUID spouse;
@@ -111,7 +116,11 @@ public final class HabitantData {
     }
 
     public void load(CompoundTag t) {
-        bornDay = t.contains("born") ? t.getLong("born") : -1;
+        bornDay = t.contains("born") ? t.getLong("born") : UNBORN;
+        //sauvegardes d'avant le lot 16 : -1 etait la marque « pas encore nee »
+        if (bornDay == -1) {
+            bornDay = UNBORN;
+        }
         traits.clear();
         for (Tag x : t.getList("traits", Tag.TAG_COMPOUND)) {
             Trait tr = Trait.byId(((CompoundTag) x).getString("id"));

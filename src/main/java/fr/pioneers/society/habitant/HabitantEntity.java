@@ -173,7 +173,7 @@ public class HabitantEntity extends Villager {
         super.customServerAiStep();
         if (level() instanceof ServerLevel sl) {
             long now = sl.getGameTime();
-            if (data.bornDay < 0) {
+            if (data.bornDay == HabitantData.UNBORN) {
                 init(sl);
             }
             if (!climbing && isNoGravity()) {
@@ -400,7 +400,7 @@ public class HabitantEntity extends Villager {
             return "child";
         }
         long today = HabitantSchedule.day(level().getDayTime());
-        return data.bornDay >= 0 && today - data.bornDay >= 60 ? "elder" : "adult";
+        return data.bornDay != HabitantData.UNBORN && today - data.bornDay >= 60 ? "elder" : "adult";
     }
 
     @Override

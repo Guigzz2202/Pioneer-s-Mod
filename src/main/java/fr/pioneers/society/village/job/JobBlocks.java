@@ -48,5 +48,7 @@ public final class JobBlocks {
         fr.pioneers.society.village.map.VillageMapService.init();
         //1.1.0 (lot 15) : ordres, nom et fiche a distance d'un habitant
         fr.pioneers.society.habitant.HabitantOrders.init();
+        //1.1.0 (lot 16) : plan d'un Chantier renvoye au planificateur
+        SiteService.init();
     }
 }

@@ -18749,6 +18749,14 @@
     },
     {
      "section": "Le village du joueur",
+     "title": "Le Chantier et le Bâtisseur",
+     "items": [
+      "pioneers:construction_site"
+     ],
+     "text": "Le §lChantier§r (avec un coffre dans sa parcelle) bâtit ce que vous lui confiez. Production : §6Nouveau plan…§r ouvre la §lBibliothèque de plans§r (Cabane, Maison, Atelier, Tour de guet fournis, et vos copies), puis le §lplanificateur§r : placez la construction (X : tourner), validez, §6Confier au Bâtisseur§r. Le planificateur sait aussi vider un volume (démolir) et tracer une route.\n• Le §lBâtisseur§r étudie le plan, retire ce qui gêne du §lhaut vers le bas§r, puis pose du §lbas vers le haut§r avec les matériaux qu'il va chercher au coffre ; ce qui manque devient une demande du village (Coursier, entrepôt, autres métiers).\n• L'écran montre l'avancement, la couche, les matériaux restants ; §6Réparer§r, §6Démolir§r, §6Abandonner§r ; une maison avec lits trace seule sa parcelle. Copier puis coller un bâtiment au même endroit le fait §lentretenir§r."
+    },
+    {
+     "section": "Le village du joueur",
      "title": "Recrues, voyageurs, naissances",
      "items": [
       "pioneers:town_hall"

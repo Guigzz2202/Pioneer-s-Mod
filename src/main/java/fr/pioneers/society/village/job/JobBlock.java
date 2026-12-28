@@ -75,6 +75,10 @@ public class JobBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level instanceof ServerLevel sl) {
             ParcelData.unregister(sl, pos);
+            //1.1.0 (lot 16) : le plan du Chantier part avec son bloc
+            if (kind == JobKind.CONSTRUCTION_SITE) {
+                SiteData.get(sl).remove(pos);
+            }
         }
         super.onRemove(state, level, pos, next, moved);
     }

@@ -188,6 +188,10 @@ public class JobScreen extends VillageScreen {
             pen(g, x, y, w, mx, my);
             return;
         }
+        if (view.contains("site")) {
+            site(g, x, y, w, bottom, mx, my);
+            return;
+        }
         if (view.contains("guard")) {
             //1.1.0 (lot 15) : Poste de garde : ou il fait sa ronde, garde de nuit
             y = section(g, x, y, w, Component.translatable("job.pioneers.guard.title"));
@@ -324,6 +328,153 @@ public class JobScreen extends VillageScreen {
         if (!ps.isEmpty()) {
             wrapped(g, Component.translatable("job.pioneers.ui.keep_hint"), x, Math.max(y + 4, bottom - 18), 0.58F, D_FAINT, w, 3);
         }
+    }
+
+    /** 1.1.0 (lot 16) : bouton a confirmer (Demolir, Abandonner) : second clic dans les 3 s. */
+    @org.jetbrains.annotations.Nullable
+    private String confirm;
+    private long confirmAt;
+
+    /**
+     * 1.1.0 (lot 16) : le Chantier : le plan confie au Batisseur (nom, etape, avancement, couche), ses boutons (nouveau plan ou modifier au
+     * planificateur, montrer, reparer, demolir, abandonner), le devis (reste a poser, cadre vert : de quoi au stockage ou porte, ambre : en
+     * partie, rouge : rien) et les reglages (deblais, entretien, parcelle d'une maison finie).
+     */
+    private void site(GuiGraphics g, int x, int y, int w, int bottom, int mx, int my) {
+        CompoundTag st = view.getCompound("site");
+        y = section(g, x, y, w, Component.translatable("job.pioneers.site.title"));
+        int bw = (w - 9) / 4;
+        if (!st.getBoolean("has")) {
+            y += wrapped(g, Component.translatable("job.pioneers.site.none"), x, y, 0.64F, D_DIM, w, 6) + 4;
+            primary(g, mx, my, x, y, w, 16, Component.translatable("job.pioneers.site.new"), true, () -> planner(false, ""));
+            tooltip(mx, my, x, y, w, 16, Component.translatable("job.pioneers.site.new.tip"));
+            y += 22;
+        } else {
+            String phase = st.getString("phase");
+            boolean done = "done".equals(phase);
+            String name = st.getString("name");
+            Component title = st.getBoolean("demolition") ? Component.translatable("job.pioneers.site.demolition_of", name) : Component.literal(name);
+            GuiDraw.text(g, font, title, x, y + 1, 0.78F, D_TEXT, w - 64);
+            int pc = done ? C_OK : st.getBoolean("waiting") ? C_WARN : 0xFF8FC8FF;
+            GuiDraw.right(g, font, Component.translatable("job.pioneers.site.phase." + phase), x + w, y + 1, 0.66F, pc);
+            y += 11;
+            //avancement
+            int pct = st.getInt("pct");
+            g.fill(x, y, x + w, y + 7, 0xFF151C21);
+            g.fill(x, y, x + Math.round(w * Math.min(100, pct) / 100F), y + 7, 0xFF000000 | (pc & 0xFFFFFF));
+            g.renderOutline(x, y, w, 7, 0xFF33414A);
+            GuiDraw.center(g, font, Component.literal(pct + " %"), x + w / 2F, y, 0.55F, 0xFFFFFFFF, w);
+            y += 10;
+            Component counts = "survey".equals(phase) ? Component.translatable("job.pioneers.site.surveying")
+                                                      : Component.translatable("job.pioneers.site.counts", st.getInt("placed"), st.getInt("removed"),
+                                                            st.getInt("toPlace"), st.getInt("toRemove"));
+            y += wrapped(g, counts, x, y, 0.6F, D_DIM, w, 2) + 1;
+            int[] layer = st.getIntArray("layer"), size = st.getIntArray("size");
+            if (layer.length == 2 || size.length == 3) {
+                Component info = size.length == 3 ? Component.translatable("job.pioneers.site.size", size[0], size[1], size[2]) : Component.empty();
+                if (layer.length == 2) {
+                    info = Component.translatable("job.pioneers.site.layer", layer[0], layer[1]).append(" · ").append(info);
+                }
+                GuiDraw.text(g, font, info, x, y, 0.58F, D_FAINT, w);
+                y += 9;
+            }
+            if (st.getInt("blocked") > 0) {
+                y += wrapped(g, Component.translatable("job.pioneers.site.blocked", st.getInt("blocked")), x, y, 0.58F, C_WARN, w, 2) + 1;
+            }
+            y += 2;
+            //boutons
+            button(g, mx, my, x, y, bw, 14, Component.translatable(done ? "job.pioneers.site.new_short" : "job.pioneers.site.edit"), true,
+                  () -> planner(!done, name));
+            tooltip(mx, my, x, y, bw, 14, Component.translatable(done ? "job.pioneers.site.new.tip" : "job.pioneers.site.edit.tip"));
+            button(g, mx, my, x + bw + 3, y, bw, 14, Component.translatable("job.pioneers.site.show"), true, () -> send("site_show"));
+            tooltip(mx, my, x + bw + 3, y, bw, 14, Component.translatable("job.pioneers.site.show.tip"));
+            if (done) {
+                button(g, mx, my, x + 2 * (bw + 3), y, bw, 14, Component.translatable("job.pioneers.site.repair"), true, () -> send("site_repair"));
+                tooltip(mx, my, x + 2 * (bw + 3), y, bw, 14, Component.translatable("job.pioneers.site.repair.tip"));
+                confirmButton(g, mx, my, x + 3 * (bw + 3), y, bw, "site_demolish", Component.translatable("job.pioneers.site.demolish"),
+                      Component.translatable("job.pioneers.site.demolish.tip"));
+            } else {
+                confirmButton(g, mx, my, x + 2 * (bw + 3), y, 2 * bw + 3, "site_cancel", Component.translatable("job.pioneers.site.cancel"),
+                      Component.translatable("job.pioneers.site.cancel.tip"));
+            }
+            y += 18;
+            //devis
+            ListTag bill = st.getList("bill", Tag.TAG_COMPOUND);
+            if (!bill.isEmpty()) {
+                y = section(g, x, y, w, Component.translatable("job.pioneers.site.materials", st.getInt("kinds")));
+                y = billGrid(g, bill, x, y, w, Math.max(20, bottom - 44 - y), mx, my);
+            } else if (!done) {
+                GuiDraw.text(g, font, Component.translatable("job.pioneers.site.no_materials"), x, y, 0.6F, D_DIM, w);
+                y += 11;
+            }
+        }
+        //reglages, en bas
+        int ty = Math.max(y + 2, bottom - 40);
+        toggle(g, mx, my, x, ty, w, Component.translatable("job.pioneers.site.debris"), st.getBoolean("debris"), () -> setting("no_debris"));
+        tooltip(mx, my, x, ty - 2, w, 12, Component.translatable("job.pioneers.site.debris.tip"));
+        ty += 13;
+        toggle(g, mx, my, x, ty, w, Component.translatable("job.pioneers.site.maintain"), st.getBoolean("maintain"), () -> setting("maintain"));
+        tooltip(mx, my, x, ty - 2, w, 12, Component.translatable("job.pioneers.site.maintain.tip"));
+        ty += 13;
+        toggle(g, mx, my, x, ty, w, Component.translatable("job.pioneers.site.parcel"), st.getBoolean("parcel"), () -> setting("no_parcel"));
+        tooltip(mx, my, x, ty - 2, w, 12, Component.translatable("job.pioneers.site.parcel.tip"));
+    }
+
+    /** Bouton a deux clics : le premier arme (« Confirmer ? »), le second dans les 3 s envoie {@code op}. */
+    private void confirmButton(GuiGraphics g, int mx, int my, int x, int y, int w, String op, Component label, Component tip) {
+        boolean armed = op.equals(confirm) && net.minecraft.Util.getMillis() - confirmAt < 3000;
+        button(g, mx, my, x, y, w, 14, armed ? Component.translatable("job.pioneers.site.confirm").withStyle(ChatFormatting.RED) : label, true, () -> {
+            if (op.equals(confirm) && net.minecraft.Util.getMillis() - confirmAt < 3000) {
+                confirm = null;
+                send(op);
+            } else {
+                confirm = op;
+                confirmAt = net.minecraft.Util.getMillis();
+            }
+        });
+        tooltip(mx, my, x, y, w, 14, tip);
+    }
+
+    /** Ouvre le planificateur de travaux en mode chantier (nouveau plan : la Bibliotheque d'abord ; modifier : le plan du serveur). */
+    private void planner(boolean edit, String name) {
+        minecraft.setScreen(fr.pioneers.logistics.robotics.client.WorksPlannerScreen.site(this, pos, edit, name));
+    }
+
+    /**
+     * Devis du chantier : icones avec le nombre qui reste a poser, cadre colore selon ce qui est a portee (stockage et porte) ; infobulle :
+     * reste, au stockage, porte par le Batisseur. Hauteur bornee a {@code maxH} (le reste : « + n »).
+     */
+    private int billGrid(GuiGraphics g, ListTag bill, int x, int y, int w, int maxH, int mx, int my) {
+        int per = Math.max(1, w / 20), rows = Math.max(1, maxH / 20);
+        int shown = Math.min(bill.size(), per * rows);
+        for (int i = 0; i < shown; i++) {
+            CompoundTag c = bill.getCompound(i);
+            ItemStack s = stack(c.getString("item"));
+            int cx = x + (i % per) * 20, cy = y + (i / per) * 20;
+            int n = c.getInt("n"), have = c.getInt("have") + c.getInt("carried");
+            int frame = have >= n ? C_OK : have > 0 ? C_WARN : C_BAD;
+            darkSlot(g, cx + 1, cy + 1);
+            g.renderOutline(cx, cy, 18, 18, frame);
+            g.renderItem(s, cx + 1, cy + 1);
+            if (over(mx, my, cx, cy, 18, 18)) {
+                tooltip(List.of(s.getHoverName(), Component.translatable("job.pioneers.site.bill_tip", n, c.getInt("have"), c.getInt("carried"))
+                      .withStyle(ChatFormatting.GRAY)));
+            }
+        }
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        for (int i = 0; i < shown; i++) {
+            int cx = x + (i % per) * 20, cy = y + (i / per) * 20;
+            GuiDraw.right(g, font, Component.literal(compact(bill.getCompound(i).getInt("n"))), cx + 18, cy + 12, 0.55F, 0xFFFFFFFF);
+        }
+        g.pose().popPose();
+        int used = (shown + per - 1) / per;
+        y += used * 20 + 1;
+        if (shown < bill.size()) {
+            GuiDraw.text(g, font, Component.translatable("job.pioneers.site.more", bill.size() - shown), x, y, 0.55F, D_FAINT, w);
+            y += 9;
+        }
+        return y;
     }
 
     /**

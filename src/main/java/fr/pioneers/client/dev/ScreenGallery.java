@@ -75,6 +75,11 @@ public final class ScreenGallery {
         return id.startsWith("village:");
     }
 
+    /** 1.1.0 (lot 16) : {@code plan:<id>} : un plan du village fourni avec le mod, bati d'un coup, vu dans le monde (sans interface). */
+    private static boolean plan(String id) {
+        return id.startsWith("plan:");
+    }
+
     /** 1.0.7 : {@code map:deposits} : carte plein ecran, onglet Filons, avec les filons proches connus. */
     private static boolean map(String id) {
         return id.startsWith("map:");
@@ -151,6 +156,12 @@ public final class ScreenGallery {
                     mc.setScreen(new fr.pioneers.society.village.client.VillageMapScreen(null));
                 } else if ("village:notebook".equals(id)) {
                     fr.pioneers.society.rp.client.RpClient.openNotebook("village");
+                } else if (plan(id)) {
+                    //1.1.0 (lot 16) : rien a ouvrir ; le temps que les sections se dessinent, sans interface
+                    mc.options.hideGui = true;
+                    phase = 3;
+                    wait = 160;
+                    return;
                 } else {
                     server.execute(() -> open(server, mc, id));
                 }
@@ -159,6 +170,16 @@ public final class ScreenGallery {
             }
             case 3 -> {
                 fr.pioneers.logistics.robotics.client.RoboticsScreen.noTooltips = true;
+                if (plan(id)) {
+                    String name = id.replace(':', '_');
+                    Pioneers.LOGGER.info("GALERIE {} 0 0 {} {} {}", name, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(),
+                          mc.getWindow().getGuiScale());
+                    Screenshot.grab(mc.gameDirectory, "gallery_" + name + ".png", mc.getMainRenderTarget(), c -> {
+                    });
+                    phase = 4;
+                    wait = 2;
+                    return;
+                }
                 if (village(id) && mc.screen != null && !cornered) {
                     cursorCorner(mc);
                     cornered = true;
@@ -223,6 +244,7 @@ public final class ScreenGallery {
                 }
             }
             default -> {
+                mc.options.hideGui = false;
                 if (mc.screen != null) {
                     mc.player.closeContainer();
                     mc.setScreen(null);
@@ -320,6 +342,16 @@ public final class ScreenGallery {
             net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(it);
             fr.pioneers.equipment.gear.electric.ElectricCharge.setEnergy(stack, fr.pioneers.equipment.gear.electric.ElectricCharge.capacity(stack) * 3 / 4);
             p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            return false;
+        }
+        if (plan(id) && p != null) {
+            fr.pioneers.core.profile.PioneerProfile profile = fr.pioneers.core.profile.PioneerCap.find(p);
+            if (profile != null) {
+                profile.initiated = true;
+            }
+            if (!VillageGallery.plan(p, spot(p), id.substring(5))) {
+                Pioneers.LOGGER.info("GALERIE {} PLAN INCONNU", id);
+            }
             return false;
         }
         if (village(id) && p != null) {

@@ -59,6 +59,11 @@ public class VillageMapScreen extends VillageScreen {
     private UUID founder;
     private CompoundTag view = new CompoundTag();
     private final List<P> parcels = new ArrayList<>();
+    /** 1.1.0 (lot 16) : chantiers en cours : emprise du plan, avancement, nom, bloc Chantier. */
+    private record Site(int x0, int z0, int x1, int z1, int pct, String name, BlockPos jp) {
+    }
+
+    private final List<Site> sites = new ArrayList<>();
     private final List<Hb> people = new ArrayList<>();
     private final List<Pb> problems = new ArrayList<>();
     private final List<Blk> blocks = new ArrayList<>();
@@ -155,6 +160,7 @@ public class VillageMapScreen extends VillageScreen {
 
     private void parse() {
         parcels.clear();
+        sites.clear();
         for (Tag tag : view.getList("parcels", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) tag;
             int[] b = c.getIntArray("b");
@@ -164,6 +170,10 @@ public class VillageMapScreen extends VillageScreen {
             ParcelType type = ParcelType.byId(c.getString("type"));
             Component name = c.getString("name").isEmpty() ? Component.translatable("parcel.pioneers.type." + type.id())
                                                            : Component.literal(c.getString("name"));
+            int[] sb = c.getIntArray("site");
+            if (sb.length == 5 && c.contains("jp")) {
+                sites.add(new Site(sb[0], sb[1], sb[2], sb[3], sb[4], c.getString("siteName"), NbtUtils.readBlockPos(c.getCompound("jp"))));
+            }
             parcels.add(new P(c.getInt("id"), type, name, !c.getString("name").isEmpty(), b[0], b[1], b[2] + 1, b[3] + 1, c.contains("fault") ? c.getString("fault") : null,
                   c.contains("job") ? c.getString("job") : null, c.contains("jp") ? NbtUtils.readBlockPos(c.getCompound("jp")) : null,
                   c.getInt("lvl"), c.getInt("w"), c.getInt("mw"), c.getByte("st"), json(c.getString("ph")), stack(c.getString("crop"))));
@@ -383,6 +393,22 @@ public class VillageMapScreen extends VillageScreen {
                 }
             }
         }
+        //1.1.0 (lot 16) : chantiers en cours (contour orange en tirets, avancement) ; clic : le Chantier
+        if (fJobs) {
+            for (Site st : sites) {
+                dashed(g, st.x0(), st.z0(), st.x1(), st.z1(), 0xFFE8A040);
+                if (overMap && mwx >= st.x0() && mwx < st.x1() && mwz >= st.z0() && mwz < st.z1()) {
+                    tip = List.of(Component.translatable("village.pioneers.map.site", st.name(), st.pct() + " %"),
+                          Component.translatable("village.pioneers.map.click_job").withStyle(net.minecraft.ChatFormatting.GRAY));
+                    BlockPos jp = st.jp();
+                    action = () -> openJob(jp);
+                }
+                if (bpp <= 1) {
+                    float lx = (sx(st.x0()) + sx(st.x1())) / 2F, ly = sy(st.z1()) - 7;
+                    GuiDraw.center(g, font, Component.literal(st.pct() + " %"), lx, ly, 0.55F, 0xFFE8A040, Math.max(16, sx(st.x1()) - sx(st.x0())));
+                }
+            }
+        }
         //repere qui clignote
         if (Util.getMillis() < flashUntil && (Util.getMillis() / 250) % 2 == 0) {
             outline(g, flashX0, flashZ0, flashX1, flashZ1, 0xFFFFFFFF);
@@ -469,6 +495,19 @@ public class VillageMapScreen extends VillageScreen {
         int a = Math.round(sx(x0)), b = Math.round(sy(z0)), c = Math.round(sx(x1)), d = Math.round(sy(z1));
         if (c - a >= 2 && d - b >= 2) {
             g.renderOutline(a, b, c - a, d - b, argb);
+        }
+    }
+
+    /** Contour en tirets (chantier en cours). */
+    private void dashed(GuiGraphics g, double x0, double z0, double x1, double z1, int argb) {
+        int a = Math.round(sx(x0)), b = Math.round(sy(z0)), c = Math.round(sx(x1)), d = Math.round(sy(z1));
+        for (int x = a; x < c; x += 4) {
+            g.fill(x, b, Math.min(c, x + 2), b + 1, argb);
+            g.fill(x, d - 1, Math.min(c, x + 2), d, argb);
+        }
+        for (int y = b; y < d; y += 4) {
+            g.fill(a, y, a + 1, Math.min(d, y + 2), argb);
+            g.fill(c - 1, y, c, Math.min(d, y + 2), argb);
         }
     }
 

@@ -430,7 +430,8 @@ public final class Supply {
     /** Ce qu'il porte (prise, ou objet ramasse en chemin) va au stockage de son bloc metier, s'il y a la place. Jamais le Coursier. */
     @Nullable
     public static Activity.Task bringBack(Activity.Ctx c) {
-        if (c.kind == JobKind.VILLAGE_WAREHOUSE) {
+        //le Coursier porte ses livraisons ; le Batisseur (lot 16) porte ses materiaux et range lui-meme ce qui ne sert plus
+        if (c.kind == JobKind.VILLAGE_WAREHOUSE || c.kind == JobKind.CONSTRUCTION_SITE) {
             return null;
         }
         SimpleContainer inv = c.h.getInventory();

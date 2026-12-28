@@ -518,6 +518,8 @@ public final class HabitantGoals {
         @Nullable
         private fr.pioneers.society.village.job.Activity.Task task;
         private boolean done;
+        /** 1.1.0 (lot 16) : le Batisseur est deja monte sur son echafaudage pour cette tache. */
+        private boolean perched;
 
         JobWork(HabitantEntity h) {
             this.h = h;
@@ -592,7 +594,7 @@ public final class HabitantGoals {
             }
             h.data().jobStatus = status;
             //bulle : arret qui demande le joueur (pas « assez de stock » ni « rien a faire »), avec l'objet qui manque (lot 10)
-            boolean blocked = !"enough".equals(status) && !"nothing".equals(status) && !"waiting_stock".equals(status);
+            boolean blocked = fr.pioneers.society.village.job.JobStatus.blocking(status);
             h.bubble(blocked ? 1 : 0);
             h.need(blocked ? fr.pioneers.society.village.job.JobStatus.need(sl, tile, status) : net.minecraft.world.item.ItemStack.EMPTY);
             if (blocked && tile.records.stop(sl, status)) {
@@ -605,6 +607,7 @@ public final class HabitantGoals {
         public void start() {
             long now = h.level().getGameTime();
             done = false;
+            perched = false;
             arrived = -1;
             repath = now + 40;
             giveUp = now + 400;
@@ -678,7 +681,9 @@ public final class HabitantGoals {
                 }
             }
             double dx = h.getX() - (t.getX() + 0.5), dz = h.getZ() - (t.getZ() + 0.5), dy = h.getY() - t.getY();
-            boolean close = dx * dx + dz * dz <= 6.25 && Math.abs(dy) <= 3.5;
+            //1.1.0 (lot 16) : geste de loin (Batisseur : un toit se pose depuis le sol, une fondation depuis le bord)
+            boolean close = task != null && task.far() ? dx * dx + dz * dz <= 20.25 && dy >= -9.5 && dy <= 4.5
+                                                       : dx * dx + dz * dz <= 6.25 && Math.abs(dy) <= 3.5;
             if (arrived < 0 && close && via == null) {
                 arrived = now;
                 h.getNavigation().stop();
@@ -712,6 +717,14 @@ public final class HabitantGoals {
             } else if (now >= giveUp) {
                 ctx.tile.skip.put(t.immutable(), now + 6000);
                 done = true;
+            } else if (task != null && task.far() && !perched && now >= giveUp - 300 && h.getNavigation().isDone()) {
+                //1.1.0 (lot 16) : le Batisseur que le chemin ne mene pas a portee (haut d'un mur, tour) monte sur son echafaudage
+                perched = true;
+                BlockPos spot = fr.pioneers.society.village.job.BuildActivity.perch(ctx.level, t);
+                if (spot != null) {
+                    h.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+                    h.level().playSound(null, spot, net.minecraft.sounds.SoundEvents.LADDER_STEP, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 1F);
+                }
             } else if (now >= repath && h.getNavigation().isDone()) {
                 repath = now + 40;
                 walkTo(h, via != null ? via : t, WALK);

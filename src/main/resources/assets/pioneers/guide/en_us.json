@@ -18749,6 +18749,14 @@
     },
     {
      "section": "The player village",
+     "title": "The construction site and the builder",
+     "items": [
+      "pioneers:construction_site"
+     ],
+     "text": "The §lConstruction Site§r (with a chest in its parcel) builds what you give it. Production: §6New plan…§r opens the §lplan Library§r (Hut, House, Workshop, Watchtower included, plus your copies), then the §lplanner§r: place the building (X: rotate), confirm, §6Give to the Builder§r. The planner can also clear a volume (demolish) and lay a road.\n• The §lBuilder§r studies the plan, removes what is in the way from §ltop to bottom§r, then places from §lbottom to top§r with the materials he fetches from the chest; what is missing becomes a village request (Courier, warehouse, other jobs).\n• The screen shows progress, the layer and the remaining materials; §6Repair§r, §6Demolish§r, §6Abandon§r; a house with beds traces its own parcel. Copying a building and pasting it in the same place has it §lmaintained§r."
+    },
+    {
+     "section": "The player village",
      "title": "Recruits, travelers, births",
      "items": [
       "pioneers:town_hall"

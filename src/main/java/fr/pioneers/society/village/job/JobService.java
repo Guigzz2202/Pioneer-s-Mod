@@ -170,6 +170,10 @@ public final class JobService {
         if (k != null && k != JobKind.VILLAGE_WAREHOUSE) {
             v.putBoolean("fetch", !t.settings.getBoolean("no_fetch"));
         }
+        if (k == JobKind.CONSTRUCTION_SITE) {
+            //1.1.0 (lot 16) : le chantier (plan, etape, avancement, devis) et ses reglages
+            v.put("site", SiteService.view(level, t));
+        }
         if (k == JobKind.GUARD_POST) {
             //1.1.0 (lot 15) : mode de garde, garde de nuit
             String mode = t.settings.getString("guard");
@@ -567,7 +571,8 @@ public final class JobService {
                 //1.1.0 (lot 13) : reglages du bloc : repondre aux demandes (artisan), aller chercher ce qui manque
                 String key = t.getString("key");
                 if ("no_answer".equals(key) && k != null && k.bench != null || "no_fetch".equals(key) && k != JobKind.VILLAGE_WAREHOUSE
-                    || "night".equals(key) && k == JobKind.GUARD_POST) {
+                    || "night".equals(key) && k == JobKind.GUARD_POST
+                    || ("no_debris".equals(key) || "maintain".equals(key) || "no_parcel".equals(key)) && k == JobKind.CONSTRUCTION_SITE) {
                     tile.settings.putBoolean(key, !tile.settings.getBoolean(key));
                     Supply.invalidate();
                 } else if ("guard".equals(key) && k == JobKind.GUARD_POST) {
@@ -609,6 +614,12 @@ public final class JobService {
                 paste(tile, c);
                 Supply.invalidate();
                 player.displayClientMessage(Component.translatable("job.pioneers.msg.pasted"), true);
+            }
+            case "site_show", "site_repair", "site_demolish", "site_cancel" -> {
+                //1.1.0 (lot 16) : boutons du Chantier
+                if (k == JobKind.CONSTRUCTION_SITE) {
+                    SiteService.op(player, level, tile, t.getString("op"));
+                }
             }
             case "tool_take" -> {
                 ItemStack tool = tile.tool.getStackInSlot(0);

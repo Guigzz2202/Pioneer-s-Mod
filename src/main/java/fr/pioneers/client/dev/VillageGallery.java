@@ -41,7 +41,7 @@ final class VillageGallery {
     @Nullable
     private static BlockPos pen;
     @Nullable
-    private static BlockPos carpenter, mine;
+    private static BlockPos carpenter, mine, site;
 
     private VillageGallery() {
     }
@@ -245,8 +245,101 @@ final class VillageGallery {
                 level.addFreshEntity(idle);
             }
         }
+        //1.1.0 (lot 16) : le Chantier (a l'ouest de la Ferme) et sa Maison de la Bibliotheque, deux couches deja posees
+        int sx = x - 24;
+        d.add(v.founder, sx, base - 4, z, sx + 4, base + 16, z + 4, base);
+        BlockPos sitePos = new BlockPos(sx, base, z);
+        level.setBlock(sitePos, JobBlocks.JOBS.get(JobKind.CONSTRUCTION_SITE).getBlock().defaultBlockState(), 3);
+        ParcelData.register(level, sitePos, JobKind.CONSTRUCTION_SITE.id());
+        BlockPos siteChest = new BlockPos(sx + 4, base, z + 4);
+        level.setBlock(siteChest, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(siteChest) instanceof ChestBlockEntity c) {
+            c.setItem(0, new ItemStack(Items.BIRCH_PLANKS, 48));
+            c.setItem(1, new ItemStack(Items.SPRUCE_STAIRS, 30));
+            c.setItem(2, new ItemStack(Items.GLASS_PANE, 4));
+            c.setItem(3, new ItemStack(Items.OAK_LOG, 6));
+        }
+        if (level.getBlockEntity(sitePos) instanceof JobTile st) {
+            st.tool.setStackInSlot(0, new ItemStack(Items.IRON_PICKAXE));
+            st.xp = 260;
+            fr.pioneers.logistics.robotics.client.Blueprint b = blueprint(level, "village_house");
+            if (b != null) {
+                BlockPos origin = new BlockPos(x - 15, base - 1, z + 1);
+                java.util.Map<BlockPos, BlockState> abs = placed(b, origin);
+                int n = 0;
+                for (java.util.Map.Entry<BlockPos, BlockState> e : abs.entrySet()) {
+                    if (e.getKey().getY() <= origin.getY() + 1 && !e.getValue().isAir()) {
+                        level.setBlock(e.getKey(), e.getValue(), 2 | 16);
+                        n++;
+                    }
+                }
+                fr.pioneers.logistics.robotics.works.WorksPlan plan = new fr.pioneers.logistics.robotics.works.WorksPlan();
+                plan.ops.add(fr.pioneers.logistics.robotics.works.WorksPlan.Op.place(fr.pioneers.logistics.robotics.works.WorksPlan.Kind.PASTE, abs));
+                fr.pioneers.society.village.job.BuildSite bs = fr.pioneers.society.village.job.SiteData.get(level).start(level, sitePos, plan,
+                      Component.translatable("plan.pioneers.village_house").getString());
+                bs.placed = n;
+            }
+            HabitantEntity builder = HabitantTypes.HABITANT.get().create(level);
+            if (builder != null) {
+                builder.moveTo(sx + 6.5, base, z + 6.5, 0, 0);
+                level.addFreshEntity(builder);
+                st.assign(builder);
+            }
+            site = sitePos;
+        }
         p.teleportTo(level, x + 3.5, base, z - 3.5, 0F, 30F);
         Pioneers.LOGGER.info("GALERIE : village pret (ferme {}, champ {}, maison {})", farm, field, house);
+    }
+
+    /** 1.1.0 (lot 16) : plan du village fourni avec le mod ({@code assets/pioneers/plans}), lu comme la Bibliotheque. */
+    @Nullable
+    static fr.pioneers.logistics.robotics.client.Blueprint blueprint(ServerLevel level, String id) {
+        try {
+            var res = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(Pioneers.rl("plans/" + id + ".nbt"));
+            if (res.isEmpty()) {
+                Pioneers.LOGGER.info("GALERIE plan {} INTROUVABLE", id);
+                return null;
+            }
+            try (java.io.InputStream in = res.get().open()) {
+                return fr.pioneers.logistics.robotics.client.Blueprint.load(id, net.minecraft.nbt.NbtIo.readCompressed(in),
+                      level.holderLookup(net.minecraft.core.registries.Registries.BLOCK));
+            }
+        } catch (java.io.IOException e) {
+            Pioneers.LOGGER.info("GALERIE plan {} ILLISIBLE : {}", id, e.toString());
+            return null;
+        }
+    }
+
+    /** Cases du plan posees a partir de {@code origin} (coin bas). */
+    static java.util.Map<BlockPos, BlockState> placed(fr.pioneers.logistics.robotics.client.Blueprint b, BlockPos origin) {
+        java.util.Map<BlockPos, BlockState> out = new java.util.LinkedHashMap<>();
+        b.blocks().forEach((rel, st) -> out.put(origin.offset(rel), st));
+        return out;
+    }
+
+    /**
+     * 1.1.0 (lot 16) : un plan du village bati d'un coup (apercu dans le monde, {@code plan:<id>}) ; le joueur vole et le regarde depuis le
+     * sud-est, a bonne distance. Rend vrai si le plan a ete trouve.
+     */
+    static boolean plan(ServerPlayer p, BlockPos pos, String id) {
+        ServerLevel level = p.serverLevel();
+        fr.pioneers.logistics.robotics.client.Blueprint b = blueprint(level, id);
+        if (b == null) {
+            return false;
+        }
+        //au sol (le joueur vole apres le premier plan : sa hauteur ne dit plus ou est le sol)
+        int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        BlockPos origin = new BlockPos(pos.getX(), ground - 1, pos.getZ());
+        placed(b, origin).forEach((at, st) -> level.setBlock(at, st, 2 | 16));
+        double cx = origin.getX() + b.sx() / 2.0, cz = origin.getZ() + b.sz() / 2.0, cy = origin.getY() + b.sy() * 0.45;
+        double reach = Math.max(b.sx(), Math.max(b.sz(), b.sy())) * 1.1 + 3;
+        double ex = cx + reach * 0.62, ez = cz + reach * 0.78, ey = cy + reach * 0.55;
+        float yaw = (float) Math.toDegrees(Math.atan2(-(cx - ex), cz - ez));
+        float pitch = (float) Math.toDegrees(Math.atan2(ey - cy, Math.hypot(cx - ex, cz - ez)));
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+        p.teleportTo(level, ex, ey, ez, yaw, pitch);
+        return true;
     }
 
     static void open(ServerPlayer p, String what) {
@@ -285,6 +378,12 @@ final class VillageGallery {
             case "mine" -> {
                 if (mine != null) {
                     JobService.open(p, level, mine);
+                }
+            }
+            //1.1.0 (lot 16) : le Chantier (plan, avancement, devis)
+            case "site" -> {
+                if (site != null) {
+                    JobService.open(p, level, site);
                 }
             }
             //1.1.0 (lot 11) : l'ecran de l'hotel de ville (tableau de bord)
