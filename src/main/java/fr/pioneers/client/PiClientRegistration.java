@@ -220,7 +220,6 @@ public final class PiClientRegistration {
         event.register(PiKeys.RESEARCH);
         event.register(PiKeys.ROBOTICS);
         event.register(PiKeys.GEAR);
-        event.register(PiKeys.PET_RECALL);   //1.0.5-beta (lot 5) : rappel des animaux
         event.register(PiKeys.JETPACK_MODE);
         event.register(PiKeys.GUIDE);
         event.register(PiKeys.JOURNEY);

@@ -506,35 +506,6 @@
    },
    {
     "items": [
-     "pioneers:acacia_cat_basket",
-     "pioneers:acacia_dog_kennel",
-     "pioneers:bamboo_cat_basket",
-     "pioneers:bamboo_dog_kennel",
-     "pioneers:birch_cat_basket",
-     "pioneers:birch_dog_kennel",
-     "pioneers:cherry_cat_basket",
-     "pioneers:cherry_dog_kennel",
-     "pioneers:crimson_cat_basket",
-     "pioneers:crimson_dog_kennel",
-     "pioneers:dark_oak_cat_basket",
-     "pioneers:dark_oak_dog_kennel",
-     "pioneers:jungle_cat_basket",
-     "pioneers:jungle_dog_kennel",
-     "pioneers:mangrove_cat_basket",
-     "pioneers:mangrove_dog_kennel",
-     "pioneers:oak_cat_basket",
-     "pioneers:oak_dog_kennel",
-     "pioneers:spruce_cat_basket",
-     "pioneers:spruce_dog_kennel",
-     "pioneers:warped_cat_basket",
-     "pioneers:warped_dog_kennel"
-    ],
-    "lines": [
-     "jei.pioneers.info.pet_home"
-    ]
-   },
-   {
-    "items": [
      "pioneers:acacia_gun_rack",
      "pioneers:bamboo_gun_rack",
      "pioneers:birch_gun_rack",

@@ -15,14 +15,7 @@ import fr.pioneers.building.home.bag.BagLedger;
 import fr.pioneers.building.home.bag.BagStore;
 import fr.pioneers.building.home.bag.BagUpgradeRecipe;
 import fr.pioneers.building.home.bag.StorageBagMenu;
-import fr.pioneers.world.hunt.HerdData;
-import fr.pioneers.world.hunt.HerdEvents;
-import fr.pioneers.world.hunt.HuntRules;
-import fr.pioneers.world.pet.PetDog;
-import fr.pioneers.world.pet.PetMenu;
-import fr.pioneers.world.pet.PiPets;
 import java.util.List;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -276,43 +269,6 @@ public final class PatchP105Lot31Tests {
         Gt.equal(500, ol.total(), "contenu garde");
         grid.setItem(4, out);
         Gt.check(!up.matches(grid, s.level), "un sac de niveau II ne repasse pas la recette du niveau II");
-        s.done();
-    }
-
-    // ------------------------------------------------------------------ 4. bouton Chasse
-
-    @GameTest(template = Gt.BORDER, batch = "pioneers_p105_31_hunt", timeoutTicks = 20)
-    public static void p105_31_bouton_chasse(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        ServerPlayer p = s.player("p31h", "Artemis", new BlockPos(3, 1, 3));
-        PetDog dog = PatchP105Lot28Tests.add(s, PiPets.DOGS.get(1).get(), h.absolutePos(new BlockPos(5, 1, 5)));
-        dog.tame(p);
-        //aucun troupeau du serveur pres d'ici
-        HerdData data = HerdData.get(s.server);
-        java.util.Map<Integer, HerdData.Herd> saved = new java.util.HashMap<>();
-        for (HerdData.Herd x : List.copyOf(data.herds())) {
-            saved.put(x.id, x);
-            data.remove(x.id);
-        }
-        s.onCleanup(() -> saved.values().forEach(data::put));
-        PetMenu menu = new PetMenu(0, p.getInventory(), dog, p);
-        Gt.equal(0, menu.get(PetMenu.HUNT_LIT), "sans troupeau : bouton Chasse eteint");
-        double reach = HerdEvents.scentOf(dog, p) * HuntRules.TRAIL_FACTOR;
-        BlockPos near = dog.blockPosition().offset((int) (reach * 0.5), 0, 0), far = dog.blockPosition().offset((int) (reach + 20), 0, 0);
-        HerdData.Herd herd = data.add(p.getUUID(), "minecraft:horse", near, s.level.getGameTime());
-        herd.members.add(UUID.randomUUID());
-        s.onCleanup(() -> data.remove(herd.id));
-        menu.recheckHunt();
-        Gt.equal(1, menu.get(PetMenu.HUNT_LIT), "troupeau a portee du flair : bouton allume");
-        herd.disperse = s.level.getGameTime();
-        menu.recheckHunt();
-        Gt.equal(0, menu.get(PetMenu.HUNT_LIT), "troupeau en dispersion : eteint");
-        data.remove(herd.id);
-        HerdData.Herd away = data.add(p.getUUID(), "minecraft:horse", far, s.level.getGameTime());
-        away.members.add(UUID.randomUUID());
-        s.onCleanup(() -> data.remove(away.id));
-        menu.recheckHunt();
-        Gt.equal(0, menu.get(PetMenu.HUNT_LIT), "troupeau hors de portee du flair (" + Math.round(reach) + " blocs) : eteint");
         s.done();
     }
 

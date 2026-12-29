@@ -13856,7 +13856,7 @@
       "pioneers:lead_ball",
       "pioneers:lamp_oil"
      ],
-     "text": "Depuis la 1.0.5, le monde §6vit§r : il change avec les saisons, ses animaux restent, se reproduisent et se chassent. Ce chapitre réunit tout, dans l'ordre où on le découvre en jouant :\n• §lLes saisons§r : un calendrier de 4 saisons de 30 jours ; le climat, les couleurs et le temps changent ; ce que l'on peut semer aussi.\n• §lLa serre§r : une pièce fermée de vitres de serre et son régulateur ; climat idéal en toute saison.\n• §lLa faune§r : les animaux ne disparaissent plus ; chaque zone de 128 blocs se repeuple loin des joueurs.\n• §lChiens et chats§r : races, maître par l'étiquette, niche et panier, modes, touche Rappel (§lG§r).\n• §lLa chasse§r : troupeaux, chien pisteur, savoir-faire Chasse, mousquet, revolver, harpon.\n• §lL'huile de lampe§r : l'huile de poisson en bouteille, combustible des lampes.\n• §lRéglages du serveur§r : ce que l'administrateur peut régler.\nLes renvois ci-dessous mènent à la première page de chaque partie.",
+     "text": "Depuis la 1.0.5, le monde §6vit§r : il change avec les saisons, ses animaux restent, se reproduisent et se chassent. Ce chapitre réunit tout, dans l'ordre où on le découvre en jouant :\n• §lLes saisons§r : un calendrier de 4 saisons de 30 jours ; le climat, les couleurs et le temps changent ; ce que l'on peut semer aussi.\n• §lLa serre§r : une pièce fermée de vitres de serre et son régulateur ; climat idéal en toute saison.\n• §lLa faune§r : les animaux ne disparaissent plus ; chaque zone de 128 blocs se repeuple loin des joueurs.\n• §lChiens et chats§r : huit races de chiens et huit races de chats.\n• §lLa chasse§r : troupeaux, savoir-faire Chasse, mousquet, revolver, harpon.\n• §lL'huile de lampe§r : l'huile de poisson en bouteille, combustible des lampes.\n• §lRéglages du serveur§r : ce que l'administrateur peut régler.\nLes renvois ci-dessous mènent à la première page de chaque partie.",
      "flow": [
       [
        {
@@ -13900,15 +13900,15 @@
       },
       {
        "chapter": "living",
+       "page": 7
+      },
+      {
+       "chapter": "living",
+       "page": 10
+      },
+      {
+       "chapter": "living",
        "page": 11
-      },
-      {
-       "chapter": "living",
-       "page": 14
-      },
-      {
-       "chapter": "living",
-       "page": 15
       }
      ]
     },
@@ -14035,7 +14035,7 @@
       "pioneers:european_tabby_cat_spawn_egg",
       "pioneers:maine_coon_cat_spawn_egg"
      ],
-     "text": "Le loup est devenu le §6chien sauvage§r : un bâtard au poil hirsute. Apprivoisez-le avec des os comme avant : il devient aussitôt un §lchien d'une race tirée au hasard§r.\n• §l8 races de chiens§r : berger allemand, labrador, border collie, husky, beagle, saint-bernard, braque, teckel. Chacune a sa silhouette et ses §laptitudes§r : §lflair§r (portée de pistage à la chasse, de 24 à 64 blocs), §lvitesse§r, §lforce§r (santé de 16 à 30 et morsure), §lendurance au froid§r (un chien frileux ralentit dans le froid, le husky jamais).\n• §l8 races de chats§r : européen tigré, siamois, persan, maine coon, chartreux, bengal, norvégien, sphynx. Les chats errants des villages prennent la race de leur robe. Aptitudes : §lpêche§r, §lchasse à la vermine§r, §lindépendance§r (un chat indépendant vient vous voir moins souvent).\n• Deux parents de la même race font des petits de cette race ; de races différentes, l'une des deux.\n• Vos anciens loups apprivoisés sont devenus des chiens de race : même maître, même collier, même nom.",
+     "text": "Le loup est devenu le §6chien sauvage§r : un bâtard au poil hirsute. Apprivoisez-le avec des os comme avant : il devient aussitôt un §lchien d'une race tirée au hasard§r.\n• §l8 races de chiens§r : berger allemand, labrador, border collie, husky, beagle, saint-bernard, braque, teckel.\n• §l8 races de chats§r : européen tigré, siamois, persan, maine coon, chartreux, bengal, norvégien, sphynx. Les chats errants des villages prennent la race de leur robe.\n• Chaque race a sa silhouette, sa taille et sa robe. Pour le reste, ils se comportent comme le loup et le chat du jeu : clic droit pour s'asseoir ou suivre, collier à teindre.\n• Deux parents de la même race font des petits de cette race ; de races différentes, l'une des deux.\n• Vos anciens loups apprivoisés sont devenus des chiens de race : même maître, même collier, même nom.",
      "flow": [
       [
        {
@@ -14057,97 +14057,14 @@
      ]
     },
     {
-     "section": "Chiens et chats",
-     "title": "Maître et adoption",
-     "items": [
-      "minecraft:name_tag",
-      "pioneers:labrador_dog_spawn_egg",
-      "pioneers:siamese_cat_spawn_egg",
-      "minecraft:horse_spawn_egg"
-     ],
-     "text": "Pour être le §6maître§r d'un animal, il faut lui §ldonner un nom avec une étiquette§r. Cela vaut pour les chiens, les chats et les §lmontures§r (chevaux, ânes, mulets, lamas, chameaux, dromadaires).\n• Sans nom, un animal apprivoisé obéit à celui qui l'a apprivoisé, mais §ln'a pas de maître§r : pas de rappel, pas de protection.\n• Un animal qui a un maître §lne peut pas être blessé par les autres joueurs§r, sauf si vos clans sont en §lguerre ouverte§r. Personne d'autre ne peut le renommer.\n• Pour le §lcéder§r : dans son interface, cochez §l« Autoriser les autres à l'adopter »§r. Le prochain joueur qui le renomme à l'étiquette devient son maître, et la case se décoche.\n• Animaux déjà apprivoisés et nommés avant la 1.0.5 : vous en êtes déjà le maître."
-    },
-    {
-     "section": "Chiens et chats",
-     "title": "Niche, panier et territoire",
-     "items": [
-      "pioneers:oak_dog_kennel",
-      "pioneers:spruce_dog_kennel",
-      "pioneers:oak_cat_basket",
-      "pioneers:birch_cat_basket",
-      "minecraft:lead"
-     ],
-     "text": "La §6niche§r (chien) et le §6panier§r (chat) se fabriquent à l'§létabli agricole§r avec une scie, dans tous les bois des meubles. Amenez votre animal §len laisse§r et faites un clic droit sur le bloc (ou « Lier » dans son interface) : il passe en mode §lAutonome§r.\n• Il vit dans un §lterritoire de 30 blocs§r autour de sa maison et n'en sort pas. §lLa nuit§r, et parfois le jour, il rentre dormir : couché devant sa niche, §len boule§r dans son panier.\n• De temps en temps, il §lvient vous voir§r si vous êtes dans le territoire ou à côté, reste quelques minutes près de vous, puis repart.\n• §lLe chien§r aboie contre les monstres et les prédateurs qui entrent dans le territoire et §ldéfend le bétail§r : il court aussitôt (moins d'une seconde) sur les chiens sauvages, les renards et les vrais loups. En mode §lSuivre§r ou §lChasse§r, il vous défend aussi : un loup ou un prédateur à moins de 16 blocs de vous ou de lui.\n• §lLe chat§r chasse la vermine du territoire (poissons d'argent, endermites). De jour, toutes les 3 à 8 minutes, il va §lpêcher§r dans l'eau la plus proche de son panier (une mare suffit) et §lrapporte le poisson dans son panier§r (3 cases). Clic droit main vide sur le panier, ou un entonnoir dessous, pour les récupérer.\n• Si la niche ou le panier est cassé, l'animal se remet à vous suivre.",
-     "flow": [
-      [
-       {
-        "label": "En laisse",
-        "item": "minecraft:lead",
-        "done": true
-       },
-       {
-        "label": "Clic droit",
-        "item": "pioneers:oak_dog_kennel",
-        "next": true
-       },
-       {
-        "label": "Autonome, 30 blocs",
-        "item": "pioneers:oak_cat_basket",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Chiens et chats",
-     "title": "Modes et interface",
-     "items": [
-      "pioneers:beagle_dog_spawn_egg",
-      "pioneers:braque_dog_spawn_egg",
-      "pioneers:bengal_cat_spawn_egg"
-     ],
-     "text": "§lMaj + clic droit, main vide§r, sur votre animal ouvre son §6interface§r : nom et race, maître, santé, niche ou panier lié (coordonnées), aptitudes, mode, case d'adoption. Pour une monture : race, maître, adoption et un bouton §lInventaire§r (ou Sacoches si elle porte un bât).\n• §lAutonome§r : autour de sa maison (il faut une niche ou un panier).\n• §lSuivre§r : comme avant, il vous suit et vous rejoint d'un bond.\n• §lAssis§r : il ne bouge plus (un clic droit simple le fait aussi asseoir ou lever).\n• §lChasse§r (chien) : il peut quitter son territoire, §lpiste le gibier§r le plus proche dans la portée de son flair et vous y guide : il avance, s'arrête pour vous attendre, puis marque l'arrêt et §laboie vers la bête§r. Il arrête la chasse quand vous le rappelez."
-    },
-    {
-     "section": "Chiens et chats",
-     "title": "Le rappel",
-     "items": [
-      "pioneers:saint_bernard_dog_spawn_egg",
-      "pioneers:persian_cat_spawn_egg",
-      "minecraft:horse_spawn_egg",
-      "minecraft:ender_pearl"
-     ],
-     "text": "La touche §6Rappel§r (§lG§r par défaut, réglable dans Options › Commandes, catégorie Pioneer's) rappelle §ltous les animaux dont vous êtes le maître§r : chiens, chats et montures. Ils sont §ltéléportés près de vous§r, sur un sol sûr, §lsans limite de distance§r, même depuis une autre dimension.\n• Un animal resté dans une région non chargée est retrouvé à sa dernière place connue : sa région est chargée le temps du rappel.\n• §lMaintenez§r la touche : une §lroue§r montre chacun de vos animaux (nom, distance ou dimension) ; relâchez sur l'un d'eux pour ne rappeler que lui.\n• Un animal rappelé passe en mode §lSuivre§r (il se relève s'il était assis, cesse de chasser). Une monture montée par un autre joueur, ou attachée dans une caravane, n'est pas rappelée.\n• Un délai de quelques secondes sépare deux rappels (réglage du serveur).\n• La touche des modules de l'équipement passe sur §lR§r.",
-     "flow": [
-      [
-       {
-        "label": "Maître",
-        "item": "minecraft:name_tag",
-        "done": true
-       },
-       {
-        "label": "Touche G",
-        "item": "pioneers:husky_dog_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Téléporté près de vous",
-        "item": "minecraft:ender_pearl",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
      "section": "La chasse",
-     "title": "Troupeaux et chien pisteur",
+     "title": "Troupeaux",
      "items": [
       "minecraft:sheep_spawn_egg",
       "minecraft:horse_spawn_egg",
-      "pioneers:labrador_dog_spawn_egg",
       "pioneers:lead_ball"
      ],
-     "text": "De temps en temps (une fois tous les §l3 à 6 jours de jeu§r au plus), un §6troupeau§r de §l4 à 10 bêtes§r arrive près de vous, à §l48 à 96 blocs§r, hors de votre vue, jamais dans un village ni dans un claim. Son espèce suit le biome et la saison : §lmoutons§r en forêt et en taïga, §lvaches§r et §lchevaux§r en plaine, §lcochons§r en forêt sombre et en taïga, §lchèvres§r en prairie et en montagne (sauf l'hiver), §llapins§r l'hiver, §lchevaux§r et §llamas§r en savane.\n• §lSignes§r : des §ltraces de pas§r au sol mènent au troupeau, on entend des §lcris au loin§r.\n• §lLe chien§r : en autonome près de sa niche, il §lgrogne§r puis §lvient vous chercher§r. Maj + clic droit sur lui : le bouton §lChasse§r brille §lseulement si un troupeau est à portée de son flair§r (sinon il est grisé : « Aucune chasse à portée »). En mode Chasse, il quitte son territoire, suit la §lpiste§r du troupeau (jusqu'à deux fois son flair), vous attend, marque l'arrêt et aboie vers la bête. Il revient en autonome à la fin du troupeau.\n• Si personne ne s'en approche en §lun jour de jeu§r, le troupeau §lse disperse et disparaît§r. Trouvé (un joueur à moins de 24 blocs), il reste ; un jour plus tard, les survivants s'en vont quand plus personne n'est près d'eux. Les bêtes d'un troupeau ne comptent pas dans le repeuplement et ne se reproduisent pas.\n• §lCompétence Chasse§r (17e du Carnet) : XP pour chaque gibier abattu (§ldouble§r de loin, à 24 blocs et plus, et double encore pour une bête dangereuse), pour un troupeau trouvé, et pour le §ldépeçage§r (chaque peau ou cuir du butin). Au niveau 10 : §l+30 %§r de viande et de cuir, rechargement §l−25 %§r, dispersion §l−30 %§r, flair du chien §l+50 %§r. L'§lÉclaireur§r a la Chasse en affinité, en plus du Combat et de la Récupération.",
+     "text": "De temps en temps (une fois tous les §l3 à 6 jours de jeu§r au plus), un §6troupeau§r de §l4 à 10 bêtes§r arrive près de vous, à §l48 à 96 blocs§r, hors de votre vue, jamais dans un village ni dans un claim. Son espèce suit le biome et la saison : §lmoutons§r en forêt et en taïga, §lvaches§r et §lchevaux§r en plaine, §lcochons§r en forêt sombre et en taïga, §lchèvres§r en prairie et en montagne (sauf l'hiver), §llapins§r l'hiver, §lchevaux§r et §llamas§r en savane.\n• §lSignes§r : des §ltraces de pas§r au sol mènent au troupeau, on entend des §lcris au loin§r.\n• Si personne ne s'en approche en §lun jour de jeu§r, le troupeau §lse disperse et disparaît§r. Trouvé (un joueur à moins de 24 blocs), il reste ; un jour plus tard, les survivants s'en vont quand plus personne n'est près d'eux. Les bêtes d'un troupeau ne comptent pas dans le repeuplement et ne se reproduisent pas.\n• §lCompétence Chasse§r (17e du Carnet) : XP pour chaque gibier abattu (§ldouble§r de loin, à 24 blocs et plus, et double encore pour une bête dangereuse), pour un troupeau trouvé, et pour le §ldépeçage§r (chaque peau ou cuir du butin). Au niveau 10 : §l+30 %§r de viande et de cuir, rechargement §l−25 %§r, dispersion §l−30 %§r. L'§lÉclaireur§r a la Chasse en affinité, en plus du Combat et de la Récupération.",
      "flow": [
       [
        {
@@ -14156,12 +14073,12 @@
         "done": true
        },
        {
-        "label": "Le chien grogne",
-        "item": "pioneers:labrador_dog_spawn_egg",
+        "label": "Traces et cris",
+        "item": "minecraft:sheep_spawn_egg",
         "next": true
        },
        {
-        "label": "Mode Chasse : la piste",
+        "label": "La chasse",
         "item": "pioneers:musket",
         "next": true
        },
@@ -14275,7 +14192,7 @@
       "pioneers:musket",
       "minecraft:command_block"
      ],
-     "text": "Le monde vivant se règle dans la §6configuration commune§r du serveur (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r, §lpets§r et §lhunt§r. Chaque réglage est commenté et borné.\n• §lseasons§r : durée d'une saison (1 à 120 jours, 30 par défaut ; le monde garde sa saison quand la durée change), intempéries de saison.\n• §lfauna§r : faune persistante (marche / arrêt), période du repeuplement (10 min), seuil (25 %), distances aux joueurs (64) et aux villages (48), IA allégée au-delà de 48 blocs, reproduction sauvage, troupeaux (délai, distance, taille) et §lplafonds par zone§r de 128 × 128 blocs.\n• §lpets§r : délai du rappel, rayon du territoire, protection des animaux qui ont un maître, pêche des chats.\n• §lhunt§r : dégâts des armes à feu contre les joueurs (§lfirearmPvpFactor§r, 0,5).\nLoin des joueurs, les bêtes décident 4 fois moins souvent. Commandes des opérateurs : §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
+     "text": "Le monde vivant se règle dans la §6configuration commune§r du serveur (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r et §lhunt§r. Chaque réglage est commenté et borné.\n• §lseasons§r : durée d'une saison (1 à 120 jours, 30 par défaut ; le monde garde sa saison quand la durée change), intempéries de saison.\n• §lfauna§r : faune persistante (marche / arrêt), période du repeuplement (10 min), seuil (25 %), distances aux joueurs (64) et aux villages (48), IA allégée au-delà de 48 blocs, reproduction sauvage, troupeaux (délai, distance, taille) et §lplafonds par zone§r de 128 × 128 blocs.\n• §lhunt§r : dégâts des armes à feu contre les joueurs (§lfirearmPvpFactor§r, 0,5).\nLoin des joueurs, les bêtes décident 4 fois moins souvent. Commandes des opérateurs : §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
     }
    ]
   },

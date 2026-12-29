@@ -15,7 +15,7 @@ public final class PiNetwork {
     private PiNetwork() {
     }
 
-    private static final String VERSION = "22"; //1.0.6-beta : menus des machines revus (jauges de ressources, moteur electrique, dynamo, chunkloads achetes ; une seule hausse pour toute la 1.0.6) ; //1.0.5-beta (lot 1) : calendrier des saisons (PacketSeason ; une seule hausse pour toute la 1.0.5) ; //1.0.4-beta (lot 1) : comptoir d entrepot (PacketWarehouse : demandes, liste de l entrepot ; une seule hausse pour toute la 1.0.4) ; //1.0.3-beta (lot 2) : gisements envoyes aux clients (PacketDeposits ; une seule hausse pour toute la 1.0.3) ; //Prochaine version (API Machine / Multibloc, lots 0 a 8c) : valeurs d interface NOMMEES, menus des machines a la geometrie v2, unites portees (une seule hausse pour toute la MAJ) ; //1.12.3 (lot F3) : piles de plus de 127 objets des buffers (PacketBigSlots) ; //1.12.1 (lot F1) : environnement de la minimap (PacketEnvironment) ; //1.12.0 (lot E4) : garde-robe cosmetique (CosmeticNet) ; //1.11 (D2b) : diagramme du cable logistique (PacketLogistic) ; //MAJ Recettes : verrou de recette (PacketRecipeLock) ; //1.9 : MAJ RP ; //1.6 : lots de la ferme (avant, 10 : notes des instruments ; 9 : fiches au regard ; 8 : elevage et peche ; 7 : chantiers en morceaux, synchro cinetique, ordinateurs)
+    private static final String VERSION = "23"; //1.0.7 : paquets des animaux de compagnie retires (interface, rappel, roue) ; //1.0.6-beta : menus des machines revus (jauges de ressources, moteur electrique, dynamo, chunkloads achetes ; une seule hausse pour toute la 1.0.6) ; //1.0.5-beta (lot 1) : calendrier des saisons (PacketSeason ; une seule hausse pour toute la 1.0.5) ; //1.0.4-beta (lot 1) : comptoir d entrepot (PacketWarehouse : demandes, liste de l entrepot ; une seule hausse pour toute la 1.0.4) ; //1.0.3-beta (lot 2) : gisements envoyes aux clients (PacketDeposits ; une seule hausse pour toute la 1.0.3) ; //Prochaine version (API Machine / Multibloc, lots 0 a 8c) : valeurs d interface NOMMEES, menus des machines a la geometrie v2, unites portees (une seule hausse pour toute la MAJ) ; //1.12.3 (lot F3) : piles de plus de 127 objets des buffers (PacketBigSlots) ; //1.12.1 (lot F1) : environnement de la minimap (PacketEnvironment) ; //1.12.0 (lot E4) : garde-robe cosmetique (CosmeticNet) ; //1.11 (D2b) : diagramme du cable logistique (PacketLogistic) ; //MAJ Recettes : verrou de recette (PacketRecipeLock) ; //1.9 : MAJ RP ; //1.6 : lots de la ferme (avant, 10 : notes des instruments ; 9 : fiches au regard ; 8 : elevage et peche ; 7 : chantiers en morceaux, synchro cinetique, ordinateurs)
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Pioneers.rl("main"),
           () -> VERSION, VERSION::equals, VERSION::equals);
@@ -369,22 +369,6 @@ public final class PiNetwork {
               .encoder(fr.pioneers.world.season.PacketSeason::encode)
               .decoder(fr.pioneers.world.season.PacketSeason::decode)
               .consumerMainThread(fr.pioneers.world.season.PacketSeason::handle)
-              .add();
-        //1.0.5-beta (lot 5) : interface d'un animal, rappel (touche G) et liste de la roue ; ajoutes EN FIN, VERSION 21 inchangee
-        CHANNEL.messageBuilder(fr.pioneers.world.pet.PacketPet.class, id++, NetworkDirection.PLAY_TO_SERVER)
-              .encoder(fr.pioneers.world.pet.PacketPet::encode)
-              .decoder(fr.pioneers.world.pet.PacketPet::decode)
-              .consumerMainThread(fr.pioneers.world.pet.PacketPet::handle)
-              .add();
-        CHANNEL.messageBuilder(fr.pioneers.world.pet.PacketPetRecall.class, id++, NetworkDirection.PLAY_TO_SERVER)
-              .encoder(fr.pioneers.world.pet.PacketPetRecall::encode)
-              .decoder(fr.pioneers.world.pet.PacketPetRecall::decode)
-              .consumerMainThread(fr.pioneers.world.pet.PacketPetRecall::handle)
-              .add();
-        CHANNEL.messageBuilder(fr.pioneers.world.pet.PacketPetList.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-              .encoder(fr.pioneers.world.pet.PacketPetList::encode)
-              .decoder(fr.pioneers.world.pet.PacketPetList::decode)
-              .consumerMainThread(fr.pioneers.world.pet.PacketPetList::handle)
               .add();
         //1.0.5-beta (lot 17) : comptoir d'entrepot : stock par differences, recette de JEI au panier, reglages des stations (destination,
         //regles « garder N ») ; ajoutes EN FIN, VERSION 21 inchangee

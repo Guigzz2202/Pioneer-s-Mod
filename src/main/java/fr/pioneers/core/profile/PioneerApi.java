@@ -123,11 +123,11 @@ public final class PioneerApi {
 
     /**
      * 1.0.5-beta (lot 10, decision 10 de la specification) : plafonds propres des effets de la Chasse (valeurs validees : +30 % de viande et de
-     * cuir, trophee x 2, -30 % de dispersion, +50 % de flair) ; 25 % pour tous les autres effets. Meme table que {@code SPEC_CEILINGS} de
+     * cuir, trophee x 2, -30 % de dispersion) ; 25 % pour tous les autres effets. Meme table que {@code SPEC_CEILINGS} de
      * T:rp/pioneer_data.py.
      */
     public static final Map<String, Double> CEILINGS = Map.of("hunting.yield", 0.30, "hunting.reload", 0.25,
-          "hunting.spread", 0.30, "hunting.scent", 0.50);
+          "hunting.spread", 0.30);
 
     public static double ceiling(String key) {
         return CEILINGS.getOrDefault(key, 0.25);

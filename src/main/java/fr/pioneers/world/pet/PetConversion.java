@@ -99,7 +99,6 @@ public final class PetConversion {
         boolean wolf = old instanceof Wolf;
         Entity ne = BreedConversion.convertTo(level, old, type);
         if (ne instanceof Pet p) {
-            p.brain().statsDue = true;
             converted++;
             if (wolf && p.self().getOwner() instanceof Player owner) {
                 owner.displayClientMessage(Component.translatable("pet.pioneers.msg.breed_revealed",

@@ -19,12 +19,6 @@ import fr.pioneers.world.hunt.HuntSettings;
 import fr.pioneers.world.hunt.HuntSkill;
 import fr.pioneers.world.hunt.MusketItem;
 import fr.pioneers.world.hunt.PiHunt;
-import fr.pioneers.world.pet.HuntEvents;
-import fr.pioneers.world.pet.PetDog;
-import fr.pioneers.world.pet.PetHomeBlock;
-import fr.pioneers.world.pet.PetMode;
-import fr.pioneers.world.pet.PetRegistry;
-import fr.pioneers.world.pet.PiPets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -72,7 +66,6 @@ public final class PatchP105Lot10Tests {
             if (!e.isRemoved()) {
                 e.discard();
             }
-            PetRegistry.get(s.server).remove(e.getUUID());
         });
         return e;
     }
@@ -160,38 +153,6 @@ public final class PatchP105Lot10Tests {
         Gt.check(beasts.stream().allMatch(Entity::isRemoved), "les betes disparaissent");
         Gt.check(HerdData.get(s.server).herd(herd.id) == null, "le troupeau est fini");
         s.done();
-    }
-
-    // ------------------------------------------------------------------ 2. le chien autonome grogne, Chasse mis en avant
-
-    @GameTest(template = Gt.LARGE, batch = "pioneers_p105_10_dog", timeoutTicks = 200)
-    public static void p105_10_chien_grogne_chasse_en_avant(GameTestHelper h) {
-        Gt.Scope s = Gt.begin(h);
-        grass(h, 30);
-        ServerPlayer p = s.player("hunta", "Diane", new BlockPos(4, 1, 4));
-        BlockPos kennel = h.absolutePos(new BlockPos(6, 1, 10));
-        s.level.setBlock(kennel, PiPets.KENNELS.get(0).getBlock().defaultBlockState(), 3);
-        PetDog dog = add(s, PiPets.DOGS.get(1).get(), new BlockPos(6, 1, 12));
-        dog.tame(p);
-        PetHomeBlock.link(dog, s.level, kennel, p);
-        Gt.equal(PetMode.AUTONOMOUS, dog.mode(), "chien lie a sa niche : autonome");
-        Gt.check(!HuntEvents.highlighted(dog, p), "sans troupeau : Chasse n'est pas mis en avant");
-        BlockPos c = h.absolutePos(new BlockPos(26, 1, 26));
-        HerdData.Herd herd = HerdEvents.spawnAt(s.level, p.getUUID(), c.getX(), c.getZ(), "minecraft:horse", HuntSettings.DEFAULT, noViewer(), 0);
-        Gt.check(herd != null, "troupeau pose");
-        forget(s, herd);
-        Gt.check(HuntEvents.highlighted(dog, p), "troupeau a portee : bouton Chasse mis en avant");
-        Gt.check(HuntEvents.herdNearby(dog), "le chien le sent (troupeau " + herd.species + " trouve " + herd.found + ", dispersion " + herd.disperse
-              + ", centre " + herd.center + ", chien " + dog.blockPosition() + ", " + dog.level().dimension().location() + ")");
-        h.startSequence()
-              .thenWaitUntil(() -> Gt.check(dog.brain().herdAlertUntil > s.level.getGameTime(), "le chien grogne (alerte)"))
-              .thenExecute(() -> {
-                  dog.setMode(PetMode.HUNT);
-                  Gt.check(HuntEvents.trailOf(dog, 64) != null, "en mode Chasse : il trouve la piste du troupeau");
-                  HerdEvents.update(s.level, herd.start + HuntRules.HERD_LIFE + 1);
-                  Gt.equal(PetMode.AUTONOMOUS, dog.mode(), "fin du troupeau : retour en autonome");
-              })
-              .thenExecute(s::done);
     }
 
     // ------------------------------------------------------------------ 3. mousquet : balle + poudre, puis tir

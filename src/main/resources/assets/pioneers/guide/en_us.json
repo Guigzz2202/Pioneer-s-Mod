@@ -13856,7 +13856,7 @@
       "pioneers:lead_ball",
       "pioneers:lamp_oil"
      ],
-     "text": "Since 1.0.5, the world is §6alive§r: it changes with the seasons, its animals stay, breed and can be hunted. This chapter gathers everything, in the order you discover it while playing:\n• §lSeasons§r: a calendar of 4 seasons of 30 days; climate, colors and weather change, and so does what you can sow.\n• §lThe greenhouse§r: a closed room of greenhouse panes and its regulator; ideal climate in every season.\n• §lWildlife§r: animals no longer despawn; each 128-block zone repopulates away from players.\n• §lDogs and cats§r: breeds, owner by name tag, kennel and basket, modes, Recall key (§lG§r).\n• §lHunting§r: herds, tracking dog, Hunting skill, musket, revolver, harpoon.\n• §lLamp oil§r: bottled fish oil, the fuel of lamps.\n• §lServer settings§r: what the administrator can adjust.\nThe links below lead to the first page of each part.",
+     "text": "Since 1.0.5, the world is §6alive§r: it changes with the seasons, its animals stay, breed and can be hunted. This chapter gathers everything, in the order you discover it while playing:\n• §lSeasons§r: a calendar of 4 seasons of 30 days; climate, colors and weather change, and so does what you can sow.\n• §lThe greenhouse§r: a closed room of greenhouse panes and its regulator; ideal climate in every season.\n• §lWildlife§r: animals no longer despawn; each 128-block zone repopulates away from players.\n• §lDogs and cats§r: eight dog breeds and eight cat breeds.\n• §lHunting§r: herds, Hunting skill, musket, revolver, harpoon.\n• §lLamp oil§r: bottled fish oil, the fuel of lamps.\n• §lServer settings§r: what the administrator can adjust.\nThe links below lead to the first page of each part.",
      "flow": [
       [
        {
@@ -13900,15 +13900,15 @@
       },
       {
        "chapter": "living",
+       "page": 7
+      },
+      {
+       "chapter": "living",
+       "page": 10
+      },
+      {
+       "chapter": "living",
        "page": 11
-      },
-      {
-       "chapter": "living",
-       "page": 14
-      },
-      {
-       "chapter": "living",
-       "page": 15
       }
      ]
     },
@@ -14035,7 +14035,7 @@
       "pioneers:european_tabby_cat_spawn_egg",
       "pioneers:maine_coon_cat_spawn_egg"
      ],
-     "text": "The wolf has become the §6wild dog§r: a shaggy mongrel. Tame it with bones as before: it instantly becomes a §ldog of a random breed§r.\n• §l8 dog breeds§r: German Shepherd, Labrador, Border Collie, Husky, Beagle, Saint Bernard, Pointer, Dachshund. Each has its own silhouette and §laptitudes§r: §lnose§r (tracking range when hunting, 24 to 64 blocks), §lspeed§r, §lstrength§r (16 to 30 health and bite), §lcold endurance§r (a chilly dog slows down in the cold, the Husky never does).\n• §l8 cat breeds§r: European Tabby, Siamese, Persian, Maine Coon, Chartreux, Bengal, Norwegian Forest Cat, Sphynx. Village strays take the breed of their coat. Aptitudes: §lfishing§r, §lvermin hunting§r, §lindependence§r (an independent cat comes to see you less often).\n• Two parents of the same breed have puppies or kittens of that breed; of different breeds, one of the two.\n• Your old tamed wolves have become breed dogs: same owner, same collar, same name.",
+     "text": "The wolf has become the §6wild dog§r: a shaggy mongrel. Tame it with bones as before: it instantly becomes a §ldog of a random breed§r.\n• §l8 dog breeds§r: German Shepherd, Labrador, Border Collie, Husky, Beagle, Saint Bernard, Pointer, Dachshund.\n• §l8 cat breeds§r: European Tabby, Siamese, Persian, Maine Coon, Chartreux, Bengal, Norwegian Forest Cat, Sphynx. Village strays take the breed of their coat.\n• Each breed has its own silhouette, size and coat. Otherwise they behave like the game's wolf and cat: right-click to sit or follow, collar to dye.\n• Two parents of the same breed have puppies or kittens of that breed; of different breeds, one of the two.\n• Your old tamed wolves have become breed dogs: same owner, same collar, same name.",
      "flow": [
       [
        {
@@ -14057,97 +14057,14 @@
      ]
     },
     {
-     "section": "Dogs and cats",
-     "title": "Owner and adoption",
-     "items": [
-      "minecraft:name_tag",
-      "pioneers:labrador_dog_spawn_egg",
-      "pioneers:siamese_cat_spawn_egg",
-      "minecraft:horse_spawn_egg"
-     ],
-     "text": "To be an animal's §6owner§r, you must §lgive it a name with a name tag§r. This applies to dogs, cats and §lmounts§r (horses, donkeys, mules, llamas, camels, dromedaries).\n• Without a name, a tamed animal obeys whoever tamed it, but §lhas no owner§r: no recall, no protection.\n• An animal with an owner §lcannot be hurt by other players§r, unless your clans are at §lopen war§r. Nobody else can rename it.\n• To §lgive it away§r: in its interface, tick §l“Let others adopt it”§r. The next player who renames it with a name tag becomes its owner, and the box unticks.\n• Animals tamed and named before 1.0.5: you already are their owner."
-    },
-    {
-     "section": "Dogs and cats",
-     "title": "Kennel, basket and territory",
-     "items": [
-      "pioneers:oak_dog_kennel",
-      "pioneers:spruce_dog_kennel",
-      "pioneers:oak_cat_basket",
-      "pioneers:birch_cat_basket",
-      "minecraft:lead"
-     ],
-     "text": "The §6kennel§r (dog) and the §6basket§r (cat) are made at the §lAgricultural Bench§r with a saw, in every furniture wood. Bring your animal §lon a lead§r and right-click the block (or “Link” in its interface): it switches to §lAutonomous§r mode.\n• It lives in a §l30-block territory§r around its home and never leaves it. §lAt night§r, and sometimes during the day, it goes home to sleep: lying in front of its kennel, §lcurled up§r in its basket.\n• Now and then it §lcomes to see you§r if you are in or near the territory, stays a few minutes by your side, then leaves.\n• §lThe dog§r barks at monsters and predators entering the territory and §ldefends livestock§r: it rushes at once (in under a second) at wild dogs, foxes and real wolves. In §lFollow§r or §lHunt§r mode it also defends you: a wolf or a predator within 16 blocks of you or of it.\n• §lThe cat§r hunts the territory's vermin (silverfish, endermites). In the daytime, every 3 to 8 minutes, it goes §lfishing§r in the water closest to its basket (a pond will do) and §lbrings the fish back into its basket§r (3 slots). Right-click the basket with an empty hand, or put a hopper below, to collect them.\n• If the kennel or the basket is broken, the animal follows you again.",
-     "flow": [
-      [
-       {
-        "label": "On a lead",
-        "item": "minecraft:lead",
-        "done": true
-       },
-       {
-        "label": "Right-click",
-        "item": "pioneers:oak_dog_kennel",
-        "next": true
-       },
-       {
-        "label": "Autonomous, 30 blocks",
-        "item": "pioneers:oak_cat_basket",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
-     "section": "Dogs and cats",
-     "title": "Modes and interface",
-     "items": [
-      "pioneers:beagle_dog_spawn_egg",
-      "pioneers:braque_dog_spawn_egg",
-      "pioneers:bengal_cat_spawn_egg"
-     ],
-     "text": "§lShift + right-click with an empty hand§r on your animal opens its §6interface§r: name and breed, owner, health, linked kennel or basket (coordinates), aptitudes, mode, adoption box. For a mount: breed, owner, adoption and an §lInventory§r button (or Packs if it carries a pack saddle).\n• §lAutonomous§r: around its home (it needs a kennel or a basket).\n• §lFollow§r: as before, it follows you and catches up in a leap.\n• §lSit§r: it no longer moves (a plain right-click also makes it sit or stand).\n• §lHunt§r (dog): it may leave its territory, §ltracks the nearest game§r within reach of its nose and guides you to it: it moves ahead, stops to wait for you, then points and §lbarks toward the animal§r. It stops hunting when you recall it."
-    },
-    {
-     "section": "Dogs and cats",
-     "title": "Recalling",
-     "items": [
-      "pioneers:saint_bernard_dog_spawn_egg",
-      "pioneers:persian_cat_spawn_egg",
-      "minecraft:horse_spawn_egg",
-      "minecraft:ender_pearl"
-     ],
-     "text": "The §6Recall§r key (§lG§r by default, configurable in Options › Controls, Pioneer's category) recalls §levery animal you own§r: dogs, cats and mounts. They are §lteleported next to you§r, on safe ground, §lwith no distance limit§r, even from another dimension.\n• An animal left in an unloaded area is found at its last known place: its area is loaded for the time of the recall.\n• §lHold§r the key: a §lwheel§r shows each of your animals (name, distance or dimension); release on one of them to recall only that one.\n• A recalled animal switches to §lFollow§r mode (it stands up if it was sitting, stops hunting). A mount ridden by another player, or tied into a caravan, is not recalled.\n• A delay of a few seconds separates two recalls (server setting).\n• The gear modules key moves to §lR§r.",
-     "flow": [
-      [
-       {
-        "label": "Owner",
-        "item": "minecraft:name_tag",
-        "done": true
-       },
-       {
-        "label": "G key",
-        "item": "pioneers:husky_dog_spawn_egg",
-        "next": true
-       },
-       {
-        "label": "Teleported next to you",
-        "item": "minecraft:ender_pearl",
-        "next": true
-       }
-      ]
-     ]
-    },
-    {
      "section": "Hunting",
-     "title": "Herds and tracking dogs",
+     "title": "Herds",
      "items": [
       "minecraft:sheep_spawn_egg",
       "minecraft:horse_spawn_egg",
-      "pioneers:labrador_dog_spawn_egg",
       "pioneers:lead_ball"
      ],
-     "text": "Now and then (at most once every §l3 to 6 game days§r), a §6herd§r of §l4 to 10 animals§r arrives near you, §l48 to 96 blocks§r away, out of your sight, never in a village or a claim. Its species follows the biome and the season: §lsheep§r in forests and taigas, §lcows§r and §lhorses§r on plains, §lpigs§r in dark forests and taigas, §lgoats§r in meadows and mountains (except in winter), §lrabbits§r in winter, §lhorses§r and §lllamas§r in savannas.\n• §lSigns§r: §ltracks§r on the ground lead to the herd, you hear §ldistant calls§r.\n• §lThe dog§r: autonomous near its kennel, it §lgrowls§r then §lcomes to fetch you§r. Shift + right-click on it: the §lHunt§r button glows §lonly when a herd is within its scent range§r (otherwise it is grayed: “No hunt in range”). In Hunt mode it leaves its territory, follows the herd's §ltrail§r (up to twice its scent range), waits for you, points and barks toward the animal. It goes back to autonomous mode when the herd is over.\n• If nobody comes near within §lone game day§r, the herd §lscatters and disappears§r. Once found (a player within 24 blocks), it stays; a day later, the survivors leave when nobody is near them anymore. Herd animals do not count for repopulation and do not breed.\n• §lHunting skill§r (17th in the Notebook): XP for each game animal killed (§ldouble§r from afar, 24 blocks or more, and double again for a dangerous animal), for a herd found, and for §lskinning§r (each hide or leather in the loot). At level 10: §l+30%§r meat and leather, reloading §l−25%§r, spread §l−30%§r, dog scent §l+50%§r. The §lScout§r has Hunting as an affinity, on top of Combat and Salvage.",
+     "text": "Now and then (at most once every §l3 to 6 game days§r), a §6herd§r of §l4 to 10 animals§r arrives near you, §l48 to 96 blocks§r away, out of your sight, never in a village or a claim. Its species follows the biome and the season: §lsheep§r in forests and taigas, §lcows§r and §lhorses§r on plains, §lpigs§r in dark forests and taigas, §lgoats§r in meadows and mountains (except in winter), §lrabbits§r in winter, §lhorses§r and §lllamas§r in savannas.\n• §lSigns§r: §ltracks§r on the ground lead to the herd, you hear §ldistant calls§r.\n• If nobody comes near within §lone game day§r, the herd §lscatters and disappears§r. Once found (a player within 24 blocks), it stays; a day later, the survivors leave when nobody is near them anymore. Herd animals do not count for repopulation and do not breed.\n• §lHunting skill§r (17th in the Notebook): XP for each game animal killed (§ldouble§r from afar, 24 blocks or more, and double again for a dangerous animal), for a herd found, and for §lskinning§r (each hide or leather in the loot). At level 10: §l+30%§r meat and leather, reloading §l−25%§r, spread §l−30%§r. The §lScout§r has Hunting as an affinity, on top of Combat and Salvage.",
      "flow": [
       [
        {
@@ -14156,12 +14073,12 @@
         "done": true
        },
        {
-        "label": "The dog growls",
-        "item": "pioneers:labrador_dog_spawn_egg",
+        "label": "Tracks and calls",
+        "item": "minecraft:sheep_spawn_egg",
         "next": true
        },
        {
-        "label": "Hunt mode: the trail",
+        "label": "The hunt",
         "item": "pioneers:musket",
         "next": true
        },
@@ -14275,7 +14192,7 @@
       "pioneers:musket",
       "minecraft:command_block"
      ],
-     "text": "The living world is set in the server's §6common configuration§r (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r, §lpets§r and §lhunt§r. Every setting is commented and bounded.\n• §lseasons§r: length of a season (1 to 120 days, 30 by default; the world keeps its season when the length changes), seasonal weather.\n• §lfauna§r: persistent wildlife (on / off), repopulation period (10 min), threshold (25%), distances to players (64) and villages (48), lighter AI beyond 48 blocks, wild breeding, herds (delay, distance, size) and §lcaps per zone§r of 128 × 128 blocks.\n• §lpets§r: recall cooldown, territory radius, protection of animals that have an owner, cat fishing.\n• §lhunt§r: firearm damage against players (§lfirearmPvpFactor§r, 0.5).\nFar from players, animals make decisions 4 times less often. Operator commands: §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
+     "text": "The living world is set in the server's §6common configuration§r (§lpioneers-common.toml§r), sections §lseasons§r, §lfauna§r and §lhunt§r. Every setting is commented and bounded.\n• §lseasons§r: length of a season (1 to 120 days, 30 by default; the world keeps its season when the length changes), seasonal weather.\n• §lfauna§r: persistent wildlife (on / off), repopulation period (10 min), threshold (25%), distances to players (64) and villages (48), lighter AI beyond 48 blocks, wild breeding, herds (delay, distance, size) and §lcaps per zone§r of 128 × 128 blocks.\n• §lhunt§r: firearm damage against players (§lfirearmPvpFactor§r, 0.5).\nFar from players, animals make decisions 4 times less often. Operator commands: §l/pioneer season§r, §l/pioneer fauna§r, §l/pioneer hunt§r."
     }
    ]
   },

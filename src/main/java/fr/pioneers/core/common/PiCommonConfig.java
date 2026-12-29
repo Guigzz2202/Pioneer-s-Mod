@@ -88,11 +88,6 @@ public final class PiCommonConfig {
     public static final ForgeConfigSpec.DoubleValue HUNT_PVP_FACTOR;
     /** Plafonds par zone, dans l'ordre de {@link fr.pioneers.world.fauna.FaunaGroup}. */
     public static final ForgeConfigSpec.IntValue[] FAUNA_CAPS = new ForgeConfigSpec.IntValue[fr.pioneers.world.fauna.FaunaGroup.COUNT];
-    // 1.0.5-beta (lot 5) : chiens et chats, maitre, rappel
-    public static final ForgeConfigSpec.IntValue PET_RECALL_COOLDOWN;
-    public static final ForgeConfigSpec.IntValue PET_TERRITORY;
-    public static final ForgeConfigSpec.BooleanValue PET_PROTECTION;
-    public static final ForgeConfigSpec.BooleanValue PET_CAT_FISHING;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -303,21 +298,6 @@ public final class PiCommonConfig {
                         + g.defaultCap + ", de 0 (aucun repeuplement de ce groupe) à 256.")
                   .defineInRange("cap" + name, g.defaultCap, 0, 256);
         }
-        builder.pop();
-
-        builder.comment("Chiens et chats (1.0.5) : maître par étiquette, niche et panier, rappel des animaux (chiens, chats, montures).").push("pets");
-        PET_RECALL_COOLDOWN = builder
-              .comment("Délai minimal entre deux rappels d'un même joueur, en secondes (touche Rappel).")
-              .defineInRange("recallCooldownSeconds", fr.pioneers.world.pet.PetRules.RECALL_COOLDOWN, 0, 3600);
-        PET_TERRITORY = builder
-              .comment("Rayon du territoire d'un chien ou d'un chat autonome autour de sa niche ou de son panier, en blocs.")
-              .defineInRange("territoryRadius", fr.pioneers.world.pet.PetRules.TERRITORY, 8, 64);
-        PET_PROTECTION = builder
-              .comment("Un animal qui a un maître ne peut pas être blessé par les autres joueurs (sauf clans en guerre ouverte).")
-              .define("protection", true);
-        PET_CAT_FISHING = builder
-              .comment("Les chats autonomes vont pêcher de temps en temps et rapportent un poisson dans leur panier.")
-              .define("catFishing", true);
         builder.pop();
 
         builder.comment("Chasse (1.0.5) : armes à feu, harpon, trophées.").push("hunt");

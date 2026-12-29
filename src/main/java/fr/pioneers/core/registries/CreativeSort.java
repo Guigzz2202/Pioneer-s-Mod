@@ -613,9 +613,6 @@ public final class CreativeSort {
         section(t, "meubles par bois").add(home).add("rope_hook", "basket", "tall_basket");
         section(t, "mobilier et decoration").add("B:*_shelf", "B:*_cupboard", "B:*_table_decor", "ashtray", "restorer_desk",
               "aquarium", "calendar");                     //1.0.4-beta (lot 28) : aquarium ; 1.0.5-beta (lot 1) : calendrier
-        //1.0.5-beta (lot 5) : niches (chiens) et paniers (chats), dans l'ordre des bois des meubles
-        section(t, "niches et paniers").add(each(fr.pioneers.building.home.HomeWoods.ALL, "%s_dog_kennel")).add(each(fr.pioneers.building.home.HomeWoods.ALL,
-              "%s_cat_basket"));
         //1.0.5-beta (lot 10) : porte-fusils (dans l'ordre des bois des meubles)
         section(t, "chasse").add(each(fr.pioneers.building.home.HomeWoods.ALL, "%s_gun_rack"));
         //1.0.4-beta (lot 28) : poutres decoratives, dans l'ordre des bois des meubles, puis le bois traite

@@ -32,7 +32,6 @@ public final class PiHunt {
 
     /** Branche les crochets du chien (troupeau, flair) ; appele par {@code Pioneers}. */
     public static void init() {
-        HerdEvents.hooks();
     }
 
     public static final RegistryObject<Item> MUSKET = PiCoreRegistries.ITEMS.register("musket", () -> new MusketItem(new Item.Properties()));

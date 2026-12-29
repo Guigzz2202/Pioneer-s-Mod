@@ -12,12 +12,12 @@ import java.util.Map;
 public final class GeneratedBatchRefund {
 
     /** Nombre d'entrees de la table (controle). */
-    public static final int SIZE = 2466;
+    public static final int SIZE = 2488;
 
     public static final Map<String, String[]> TABLE;
 
     static {
-        Map<String, String[]> m = new HashMap<>(4932);
+        Map<String, String[]> m = new HashMap<>(4976);
         part0(m);
         part1(m);
         part2(m);
@@ -1583,6 +1583,28 @@ public final class GeneratedBatchRefund {
         m.put("gear_hobber|industry/extruder/extrude_gear_tin", new String[]{"#forge:ingots/tin*5", "", ""});
         m.put("joinery|automation/agricultural/farm_crustacean_fishing_net", new String[]{"pioneers:fiber_rope*4,minecraft:stick*4,minecraft:flint*2", "", ""});
         m.put("joinery|automation/agricultural/farm_greenhouse_treated_greenhouse_glass", new String[]{"pioneers:treated_wood*2,minecraft:glass_pane*4,pioneers:iron_wire*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_acacia_cat_basket", new String[]{"minecraft:acacia_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_acacia_dog_kennel", new String[]{"minecraft:acacia_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_bamboo_cat_basket", new String[]{"minecraft:bamboo_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_bamboo_dog_kennel", new String[]{"minecraft:bamboo_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_birch_cat_basket", new String[]{"minecraft:birch_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_birch_dog_kennel", new String[]{"minecraft:birch_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_cherry_cat_basket", new String[]{"minecraft:cherry_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_cherry_dog_kennel", new String[]{"minecraft:cherry_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_crimson_cat_basket", new String[]{"minecraft:crimson_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_crimson_dog_kennel", new String[]{"minecraft:crimson_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_dark_oak_cat_basket", new String[]{"minecraft:dark_oak_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_dark_oak_dog_kennel", new String[]{"minecraft:dark_oak_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_jungle_cat_basket", new String[]{"minecraft:jungle_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_jungle_dog_kennel", new String[]{"minecraft:jungle_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_mangrove_cat_basket", new String[]{"minecraft:mangrove_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_mangrove_dog_kennel", new String[]{"minecraft:mangrove_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_oak_cat_basket", new String[]{"minecraft:oak_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_oak_dog_kennel", new String[]{"minecraft:oak_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_spruce_cat_basket", new String[]{"minecraft:spruce_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_spruce_dog_kennel", new String[]{"minecraft:spruce_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
+        m.put("joinery|automation/agricultural/pets_warped_cat_basket", new String[]{"minecraft:warped_planks*2,#minecraft:wool*1,pioneers:wooden_peg*2", "", ""});
+        m.put("joinery|automation/agricultural/pets_warped_dog_kennel", new String[]{"minecraft:warped_planks*5,pioneers:wooden_lath*2,minecraft:hay_block*1", "", ""});
         m.put("joinery|automation/agricultural/wild_acacia_bird_house", new String[]{"minecraft:acacia_planks*3,pioneers:wooden_lath*1,pioneers:wooden_peg*1", "", ""});
         m.put("joinery|automation/agricultural/wild_bamboo_bird_house", new String[]{"minecraft:bamboo_planks*3,pioneers:wooden_lath*1,pioneers:wooden_peg*1", "", ""});
         m.put("joinery|automation/agricultural/wild_birch_bird_house", new String[]{"minecraft:birch_planks*3,pioneers:wooden_lath*1,pioneers:wooden_peg*1", "", ""});
@@ -1700,6 +1722,9 @@ public final class GeneratedBatchRefund {
         m.put("machining_center|industry/machining_center/turn_billet_rod_nitinol", new String[]{"pioneers:nitinol_billet*1", "", ""});
         m.put("machining_center|industry/machining_center/turn_billet_rod_osmiridium", new String[]{"pioneers:osmiridium_billet*1", "", ""});
         m.put("machining_center|industry/machining_center/turn_billet_rod_osmium", new String[]{"pioneers:osmium_billet*1", "", ""});
+    }
+
+    private static void part11(Map<String, String[]> m) {
         m.put("machining_center|industry/machining_center/turn_billet_rod_pallasite", new String[]{"pioneers:pallasite_billet*1", "", ""});
         m.put("machining_center|industry/machining_center/turn_billet_rod_phobite", new String[]{"pioneers:phobite_billet*1", "", ""});
         m.put("machining_center|industry/machining_center/turn_billet_rod_pyrrhite", new String[]{"pioneers:pyrrhite_billet*1", "", ""});
@@ -1722,9 +1747,6 @@ public final class GeneratedBatchRefund {
         m.put("machining_center|industry/machining_center/turn_billet_rod_vestalite", new String[]{"pioneers:vestalite_billet*1", "", ""});
         m.put("machining_center|industry/machining_center/turn_billet_rod_zircaloy", new String[]{"pioneers:zircaloy_billet*1", "", ""});
         m.put("machining_center|industry/machining_center/turn_billet_rod_zirconium", new String[]{"pioneers:zirconium_billet*1", "", ""});
-    }
-
-    private static void part11(Map<String, String[]> m) {
         m.put("machining_center|materials/industry/machining_center_duralumin_axe", new String[]{"#forge:ingots/duralumin*3", "", ""});
         m.put("machining_center|materials/industry/machining_center_duralumin_excavator", new String[]{"#forge:ingots/duralumin*3", "", ""});
         m.put("machining_center|materials/industry/machining_center_duralumin_file", new String[]{"#forge:ingots/duralumin*1", "", ""});
@@ -1853,6 +1875,9 @@ public final class GeneratedBatchRefund {
         m.put("machining_center|materials/turning_gold_ring", new String[]{"#forge:rods/gold*1", "", ""});
         m.put("machining_center|materials/turning_gold_rod", new String[]{"#forge:ingots/gold*1", "", ""});
         m.put("machining_center|materials/turning_gold_spring", new String[]{"#forge:rods/gold*2", "", ""});
+    }
+
+    private static void part12(Map<String, String[]> m) {
         m.put("machining_center|materials/turning_iron_ring", new String[]{"#forge:rods/iron*1", "", ""});
         m.put("machining_center|materials/turning_iron_rod", new String[]{"#forge:ingots/iron*1", "", ""});
         m.put("machining_center|materials/turning_iron_spring", new String[]{"#forge:rods/iron*2", "", ""});
@@ -1875,9 +1900,6 @@ public final class GeneratedBatchRefund {
         m.put("mixer|automation/potter/vanilla_gray_stained_glass_pane_from_glass_pane", new String[]{"minecraft:glass_pane*8,minecraft:gray_dye*1", "", ""});
         m.put("mixer|automation/potter/vanilla_green_stained_glass_pane_from_glass_pane", new String[]{"minecraft:glass_pane*8,minecraft:green_dye*1", "", ""});
         m.put("mixer|automation/potter/vanilla_light_blue_stained_glass", new String[]{"minecraft:glass*8,minecraft:light_blue_dye*1", "", ""});
-    }
-
-    private static void part12(Map<String, String[]> m) {
         m.put("mixer|automation/potter/vanilla_light_blue_stained_glass_pane_from_glass_pane", new String[]{"minecraft:glass_pane*8,minecraft:light_blue_dye*1", "", ""});
         m.put("mixer|automation/potter/vanilla_light_gray_stained_glass", new String[]{"minecraft:glass*8,minecraft:light_gray_dye*1", "", ""});
         m.put("mixer|automation/potter/vanilla_light_gray_stained_glass_pane_from_glass_pane", new String[]{"minecraft:glass_pane*8,minecraft:light_gray_dye*1", "", ""});
@@ -2006,6 +2028,9 @@ public final class GeneratedBatchRefund {
         m.put("press|automation/mason/vanilla_cobbled_deepslate_slab", new String[]{"minecraft:cobbled_deepslate*3", "", ""});
         m.put("press|automation/mason/vanilla_cobbled_deepslate_stairs", new String[]{"minecraft:cobbled_deepslate*6", "", ""});
         m.put("press|automation/mason/vanilla_cobbled_deepslate_wall", new String[]{"minecraft:cobbled_deepslate*6", "", ""});
+    }
+
+    private static void part13(Map<String, String[]> m) {
         m.put("press|automation/mason/vanilla_cobblestone_slab", new String[]{"minecraft:cobblestone*3", "", ""});
         m.put("press|automation/mason/vanilla_cobblestone_stairs", new String[]{"minecraft:cobblestone*6", "", ""});
         m.put("press|automation/mason/vanilla_cobblestone_wall", new String[]{"minecraft:cobblestone*6", "", ""});
@@ -2028,9 +2053,6 @@ public final class GeneratedBatchRefund {
         m.put("press|automation/mason/vanilla_diorite_stairs", new String[]{"minecraft:diorite*6", "", ""});
         m.put("press|automation/mason/vanilla_diorite_wall", new String[]{"minecraft:diorite*6", "", ""});
         m.put("press|automation/mason/vanilla_end_stone_brick_slab", new String[]{"minecraft:end_stone_bricks*3", "", ""});
-    }
-
-    private static void part13(Map<String, String[]> m) {
         m.put("press|automation/mason/vanilla_end_stone_brick_stairs", new String[]{"minecraft:end_stone_bricks*6", "", ""});
         m.put("press|automation/mason/vanilla_end_stone_brick_wall", new String[]{"minecraft:end_stone_bricks*6", "", ""});
         m.put("press|automation/mason/vanilla_end_stone_bricks", new String[]{"minecraft:end_stone*4", "", ""});
@@ -2159,6 +2181,9 @@ public final class GeneratedBatchRefund {
         m.put("press|automation/potter/bronze_bench_mold_nugget", new String[]{"minecraft:clay_ball*1", "", ""});
         m.put("press|automation/potter/bronze_bench_mold_plate", new String[]{"minecraft:clay_ball*2", "", ""});
         m.put("press|automation/potter/bronze_bench_mold_rod", new String[]{"minecraft:clay_ball*2", "", ""});
+    }
+
+    private static void part14(Map<String, String[]> m) {
         m.put("press|automation/potter/bronze_bench_unfired_clay_bucket", new String[]{"minecraft:clay_ball*3", "", ""});
         m.put("press|automation/potter/bronze_bench_unfired_crucible", new String[]{"pioneers:fire_clay*4", "", ""});
         m.put("press|automation/potter/bronze_bench_unfired_fire_brick", new String[]{"pioneers:fire_clay*2", "", ""});
@@ -2181,9 +2206,6 @@ public final class GeneratedBatchRefund {
         m.put("press|automation/potter/vanilla_gray_stained_glass", new String[]{"minecraft:glass*8,minecraft:gray_dye*1", "", ""});
         m.put("press|automation/potter/vanilla_gray_stained_glass_pane", new String[]{"minecraft:gray_stained_glass*6", "", ""});
         m.put("press|automation/potter/vanilla_gray_stained_glass_pane_from_glass_pane", new String[]{"minecraft:glass_pane*8,minecraft:gray_dye*1", "", ""});
-    }
-
-    private static void part14(Map<String, String[]> m) {
         m.put("press|automation/potter/vanilla_green_stained_glass_pane", new String[]{"minecraft:green_stained_glass*6", "", ""});
         m.put("press|automation/potter/vanilla_green_stained_glass_pane_from_glass_pane", new String[]{"minecraft:glass_pane*8,minecraft:green_dye*1", "", ""});
         m.put("press|automation/potter/vanilla_light_blue_stained_glass", new String[]{"minecraft:glass*8,minecraft:light_blue_dye*1", "", ""});
@@ -2312,6 +2334,9 @@ public final class GeneratedBatchRefund {
         m.put("press|industry/press/rc_lodestone_1", new String[]{"pioneers:magnetite_fragment*4", "", ""});
         m.put("press|industry/press/rc_metal_gasket", new String[]{"#forge:foils/silver*1,#forge:rings/stainless_steel*1", "", ""});
         m.put("press|industry/press/rc_piston_ring_cast", new String[]{"pioneers:pig_iron*1,#forge:rings/steel*1", "", ""});
+    }
+
+    private static void part15(Map<String, String[]> m) {
         m.put("press|industry/press/rc_plywood_1", new String[]{"pioneers:wood_veneer*3,pioneers:resin_glue*1", "", ""});
         m.put("press|industry/press/rc_polarizing_filters", new String[]{"#forge:gems/tanzanite*1,pioneers:plastic_sheet*2", "", ""});
         m.put("press|industry/press/rc_poppet_valve_nickel", new String[]{"#forge:rods/steel*2,#forge:plates/nickel*1", "", ""});
@@ -2334,9 +2359,6 @@ public final class GeneratedBatchRefund {
         m.put("rolling_mill|bronze/steam/rolling_mill/plate_redsteel", new String[]{"#forge:ingots/redsteel*1", "", ""});
         m.put("rolling_mill|bronze/steam/rolling_mill/plate_steel", new String[]{"#forge:ingots/steel*1", "", ""});
         m.put("rolling_mill|bronze/steam/rolling_mill/plate_tin", new String[]{"#forge:ingots/tin*1", "", ""});
-    }
-
-    private static void part15(Map<String, String[]> m) {
         m.put("rolling_mill|bronze/steam/rolling_mill/plate_zinc", new String[]{"#forge:ingots/zinc*1", "", ""});
         m.put("rolling_mill|bronze/steam/rolling_mill/sheet_brass", new String[]{"#forge:plates/brass*1", "", ""});
         m.put("rolling_mill|bronze/steam/rolling_mill/sheet_copper", new String[]{"#forge:plates/copper*1", "", ""});
@@ -2465,6 +2487,9 @@ public final class GeneratedBatchRefund {
         m.put("sawmill|bronze/steam/saw/mason_polished_diorite", new String[]{"minecraft:diorite*4", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_polished_diorite_slab", new String[]{"minecraft:polished_diorite*3", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_polished_diorite_stairs", new String[]{"minecraft:polished_diorite*6", "", ""});
+    }
+
+    private static void part16(Map<String, String[]> m) {
         m.put("sawmill|bronze/steam/saw/mason_polished_granite", new String[]{"minecraft:granite*4", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_polished_granite_slab", new String[]{"minecraft:polished_granite*3", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_polished_granite_stairs", new String[]{"minecraft:polished_granite*6", "", ""});
@@ -2487,9 +2512,6 @@ public final class GeneratedBatchRefund {
         m.put("sawmill|bronze/steam/saw/mason_red_nether_brick_wall", new String[]{"minecraft:red_nether_bricks*6", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_red_sandstone_slab", new String[]{"minecraft:red_sandstone*3", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_red_sandstone_stairs", new String[]{"minecraft:red_sandstone*6", "", ""});
-    }
-
-    private static void part16(Map<String, String[]> m) {
         m.put("sawmill|bronze/steam/saw/mason_red_sandstone_wall", new String[]{"minecraft:red_sandstone*6", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_sandstone_slab", new String[]{"minecraft:sandstone*3", "", ""});
         m.put("sawmill|bronze/steam/saw/mason_sandstone_stairs", new String[]{"minecraft:sandstone*6", "", ""});

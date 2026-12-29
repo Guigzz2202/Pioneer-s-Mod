@@ -5,7 +5,6 @@ import fr.pioneers.farm.client.FarmHud;
 import fr.pioneers.farm.FarmCard;
 import fr.pioneers.world.pet.Pet;
 import fr.pioneers.world.pet.PiPets;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -56,7 +55,6 @@ public final class PetClient {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            MenuScreens.register(PiPets.MENU.get(), PetScreen::new);
             FarmHud.ENTITY_PROVIDERS.add(PetClient::card);
         });
     }
@@ -68,10 +66,6 @@ public final class PetClient {
             FarmCard c = FarmCard.of(egg == null ? ItemStack.EMPTY : new ItemStack(egg), Component.translatable("pet.pioneers.breed." + p.breedId()),
                   p.isCat() ? 0xC8A070 : 0xB08050);
             c.add(FarmCard.Line.text(Component.translatable("pet.pioneers.breed." + p.breedId() + ".desc"), 0xD0D0D0));
-            if (p.self().isTame()) {
-                c.add(FarmCard.Line.pair(Component.translatable("pet.pioneers.gui.mode"), Component.translatable(p.effectiveMode().key()), FarmCard.INFO));
-                c.add(FarmCard.Line.hint(Component.translatable("pet.pioneers.card.hint")));
-            }
             return c;
         }
         if (e.getType() == EntityType.WOLF && e instanceof Wolf w && !w.isTame()) {

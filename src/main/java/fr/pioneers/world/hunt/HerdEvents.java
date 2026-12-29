@@ -10,10 +10,6 @@ import fr.pioneers.world.fauna.FaunaRegistry;
 import fr.pioneers.world.fauna.FaunaSpawner;
 import fr.pioneers.world.fauna.FaunaSpecies;
 import fr.pioneers.world.fauna.FaunaZones;
-import fr.pioneers.world.pet.HuntEvents;
-import fr.pioneers.world.pet.Pet;
-import fr.pioneers.world.pet.PetMode;
-import fr.pioneers.world.pet.PetRegistry;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -26,14 +22,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -41,9 +33,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -70,9 +60,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>personne a moins de {@link HuntRules#HERD_APPROACH} blocs en un jour : le troupeau se DISPERSE (les betes s'eloignent) puis
  *   DISPARAIT (seule exception a « ne disparaissent jamais ») ; approche : le troupeau est TROUVE (XP de Chasse « hunting.herd ») ; un jour
  *   plus tard, les survivants s'en vont quand aucun joueur n'est a {@link HuntRules#HERD_LEAVE_DISTANCE} blocs ;</li>
- *   <li>signes : traces au sol (particules de terre, discretes) sur une piste qui part du troupeau vers le joueur, cris au loin, et le CHIEN :
- *   crochets de {@link HuntEvents} (le chien autonome grogne puis va chercher son maitre ; bouton Chasse mis en avant ; le chien en mode
- *   Chasse suit la piste ; fin du troupeau -> {@link HuntEvents#endHunt}).</li>
+ *   <li>signes : traces au sol (particules de terre, discretes) sur une piste qui part du troupeau vers le joueur, cris au loin.</li>
  * </ul>
  * Commande (operateurs) : {@code /pioneer hunt herd [espece]} (troupeau force pres de soi), {@code /pioneer hunt herds} (liste).
  */
@@ -85,52 +73,7 @@ public final class HerdEvents {
     /** Heure de la marque (donnees persistantes de la bete). */
     public static final String HERD_TIME = "pioneers_herd_t";
 
-    /** Branche les crochets du chien (appele par {@link PiHunt#init}). */
-    public static void hooks() {
-        //1.0.5-beta (lot 31, retour 43) : bouton Chasse allume SEULEMENT si un troupeau est a portee du flair de CE chien (piste comprise)
-        HuntEvents.highlight = (dog, master) -> dog.level() instanceof ServerLevel level && huntInReach(level, dog.position(), scentOf(dog, master));
-        //1.0.6 : n'importe quel troupeau actif pas encore trouve (avant : le PREMIER troupeau a portee seulement ; s'il etait deja trouve, un
-        //troupeau neuf plus loin ne donnait plus l'alerte)
-        HuntEvents.herdNear = dog -> dog.level() instanceof ServerLevel level && unfoundNear(level, dog.position(), HuntRules.DOG_ALERT) != null;
-        HuntEvents.trail = (dog, range) -> dog.level() instanceof ServerLevel level ? nearestMember(level, dog.position(), range) : null;
-        HuntEvents.scentBonus = HuntSkill::scentBonus;
-    }
-
     // ------------------------------------------------------------------ requetes
-
-    /** Portee du flair d'un chien (race et savoir-faire Chasse du maitre ; = {@code PetGoals.Hunt.range}). */
-    public static double scentOf(net.minecraft.world.entity.TamableAnimal dog, @Nullable Player master) {
-        float scent = dog instanceof Pet p && !p.isCat() ? fr.pioneers.world.pet.GeneratedPets.DOGS[Math.max(0, Math.min(fr.pioneers.world.pet.GeneratedPets.DOGS.length - 1,
-              p.breed()))].scent() : 0F;
-        return fr.pioneers.world.pet.PetRules.scentRange(scent, HuntEvents.bonus(master));
-    }
-
-    /** 1.0.5-beta (lot 31) : une chasse est-elle a portee du flair ({@link HuntRules#huntInReach}) depuis {@code pos} ? */
-    public static boolean huntInReach(ServerLevel level, Vec3 pos, double scentRange) {
-        if (level.dimension() != Level.OVERWORLD || level.getServer() == null) {
-            return false;
-        }
-        for (HerdData.Herd h : HerdData.get(level.getServer()).herds()) {
-            if (HuntRules.huntInReach(h.disperse >= 0, h.members.size(), h.center.getX() + 0.5 - pos.x, h.center.getZ() + 0.5 - pos.z, scentRange)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** 1.0.6 : troupeau actif (pas en dispersion) et pas encore trouve dont le centre est a {@code range} blocs, ou null. */
-    @Nullable
-    public static HerdData.Herd unfoundNear(ServerLevel level, Vec3 pos, double range) {
-        if (level.dimension() != Level.OVERWORLD || level.getServer() == null) {
-            return null;
-        }
-        for (HerdData.Herd h : HerdData.get(level.getServer()).herds()) {
-            if (h.disperse < 0 && h.found < 0 && Vec3.atCenterOf(h.center).distanceToSqr(pos) < range * range) {
-                return h;
-            }
-        }
-        return null;
-    }
 
     /** Troupeau actif (pas en dispersion) dont le centre est a {@code range} blocs, ou null. */
     @Nullable
@@ -144,22 +87,6 @@ public final class HerdEvents {
             }
         }
         return null;
-    }
-
-    /** Bete de troupeau vivante la plus proche a {@code range} blocs. */
-    @Nullable
-    public static LivingEntity nearestMember(ServerLevel level, Vec3 pos, double range) {
-        LivingEntity best = null;
-        double bd = range * range;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(pos, pos).inflate(range, 24, range),
-              e -> e.isAlive() && FaunaCounter.herd(e))) {
-            double d = e.position().distanceToSqr(pos);
-            if (d < bd) {
-                bd = d;
-                best = e;
-            }
-        }
-        return best;
     }
 
     public static boolean isMember(Entity e) {
@@ -330,14 +257,12 @@ public final class HerdEvents {
             if (state == HuntRules.OVER) {
                 it.remove();
                 data.setDirty();
-                ended(level, h);
                 continue;
             }
             if (state == HuntRules.DISPERSING) {
                 if (h.disperse < 0) {
                     h.disperse = now;
                     data.setDirty();
-                    ended(level, h);
                 }
                 for (LivingEntity m : loaded) {
                     if (now - h.disperse >= HuntRules.DISPERSE_TICKS) {
@@ -375,29 +300,6 @@ public final class HerdEvents {
             Vec3 to = DefaultRandomPos.getPosAway(pm, 24, 8, from);
             if (to != null) {
                 pm.getNavigation().moveTo(to.x, to.y, to.z, 1.4);
-            }
-        }
-    }
-
-    /** Fin du troupeau (dispersion ou plus aucune bete) : les chiens en mode Chasse du joueur et des chasseurs reviennent en autonome. */
-    static void ended(ServerLevel level, HerdData.Herd h) {
-        MinecraftServer server = level.getServer();
-        Set<UUID> masters = new HashSet<>(h.finders);
-        masters.add(h.player);
-        //chiens proches (apprivoises, avec ou sans maitre au registre)
-        for (TamableAnimal dog : level.getEntitiesOfClass(TamableAnimal.class, new net.minecraft.world.phys.AABB(h.center).inflate(
-              HuntRules.HIGHLIGHT_DISTANCE, 64, HuntRules.HIGHLIGHT_DISTANCE), t -> t instanceof Pet pet && pet.mode() == PetMode.HUNT
-                                                                                 && masters.contains(t.getOwnerUUID()))) {
-            HuntEvents.endHunt(dog);
-        }
-        PetRegistry reg = PetRegistry.get(server);
-        for (UUID m : masters) {
-            for (PetRegistry.Entry e : reg.list(m)) {
-                ServerLevel lvl = server.getLevel(ResourceKey.create(Registries.DIMENSION, e.dim()));
-                Entity ent = lvl == null ? null : lvl.getEntity(e.id());
-                if (ent instanceof TamableAnimal dog && ent instanceof Pet pet && pet.mode() == PetMode.HUNT) {
-                    HuntEvents.endHunt(dog);
-                }
             }
         }
     }

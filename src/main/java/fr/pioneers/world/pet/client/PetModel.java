@@ -2,7 +2,6 @@ package fr.pioneers.world.pet.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import fr.pioneers.world.pet.Pet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -133,31 +132,24 @@ public class PetModel<T extends LivingEntity> extends EntityModel<T> {
         }
     }
 
-    /** Repos de la bete : debout, couche, en boule (chat vanilla couche avec son maitre : en boule). */
-    static int rest(LivingEntity e) {
-        if (e instanceof Pet p) {
-            int r = p.rest();
-            if (r == Pet.AWAKE && e instanceof Cat c && c.isLying()) {
-                return Pet.CURLED;
-            }
-            return r;
-        }
-        return e instanceof Cat c && c.isLying() ? Pet.CURLED : Pet.AWAKE;
+    /** Chat couche avec son maitre (lit) : en boule. */
+    static boolean curled(LivingEntity e) {
+        return e instanceof Cat c && c.isLying();
     }
 
     @Override
     public void setupAnim(@NotNull T e, float limbSwing, float amount, float age, float headYaw, float headPitch) {
         restore();
         boolean cat = shape.cat();
-        int rest = rest(e);
-        boolean sit = rest == Pet.AWAKE && e instanceof TamableAnimal t && t.isInSittingPose();
+        boolean curled = curled(e);
+        boolean sit = !curled && e instanceof TamableAnimal t && t.isInSittingPose();
         float yaw = headYaw * Mth.DEG_TO_RAD, pitch = headPitch * Mth.DEG_TO_RAD;
         if (e.isBaby()) {
             head.xScale = head.yScale = head.zScale = 1.35F;
         }
         collar.visible = collarOnly;
-        if (rest != Pet.AWAKE) {
-            lying(rest == Pet.CURLED, age);
+        if (curled) {
+            lying(age);
         } else if (sit) {
             sitting(yaw, pitch);
         } else {
@@ -234,7 +226,7 @@ public class PetModel<T extends LivingEntity> extends EntityModel<T> {
         }
     }
 
-    void lying(boolean curled, float age) {
+    void lying(float age) {
         float lw = shape.legW();
         body.y = shape.lieY();
         body.xRot = 0F;
@@ -255,21 +247,16 @@ public class PetModel<T extends LivingEntity> extends EntityModel<T> {
         head.xRot = 0.12F + 0.03F * Mth.sin(age * 0.05F);
         tail.xRot = half + 0.05F;
         tail.yRot = 0.35F;
-        if (curled) {
-            legs[0].yScale = legs[1].yScale = 0.8F;
-            legs[2].yScale = legs[3].yScale = 0.85F;
-            head.yRot = 1.75F;
-            head.xRot = 0.35F;
-            head.y += 0.5F;
-            head.x -= 0.5F;
-            tail.yRot = -1.25F;
-            if (tail2 != null) {
-                tail2.xRot = 0F;
-                tail2.zRot = -1.1F;
-            }
-        } else if (tail2 != null) {
-            tail2.xRot = 0.1F;
-            tail2.zRot = 0.5F;
+        legs[0].yScale = legs[1].yScale = 0.8F;
+        legs[2].yScale = legs[3].yScale = 0.85F;
+        head.yRot = 1.75F;
+        head.xRot = 0.35F;
+        head.y += 0.5F;
+        head.x -= 0.5F;
+        tail.yRot = -1.25F;
+        if (tail2 != null) {
+            tail2.xRot = 0F;
+            tail2.zRot = -1.1F;
         }
     }
 

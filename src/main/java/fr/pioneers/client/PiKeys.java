@@ -39,15 +39,9 @@ public final class PiKeys {
     /** 1.0.3-beta (lot 2) : etape du Periple affichee a l'ecran : sa page du guide ; Maj + touche : sa recette dans JEI. */
     public static final KeyMapping JOURNEY = new KeyMapping("key.pioneers.journey", KeyConflictContext.IN_GAME,
           InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
-    /** 1.0.5-beta (lot 5) : R par defaut (G est au rappel des animaux, decision 8 de la specification « Le monde vivant »). */
+    /** 1.0.5-beta (lot 5) : R par defaut. */
     public static final KeyMapping GEAR = new KeyMapping("key.pioneers.gear", KeyConflictContext.IN_GAME,
           InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
-    /**
-     * 1.0.5-beta (lot 5) : RAPPEL des animaux dont on est le maitre (chiens, chats, montures). Appui court : tous ; maintien : roue pour en
-     * choisir un ({@code client/pet/PetRecallClient}).
-     */
-    public static final KeyMapping PET_RECALL = new KeyMapping("key.pioneers.pet_recall", KeyConflictContext.IN_GAME,
-          InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
     /** 1.0.3-beta (lot 9) : mode du jetpack a hydrogene porte (poussee seule / vol stationnaire). */
     public static final KeyMapping JETPACK_MODE = new KeyMapping("key.pioneers.jetpack_mode", KeyConflictContext.IN_GAME,
           InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);

@@ -148,7 +148,7 @@ public class Pioneers {
         fr.pioneers.logistics.caravan.PiCaravan.init();            //1.0.4-beta (lot 10) : caravanes (bat, relais, feuille de route, dromadaire)
         fr.pioneers.world.season.PiSeasons.init();             //1.0.5-beta (lot 1) : calendrier (bloc mural et objet)
         fr.pioneers.farm.greenhouse.PiGreenhouse.init(); //1.0.5-beta (lot 3) : serre multibloc (vitres, cadres, trappes, regulateur)
-        fr.pioneers.world.pet.PiPets.init();                   //1.0.5-beta (lot 5) : chiens et chats de race, niches, paniers
+        fr.pioneers.world.pet.PiPets.init();                   //1.0.5-beta (lot 5) : chiens et chats de race
         fr.pioneers.world.hunt.PiHunt.init();                  //1.0.5-beta (lot 10) : chasse (troupeaux, competence, armes, harpon, porte-fusil, trophees)
         fr.pioneers.tech.industry.construction.PiConstruction.init();   //1.0.4-beta (lot 21) : foyers, bobines de chauffe, salle blanche
         PiCrustaceans.init();            //1.4 : crustaces, filet, casier

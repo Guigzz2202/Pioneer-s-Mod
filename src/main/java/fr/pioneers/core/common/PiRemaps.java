@@ -668,6 +668,58 @@ public final class PiRemaps {
         return path.endsWith("_spawn_egg") && P107_WILD_SPECIES.contains(path.substring(0, path.length() - "_spawn_egg".length())) || p107WildBlock(path);
     }
 
+    /** Blocs de la refonte des villages (essais 1.1.0, abandonnee par Guillaume le 29/12/2026) : metiers, zones, hotel de ville. */
+    public static final java.util.Set<String> VILLAGE_TRIAL = java.util.Set.of("animal_pen", "carpenter_workshop", "components_workshop",
+          "construction_site", "coppersmithy", "electric_workshop", "farm", "field_marker", "fishery_marker", "fishing_hut", "forge_workshop",
+          "foundry_workshop", "grove_marker", "guard_post", "lumber_camp", "mason_workshop", "mill", "mine", "pottery", "quarry_hut", "quarry_marker",
+          "shaft_marker", "tannery", "toolshop", "town_hall", "village_kitchen", "village_warehouse");
+
+    /** 1.0.7 : niches et paniers des chiens et des chats retires (les races restent). */
+    public static boolean petHome(String path) {
+        return path.endsWith("_dog_kennel") || path.endsWith("_cat_basket");
+    }
+
+    /**
+     * 1.0.7 : niches, paniers et blocs des essais 1.1.0 des villages : poses, ils deviennent de l'air ; en objet, ils disparaissent. Un habitant
+     * des essais redevient un villageois du jeu (memes donnees : il en heritait).
+     */
+    @SubscribeEvent
+    public static void onMissingVillagesAndPets(MissingMappingsEvent event) {
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.ITEMS, Pioneers.MODID)) {
+            String path = mapping.getKey().getPath();
+            if (petHome(path) || VILLAGE_TRIAL.contains(path) || path.equals("surveyor_cord") || path.equals("village_package")) {
+                mapping.ignore();
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.BLOCKS, Pioneers.MODID)) {
+            String path = mapping.getKey().getPath();
+            if (petHome(path) || VILLAGE_TRIAL.contains(path)) {
+                mapping.remap(Blocks.AIR);
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.BLOCK_ENTITY_TYPES, Pioneers.MODID)) {
+            String path = mapping.getKey().getPath();
+            if (path.equals("cat_basket") || path.equals("town_hall") || path.equals("job_block")) {
+                mapping.ignore();
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.ENTITY_TYPES, Pioneers.MODID)) {
+            if (mapping.getKey().getPath().equals("habitant")) {
+                mapping.remap(net.minecraft.world.entity.EntityType.VILLAGER);
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.MENU_TYPES, Pioneers.MODID)) {
+            if (mapping.getKey().getPath().equals("pet")) {
+                mapping.ignore();
+            }
+        }
+        for (var mapping : event.getMappings(ForgeRegistries.Keys.SOUND_EVENTS, Pioneers.MODID)) {
+            if (mapping.getKey().getPath().contains("habitant")) {
+                mapping.ignore();
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onMissingWild(MissingMappingsEvent event) {
         for (var mapping : event.getMappings(ForgeRegistries.Keys.ITEMS, Pioneers.MODID)) {

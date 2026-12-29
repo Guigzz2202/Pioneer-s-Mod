@@ -6,7 +6,6 @@ import fr.pioneers.world.fauna.FaunaGroup;
 import fr.pioneers.world.fauna.FaunaRegistry;
 import fr.pioneers.world.fauna.FaunaSpecies;
 import fr.pioneers.farm.animal.breed.BreedAnimal;
-import fr.pioneers.world.pet.PiPets;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -31,10 +30,10 @@ import org.jetbrains.annotations.Nullable;
  *   troupeau trouve ({@code hunting.herd}, {@link HerdEvents}), DEPECAGE = chaque peau ou cuir tire du butin d'une bete abattue
  *   ({@code hunting.skin}) ; la Regle de la Main, la fatigue et les plafonds s'appliquent comme a tout gain ({@link PioneerApi#gain}) ;</li>
  *   <li>effets (progressifs, valeurs au niveau 10) : {@code hunting.yield} +30 % de viande et de cuir sur le gibier, {@code hunting.reload} -25 % de rechargement des armes a feu, {@code hunting.spread} -30 % de
- *   dispersion, {@code hunting.scent} +50 % de flair du chien ({@code HuntEvents.scentBonus}).</li>
+ *   dispersion.</li>
  * </ul>
  * Gibier (1.0.7, faune sauvage du mod retiree) : bete des groupes GIBIER ou PREDATEURS du socle de faune, adulte, sans maitre, ni nommee,
- * ni en laisse, ni nuisible ({@code pioneers:cat_prey}) ; une bete d'elevage ({@link BreedAnimal}) seulement si elle est d'un troupeau.
+ * ni en laisse ; une bete d'elevage ({@link BreedAnimal}) seulement si elle est d'un troupeau.
  */
 @Mod.EventBusSubscriber(modid = Pioneers.MODID)
 public final class HuntSkill {
@@ -46,11 +45,6 @@ public final class HuntSkill {
     public static final TagKey<Item> LEATHER = TagKey.create(Registries.ITEM, new net.minecraft.resources.ResourceLocation("forge", "leather"));
 
     // ------------------------------------------------------------------ effets
-
-    /** Bonus de flair du maitre (crochet du chien). */
-    public static double scentBonus(Player master) {
-        return Math.max(0, PioneerApi.modifier(master, "hunting.scent"));
-    }
 
     public static double yieldBonus(Player p) {
         return Math.max(0, PioneerApi.modifier(p, "hunting.yield"));
@@ -70,7 +64,7 @@ public final class HuntSkill {
 
     /** Gibier au sens de la competence (voir la classe). */
     public static boolean game(LivingEntity e) {
-        if (e.isBaby() || e.hasCustomName() || e.getType().is(PiPets.CAT_PREY)
+        if (e.isBaby() || e.hasCustomName()
             || e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame() || e instanceof net.minecraft.world.entity.Mob m && m.isLeashed()) {
             return false;
         }

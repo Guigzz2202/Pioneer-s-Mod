@@ -53,28 +53,6 @@ public final class HuntRules {
     public static final int TRACK_PERIOD = 40, TRACK_LENGTH = 40, TRACK_SEEN = 40, CALL_MIN = 600, CALL_MAX = 1_200;
     /** Volume d'un cri au loin (le jeu l'entend a 16 x volume blocs). */
     public static final float CALL_VOLUME = 6F;
-    /** Chien autonome : grogne quand un troupeau est a moins de 128 blocs de sa niche ; va chercher son maitre a 48 blocs de plus. */
-    public static final int DOG_ALERT = 128, DOG_FETCH = 48;
-    /** Le chien en mode Chasse flaire la PISTE d'un troupeau jusqu'a 2 fois sa portee de flair. */
-    public static final double TRAIL_FACTOR = 2.0;
-    /**
-     * Rayon de recherche des chiens en mode Chasse a la fin d'un troupeau (blocs). 1.0.5-beta (lot 31) : ne sert plus au bouton Chasse (avant :
-     * allume tant qu'un troupeau actif etait a 160 blocs du MAITRE, alors qu'ils apparaissent a 48-96 blocs : allume pendant toute la vie de
-     * chaque troupeau) : voir {@link #huntInReach}.
-     */
-    public static final int HIGHLIGHT_DISTANCE = 160;
-
-    /**
-     * 1.0.5-beta (lot 31, retour 43) : une CHASSE est disponible pour ce chien si un troupeau qui n'est pas en dispersion (actif ou trouve) et
-     * qui a encore des betes a son centre a moins de {@code scentRange} x {@link #TRAIL_FACTOR} blocs (a l'horizontale) du CHIEN : c'est la
-     * portee a laquelle le chien en mode Chasse prend la piste ({@code PetGoals.Hunt.search}). Meme regle pour le serveur (bouton du menu,
-     * synchronise) et pour les bancs.
-     */
-    public static boolean huntInReach(boolean dispersing, int members, double dx, double dz, double scentRange) {
-        double r = scentRange * TRAIL_FACTOR;
-        return !dispersing && members > 0 && dx * dx + dz * dz <= r * r;
-    }
-
     /** Saisons (ordre du calendrier). */
     public static final int SPRING = 0, SUMMER = 1, AUTUMN = 2, WINTER = 3;
 
